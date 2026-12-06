@@ -1,0 +1,1915 @@
+<%
+    // ==========================================
+    // INVENTORY REPORT DATA
+    // ==========================================
+
+    const inventoryData =
+        typeof report !== "undefined"
+            ? report
+            : typeof inventoryReport !== "undefined"
+                ? inventoryReport
+                : null;
+
+    if (!inventoryData || !inventoryData.summary) {
+        throw new Error("Inventory report data is unavailable.");
+    }
+
+    const summary = inventoryData.summary;
+    const categories = inventoryData.categories;
+    const products = inventoryData.products;
+    const lowStockProducts = inventoryData.lowStockProducts;
+    const expiry = inventoryData.expiry;
+    const expirySummary = expiry.summary;
+    const movements = inventoryData.movements;
+    const movementHistory = inventoryData.movementHistory;
+    const consistency = inventoryData.consistency;
+
+    // ==========================================
+    // FORMATTING HELPERS
+    // ==========================================
+
+    const formatInventoryDate = value => {
+
+        if (!value) return "-";
+
+        return new Intl.DateTimeFormat("en-CA", {
+            dateStyle: "medium",
+            timeStyle: "short",
+            timeZone: timeZone
+        }).format(new Date(value));
+
+    };
+
+    // Expiry dates are stored as UTC calendar dates.
+
+    const formatExpiryDate = value => {
+
+        if (!value) return "No expiry";
+
+        const date = new Date(value);
+
+        if (Number.isNaN(date.getTime())) {
+            return "Invalid date";
+        }
+
+        return date.toISOString().slice(0, 10);
+
+    };
+
+    const stockStatusLabels = {
+        inStock: "In Stock",
+        lowStock: "Low Stock",
+        outOfStock: "Out of Stock",
+        inactive: "Inactive"
+    };
+
+    const movementLabels = {
+        RECEIVE: "Received",
+        SALE: "Sale",
+        RETURN: "Return",
+        ADJUSTMENT: "Adjustment",
+        DAMAGED: "Damaged",
+        EXPIRED: "Expired"
+    };
+
+    const consistencyRate =
+        consistency.totalProductsChecked > 0
+            ? Math.round(
+                consistency.consistentProducts /
+                consistency.totalProductsChecked * 100
+            )
+            : 0;
+
+    // ==========================================
+    // PRESERVE REPORT FILTERS
+    // ==========================================
+
+    const inventoryQuery = new URLSearchParams({
+        period: period
+    });
+
+    if (period === "custom") {
+        inventoryQuery.set("startDate", startDate);
+        inventoryQuery.set("endDate", endDate);
+    }
+
+    const queryString = inventoryQuery.toString();
+
+    // ==========================================
+    // INVENTORY KPI CARDS
+    // ==========================================
+
+    const kpis = [
+
+        {
+            label: "Total Products",
+            value: summary.totalProducts,
+            description: "All registered products",
+            icon: "TP",
+            theme: "blue"
+        },
+
+        {
+            label: "Active Products",
+            value: summary.activeProducts,
+            description: "Currently active products",
+            icon: "AP",
+            theme: "green"
+        },
+
+        {
+            label: "Total Stock Units",
+            value: summary.totalStock,
+            description: "Current active product stock",
+            icon: "ST",
+            theme: "blue"
+        },
+
+        {
+            label: "Inventory Retail Value",
+            value: formatCurrency(summary.inventoryRetailValue),
+            description: "Stock valued at selling prices",
+            icon: "IV",
+            theme: "green"
+        },
+
+        {
+            label: "Low Stock Products",
+            value: summary.lowStockProducts,
+            description: "At or below reorder threshold",
+            icon: "LS",
+            theme: "orange"
+        },
+
+        {
+            label: "Out of Stock",
+            value: summary.outOfStockProducts,
+            description: "Products with zero stock",
+            icon: "OS",
+            theme: "red"
+        },
+
+        {
+            label: "Healthy Stock Products",
+            value: summary.healthyStockProducts,
+            description: "Above reorder threshold",
+            icon: "HS",
+            theme: "green"
+        },
+
+        {
+            label: "Total Stock Batches",
+            value: expirySummary.totalBatches,
+            description: "Batches with remaining stock",
+            icon: "BT",
+            theme: "purple"
+        },
+
+        {
+            label: "Expiring Soon Batches",
+            value: expirySummary.expiringSoonBatches,
+            description: "Expiring within 30 days",
+            icon: "ES",
+            theme: "orange"
+        },
+
+        {
+            label: "Expired Batches",
+            value: expirySummary.expiredBatches,
+            description: "Batches past their expiry date",
+            icon: "EX",
+            theme: "red"
+        },
+
+        {
+            label: "Expiring Soon Units",
+            value: expirySummary.expiringSoonUnits,
+            description: "Stock requiring expiry monitoring",
+            icon: "EU",
+            theme: "orange"
+        },
+
+        {
+            label: "Inventory Consistency",
+            value: consistency.totalProductsChecked > 0
+                ? `${consistencyRate}%`
+                : "N/A",
+            description: "Product-to-batch quantity matching",
+            icon: "IC",
+            theme: consistency.isConsistent
+                ? "green"
+                : "red"
+        }
+
+    ];
+
+    // ==========================================
+    // EXPIRY GROUPS
+    // ==========================================
+
+    const expiryGroups = [
+
+        {
+            label: "Expired",
+            batches: expirySummary.expiredBatches,
+            units: expirySummary.expiredUnits
+        },
+
+        {
+            label: "Expiring Soon",
+            batches: expirySummary.expiringSoonBatches,
+            units: expirySummary.expiringSoonUnits
+        },
+
+        {
+            label: "Future Expiry",
+            batches: expirySummary.futureBatches,
+            units: expirySummary.futureUnits
+        },
+
+        {
+            label: "No Expiry",
+            batches: expirySummary.noExpiryBatches,
+            units: expirySummary.noExpiryUnits
+        },
+
+        {
+            label: "Invalid Expiry",
+            batches: expirySummary.invalidExpiryBatches,
+            units: expirySummary.invalidExpiryUnits
+        }
+
+    ];
+
+    const batchSections = [
+
+        {
+            title: "Expired Stock Batches",
+            description: "Remaining stock past its expiry date.",
+            rows: expiry.expiredBatches,
+            emptyMessage: "No expired stock batches found."
+        },
+
+        {
+            title: "Expiring Soon Stock Batches",
+            description: "Stock expiring within the next 30 days.",
+            rows: expiry.expiringSoonBatches,
+            emptyMessage: "No stock batches expiring soon."
+        },
+
+        {
+            title: "Future Expiry Stock Batches",
+            description: "Stock with expiry dates beyond 30 days.",
+            rows: expiry.futureBatches,
+            emptyMessage: "No future expiry batches found."
+        },
+
+        {
+            title: "Stock Batches Without Expiry",
+            description: "Products without a recorded expiry date.",
+            rows: expiry.noExpiryBatches,
+            emptyMessage: "No batches without expiry dates."
+        },
+
+        {
+            title: "Invalid Expiry Records",
+            description: "Stock batches requiring date correction.",
+            rows: expiry.invalidExpiryBatches,
+            emptyMessage: "No invalid expiry records found."
+        }
+
+    ];
+
+    // ==========================================
+    // INVENTORY CHART DATA
+    // ==========================================
+
+    const chartData = {
+
+        inventory: {
+
+            labels: categories.map(row => row.category),
+
+            values: categories.map(row => row.totalStock)
+
+        },
+
+        inventoryValuation: {
+
+            labels: categories.map(row => row.category),
+
+            values: categories.map(row => row.retailValue)
+
+        },
+
+        inventoryStockStatus: {
+
+            labels: [
+                "Healthy Stock",
+                "Low Stock",
+                "Out of Stock"
+            ],
+
+            values: [
+                summary.healthyStockProducts,
+                Math.max(
+                    0,
+                    summary.lowStockProducts -
+                    summary.outOfStockProducts
+                ),
+                summary.outOfStockProducts
+            ]
+
+        },
+
+        inventoryExpiry: {
+
+            labels: expiryGroups.map(row => row.label),
+
+            values: expiryGroups.map(row => row.units)
+
+        },
+
+        inventoryProductStock: {
+
+            labels: products
+                .filter(row => row.status === "active")
+                .map(row => row.productName),
+
+            quantities: products
+                .filter(row => row.status === "active")
+                .map(row => row.quantity),
+
+            thresholds: products
+                .filter(row => row.status === "active")
+                .map(row => row.reorderThreshold)
+
+        },
+
+        inventoryMovements: {
+
+            labels: movements.byType.map(
+                row => movementLabels[row.movementType] ||
+                    row.movementType
+            ),
+
+            unitsIn: movements.byType.map(row => row.unitsIn),
+
+            unitsOut: movements.byType.map(row => row.unitsOut)
+
+        }
+
+    };
+
+%>
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Inventory Analysis Report | Small Mart</title>
+
+    <link rel="stylesheet" href="/css/dashboard.css">
+    <link rel="stylesheet" href="/css/products.css">
+    <link rel="stylesheet" href="/css/reports.css">
+
+</head>
+
+<body>
+
+<div class="app-layout">
+
+    <%- include("../partials/sidebar") %>
+
+    <main class="main-area">
+
+        <%- include("../partials/header") %>
+
+        <div class="page-content reports-page">
+
+            <!-- PAGE HEADING -->
+
+            <div class="report-page-heading">
+
+                <div>
+
+                    <h2>Inventory Analysis Report</h2>
+
+                    <p>
+                        Monitor stock levels, inventory valuation,
+                        expiry and stock movement performance.
+                    </p>
+
+                </div>
+
+                <a href="/reports?<%= queryString %>"
+                   class="report-button report-button-secondary">
+
+                    &larr; Back to Overview
+
+                </a>
+
+            </div>
+
+            <!-- REPORT FILTERS -->
+
+            <%- include("filters") %>
+
+            <!-- INVENTORY SNAPSHOT NOTICE -->
+
+            <section class="report-panel">
+
+                <h3>Inventory Snapshot Information</h3>
+
+                <p class="report-note">
+
+                    Product quantities, retail values, expiry information
+                    and inventory consistency represent the current
+                    inventory snapshot.
+
+                    The selected reporting period applies to historical
+                    stock movements only.
+
+                </p>
+
+            </section>
+
+            <!-- KPI CARDS -->
+
+            <section class="report-kpi-grid">
+
+                <% kpis.forEach(kpi => { %>
+
+                    <article class="report-kpi-card">
+
+                        <div class="report-kpi-top">
+
+                            <span class="report-kpi-label">
+                                <%= kpi.label %>
+                            </span>
+
+                            <span class="report-kpi-icon <%= kpi.theme %>">
+                                <%= kpi.icon %>
+                            </span>
+
+                        </div>
+
+                        <strong class="report-kpi-value">
+                            <%= kpi.value %>
+                        </strong>
+
+                        <p class="report-kpi-description">
+                            <%= kpi.description %>
+                        </p>
+
+                    </article>
+
+                <% }); %>
+
+            </section>
+
+            <!-- INVENTORY FINANCIAL SUMMARY -->
+
+            <section class="report-panel">
+
+                <div class="report-panel-heading">
+
+                    <div>
+
+                        <h3>Inventory Summary and Valuation</h3>
+
+                        <p>
+                            Current inventory quantities and retail values.
+                        </p>
+
+                    </div>
+
+                </div>
+
+                <div class="report-financial-grid">
+
+                    <div class="report-financial-list">
+
+                        <div class="report-financial-row">
+
+                            <span>Active Stock Units</span>
+
+                            <strong>
+                                <%= summary.totalStock %>
+                            </strong>
+
+                        </div>
+
+                        <div class="report-financial-row">
+
+                            <span>Inactive Stock Units</span>
+
+                            <strong>
+                                <%= summary.inactiveStock %>
+                            </strong>
+
+                        </div>
+
+                        <div class="report-financial-row">
+
+                            <span>All Stock Units</span>
+
+                            <strong>
+                                <%= summary.allStock %>
+                            </strong>
+
+                        </div>
+
+                        <div class="report-financial-row">
+
+                            <span>Average Stock Per Active Product</span>
+
+                            <strong>
+                                <%= summary.averageStockPerProduct %>
+                            </strong>
+
+                        </div>
+
+                        <div class="report-financial-row report-financial-final">
+
+                            <span>Inventory Retail Value</span>
+
+                            <strong class="report-positive">
+                                <%= formatCurrency(summary.inventoryRetailValue) %>
+                            </strong>
+
+                        </div>
+
+                    </div>
+
+                    <div class="report-stat-list">
+
+                        <div>
+
+                            <span>Total Products</span>
+
+                            <strong>
+                                <%= summary.totalProducts %>
+                            </strong>
+
+                        </div>
+
+                        <div>
+
+                            <span>Active Products</span>
+
+                            <strong class="report-positive">
+                                <%= summary.activeProducts %>
+                            </strong>
+
+                        </div>
+
+                        <div>
+
+                            <span>Inactive Products</span>
+
+                            <strong>
+                                <%= summary.inactiveProducts %>
+                            </strong>
+
+                        </div>
+
+                        <div>
+
+                            <span>Low Stock Products</span>
+
+                            <strong class="report-warning">
+                                <%= summary.lowStockProducts %>
+                            </strong>
+
+                        </div>
+
+                        <div>
+
+                            <span>Out-of-Stock Products</span>
+
+                            <strong class="report-negative">
+                                <%= summary.outOfStockProducts %>
+                            </strong>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <p class="report-note">
+
+                    Inventory retail value is calculated using
+                    current stock quantity multiplied by selling price.
+
+                    It is not the purchase cost, realized revenue
+                    or business profit.
+
+                </p>
+
+            </section>
+
+            <!-- INVENTORY CATEGORY CHARTS -->
+
+            <div class="report-two-column">
+
+                <section class="report-panel">
+
+                    <div class="report-panel-heading">
+
+                        <div>
+
+                            <h3>Inventory by Category</h3>
+
+                            <p>Current active stock distribution.</p>
+
+                        </div>
+
+                    </div>
+
+                    <div class="report-chart-container">
+
+                        <canvas id="inventoryChart"
+                                role="img"
+                                aria-label="Inventory category distribution">
+                        </canvas>
+
+                    </div>
+
+                    <div class="report-chart-summary">
+
+                        <span>Total Active Stock Units</span>
+
+                        <strong>
+                            <%= summary.totalStock %>
+                        </strong>
+
+                    </div>
+
+                </section>
+
+                <section class="report-panel">
+
+                    <div class="report-panel-heading">
+
+                        <div>
+
+                            <h3>Inventory Retail Value by Category</h3>
+
+                            <p>Retail valuation of active inventory.</p>
+
+                        </div>
+
+                    </div>
+
+                    <div class="report-chart-container">
+
+                        <canvas id="inventoryValuationChart"
+                                role="img"
+                                aria-label="Inventory valuation by category">
+                        </canvas>
+
+                    </div>
+
+                    <div class="report-chart-summary">
+
+                        <span>Total Retail Value</span>
+
+                        <strong>
+                            <%= formatCurrency(summary.inventoryRetailValue) %>
+                        </strong>
+
+                    </div>
+
+                </section>
+
+            </div>
+
+            <!-- CATEGORY BREAKDOWN -->
+
+            <section class="report-panel">
+
+                <div class="report-panel-heading">
+
+                    <div>
+
+                        <h3>Inventory Category Breakdown</h3>
+
+                        <p>
+                            Stock quantities and retail values by category.
+                        </p>
+
+                    </div>
+
+                </div>
+
+                <div class="report-table-wrapper">
+
+                    <table class="report-table">
+
+                        <thead>
+
+                            <tr>
+
+                                <th>Category</th>
+                                <th>Products</th>
+                                <th>Stock Units</th>
+                                <th>Low Stock</th>
+                                <th>Out of Stock</th>
+                                <th>Retail Value</th>
+                                <th>Stock Percentage</th>
+
+                            </tr>
+
+                        </thead>
+
+                        <tbody>
+
+                            <% if (categories.length === 0) { %>
+
+                                <tr>
+                                    <td colspan="7"
+                                        class="report-empty-cell">
+
+                                        No active inventory categories found.
+
+                                    </td>
+                                </tr>
+
+                            <% } %>
+
+                            <% categories.forEach(category => { %>
+
+                                <tr>
+
+                                    <td>
+                                        <strong>
+                                            <%= category.category %>
+                                        </strong>
+                                    </td>
+
+                                    <td><%= category.products %></td>
+
+                                    <td><%= category.totalStock %></td>
+
+                                    <td><%= category.lowStockProducts %></td>
+
+                                    <td><%= category.outOfStockProducts %></td>
+
+                                    <td>
+                                        <%= formatCurrency(category.retailValue) %>
+                                    </td>
+
+                                    <td><%= category.stockPercentage %>%</td>
+
+                                </tr>
+
+                            <% }); %>
+
+                        </tbody>
+
+                        <tfoot>
+
+                            <tr>
+
+                                <th>Total</th>
+
+                                <th><%= summary.activeProducts %></th>
+
+                                <th><%= summary.totalStock %></th>
+
+                                <th><%= summary.lowStockProducts %></th>
+
+                                <th><%= summary.outOfStockProducts %></th>
+
+                                <th>
+                                    <%= formatCurrency(summary.inventoryRetailValue) %>
+                                </th>
+
+                                <th>
+                                    <%= summary.totalStock > 0 ? 100 : 0 %>%
+                                </th>
+
+                            </tr>
+
+                        </tfoot>
+
+                    </table>
+
+                </div>
+
+            </section>
+
+            <!-- STOCK STATUS AND EXPIRY CHARTS -->
+
+            <div class="report-two-column">
+
+                <section class="report-panel">
+
+                    <div class="report-panel-heading">
+
+                        <div>
+
+                            <h3>Product Stock Status</h3>
+
+                            <p>Stock health of active products.</p>
+
+                        </div>
+
+                    </div>
+
+                    <div class="report-chart-container">
+
+                        <canvas id="inventoryStockStatusChart"
+                                role="img"
+                                aria-label="Product stock status">
+                        </canvas>
+
+                    </div>
+
+                </section>
+
+                <section class="report-panel">
+
+                    <div class="report-panel-heading">
+
+                        <div>
+
+                            <h3>Stock Expiry Distribution</h3>
+
+                            <p>Remaining units grouped by expiry status.</p>
+
+                        </div>
+
+                    </div>
+
+                    <div class="report-chart-container">
+
+                        <canvas id="inventoryExpiryChart"
+                                role="img"
+                                aria-label="Stock expiry distribution">
+                        </canvas>
+
+                    </div>
+
+                    <div class="report-chart-summary">
+
+                        <span>Total Batch Units</span>
+
+                        <strong>
+                            <%= expirySummary.totalBatchUnits %>
+                        </strong>
+
+                    </div>
+
+                </section>
+
+            </div>
+
+            <!-- PRODUCT STOCK CHART -->
+
+            <section class="report-panel">
+
+                <div class="report-panel-heading">
+
+                    <div>
+
+                        <h3>Product Stock Levels</h3>
+
+                        <p>
+                            Compare available quantities against
+                            reorder thresholds.
+                        </p>
+
+                    </div>
+
+                </div>
+
+                <div class="report-chart-container"
+                     style="height: 420px;">
+
+                    <canvas id="inventoryProductStockChart"
+                            role="img"
+                            aria-label="Product quantities and reorder thresholds">
+                    </canvas>
+
+                </div>
+
+            </section>
+
+            <!-- PRODUCT INVENTORY TABLE -->
+
+            <section class="report-panel">
+
+                <div class="report-panel-heading">
+
+                    <div>
+
+                        <h3>Product Inventory Details</h3>
+
+                        <p>
+                            Current product quantities, prices and stock status.
+                        </p>
+
+                    </div>
+
+                    <span class="report-record-count">
+
+                        <%= products.length %> products
+
+                    </span>
+
+                </div>
+
+                <div class="report-table-wrapper">
+
+                    <table class="report-table">
+
+                        <thead>
+
+                            <tr>
+
+                                <th>Product</th>
+                                <th>SKU</th>
+                                <th>Category</th>
+                                <th>Quantity</th>
+                                <th>Reorder Threshold</th>
+                                <th>Selling Price</th>
+                                <th>Retail Value</th>
+                                <th>Stock Status</th>
+
+                            </tr>
+
+                        </thead>
+
+                        <tbody>
+
+                            <% if (products.length === 0) { %>
+
+                                <tr>
+
+                                    <td colspan="8"
+                                        class="report-empty-cell">
+
+                                        No inventory products found.
+
+                                    </td>
+
+                                </tr>
+
+                            <% } %>
+
+                            <% products.forEach(product => { %>
+
+                                <tr>
+
+                                    <td>
+
+                                        <div class="report-product-cell">
+
+                                            <% if (product.image) { %>
+
+                                                <img src="<%= product.image %>"
+                                                     alt="<%= product.productName %>"
+                                                     class="report-product-image"
+                                                     loading="lazy">
+
+                                            <% } %>
+
+                                            <strong>
+                                                <%= product.productName %>
+                                            </strong>
+
+                                        </div>
+
+                                    </td>
+
+                                    <td><%= product.sku %></td>
+
+                                    <td><%= product.category %></td>
+
+                                    <td><%= product.quantity %></td>
+
+                                    <td><%= product.reorderThreshold %></td>
+
+                                    <td>
+                                        <%= formatCurrency(product.price) %>
+                                    </td>
+
+                                    <td>
+                                        <strong>
+                                            <%= formatCurrency(product.retailValue) %>
+                                        </strong>
+                                    </td>
+
+                                    <td>
+
+                                        <span class="report-status report-stock-<%= product.stockStatus %>">
+
+                                            <%= stockStatusLabels[product.stockStatus] ||
+                                                product.stockStatus %>
+
+                                        </span>
+
+                                    </td>
+
+                                </tr>
+
+                            <% }); %>
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </section>
+
+            <!-- LOW STOCK REPORT -->
+
+            <section class="report-panel">
+
+                <div class="report-panel-heading">
+
+                    <div>
+
+                        <h3>Low Stock and Reorder Report</h3>
+
+                        <p>
+                            Active products requiring replenishment.
+                        </p>
+
+                    </div>
+
+                    <a href="/inventory/alerts"
+                       class="report-button report-button-secondary">
+
+                        View Stock Alerts
+
+                    </a>
+
+                </div>
+
+                <% if (lowStockProducts.length === 0) { %>
+
+                    <div class="report-inventory-success">
+
+                        <strong>No low stock products found.</strong>
+
+                        <p>
+                            All active products are currently above
+                            their reorder thresholds.
+                        </p>
+
+                    </div>
+
+                <% } else { %>
+
+                    <div class="report-table-wrapper">
+
+                        <table class="report-table">
+
+                            <thead>
+
+                                <tr>
+
+                                    <th>SKU</th>
+                                    <th>Product</th>
+                                    <th>Category</th>
+                                    <th>Current Quantity</th>
+                                    <th>Reorder Threshold</th>
+                                    <th>Stock Status</th>
+
+                                </tr>
+
+                            </thead>
+
+                            <tbody>
+
+                                <% lowStockProducts.forEach(product => { %>
+
+                                    <tr>
+
+                                        <td><%= product.sku %></td>
+
+                                        <td><%= product.productName %></td>
+
+                                        <td><%= product.category %></td>
+
+                                        <td class="report-negative">
+                                            <%= product.quantity %>
+                                        </td>
+
+                                        <td>
+                                            <%= product.reorderThreshold %>
+                                        </td>
+
+                                        <td>
+
+                                            <span class="report-status report-stock-<%= product.stockStatus %>">
+
+                                                <%= stockStatusLabels[product.stockStatus] ||
+                                                    product.stockStatus %>
+
+                                            </span>
+
+                                        </td>
+
+                                    </tr>
+
+                                <% }); %>
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                <% } %>
+
+            </section>
+
+            <!-- EXPIRY SUMMARY -->
+
+            <section class="report-panel">
+
+                <div class="report-panel-heading">
+
+                    <div>
+
+                        <h3>Stock Expiry Summary</h3>
+
+                        <p>
+                            Current expiry monitoring for remaining stock.
+                        </p>
+
+                    </div>
+
+                    <a href="/inventory/expiry"
+                       class="report-button report-button-secondary">
+
+                        Manage Expiry
+
+                    </a>
+
+                </div>
+
+                <div class="report-stat-list">
+
+                    <div>
+
+                        <span>Expiry Analysis Date</span>
+
+                        <strong>
+                            <%= formatExpiryDate(expiry.asOfDate) %>
+                        </strong>
+
+                    </div>
+
+                    <div>
+
+                        <span>Upcoming Expiry Monitoring Until</span>
+
+                        <strong>
+                            <%= formatExpiryDate(expiry.upcomingUntil) %>
+                        </strong>
+
+                    </div>
+
+                    <div>
+
+                        <span>Expired Stock Retail Value</span>
+
+                        <strong class="report-negative">
+                            <%= formatCurrency(expirySummary.expiredRetailValue) %>
+                        </strong>
+
+                    </div>
+
+                    <div>
+
+                        <span>Expiring Soon Retail Value</span>
+
+                        <strong class="report-warning">
+                            <%= formatCurrency(expirySummary.expiringSoonRetailValue) %>
+                        </strong>
+
+                    </div>
+
+                </div>
+
+                <div class="report-table-wrapper">
+
+                    <table class="report-table">
+
+                        <thead>
+
+                            <tr>
+
+                                <th>Expiry Status</th>
+                                <th>Stock Batches</th>
+                                <th>Remaining Units</th>
+
+                            </tr>
+
+                        </thead>
+
+                        <tbody>
+
+                            <% expiryGroups.forEach(group => { %>
+
+                                <tr>
+
+                                    <td><%= group.label %></td>
+
+                                    <td><%= group.batches %></td>
+
+                                    <td><%= group.units %></td>
+
+                                </tr>
+
+                            <% }); %>
+
+                        </tbody>
+
+                        <tfoot>
+
+                            <tr>
+
+                                <th>Total</th>
+
+                                <th><%= expirySummary.totalBatches %></th>
+
+                                <th><%= expirySummary.totalBatchUnits %></th>
+
+                            </tr>
+
+                        </tfoot>
+
+                    </table>
+
+                </div>
+
+            </section>
+
+            <!-- DETAILED EXPIRY TABLES -->
+
+            <% batchSections.forEach(section => { %>
+
+                <section class="report-panel">
+
+                    <div class="report-panel-heading">
+
+                        <div>
+
+                            <h3><%= section.title %></h3>
+
+                            <p><%= section.description %></p>
+
+                        </div>
+
+                        <span class="report-record-count">
+
+                            <%= section.rows.length %> batches
+
+                        </span>
+
+                    </div>
+
+                    <div class="report-table-wrapper">
+
+                        <table class="report-table">
+
+                            <thead>
+
+                                <tr>
+
+                                    <th>Batch ID</th>
+                                    <th>SKU</th>
+                                    <th>Product</th>
+                                    <th>Quantity</th>
+                                    <th>Expiry Date</th>
+                                    <th>Days Until Expiry</th>
+                                    <th>Retail Value</th>
+                                    <th>Received By</th>
+
+                                </tr>
+
+                            </thead>
+
+                            <tbody>
+
+                                <% if (section.rows.length === 0) { %>
+
+                                    <tr>
+
+                                        <td colspan="8"
+                                            class="report-empty-cell">
+
+                                            <%= section.emptyMessage %>
+
+                                        </td>
+
+                                    </tr>
+
+                                <% } %>
+
+                                <% section.rows.forEach(batch => { %>
+
+                                    <tr>
+
+                                        <td><%= batch.batchId %></td>
+
+                                        <td><%= batch.sku %></td>
+
+                                        <td><%= batch.productName %></td>
+
+                                        <td><%= batch.quantity %></td>
+
+                                        <td>
+                                            <%= formatExpiryDate(batch.expiryDate) %>
+                                        </td>
+
+                                        <td class="<%= batch.daysUntilExpiry != null &&
+                                            batch.daysUntilExpiry < 0
+                                                ? 'report-negative'
+                                                : '' %>">
+
+                                            <%= batch.daysUntilExpiry ?? "-" %>
+
+                                        </td>
+
+                                        <td>
+                                            <%= formatCurrency(batch.retailValue) %>
+                                        </td>
+
+                                        <td><%= batch.receivedBy || "-" %></td>
+
+                                    </tr>
+
+                                <% }); %>
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                </section>
+
+            <% }); %>
+
+            <!-- STOCK MOVEMENT KPI CARDS -->
+
+            <section class="report-panel">
+
+                <div class="report-panel-heading">
+
+                    <div>
+
+                        <h3>Stock Movement Performance</h3>
+
+                        <p>
+                            Inventory activity during the selected
+                            reporting period.
+                        </p>
+
+                    </div>
+
+                </div>
+
+                <div class="report-kpi-grid">
+
+                    <article class="report-kpi-card">
+
+                        <span class="report-kpi-label">
+                            Total Movements
+                        </span>
+
+                        <strong class="report-kpi-value">
+                            <%= movements.totalMovements %>
+                        </strong>
+
+                    </article>
+
+                    <article class="report-kpi-card">
+
+                        <span class="report-kpi-label">
+                            Total Units In
+                        </span>
+
+                        <strong class="report-kpi-value report-positive">
+                            <%= movements.totalUnitsIn %>
+                        </strong>
+
+                    </article>
+
+                    <article class="report-kpi-card">
+
+                        <span class="report-kpi-label">
+                            Total Units Out
+                        </span>
+
+                        <strong class="report-kpi-value report-negative">
+                            <%= movements.totalUnitsOut %>
+                        </strong>
+
+                    </article>
+
+                    <article class="report-kpi-card">
+
+                        <span class="report-kpi-label">
+                            Net Stock Change
+                        </span>
+
+                        <strong class="report-kpi-value">
+                            <%= movements.netStockChange > 0 ? "+" : "" %><%= movements.netStockChange %>
+                        </strong>
+
+                    </article>
+
+                </div>
+
+                <p class="report-note">
+
+                    Net stock change is calculated as units received
+                    or restored minus units removed during the selected
+                    period. It does not necessarily equal current stock.
+
+                </p>
+
+            </section>
+
+            <!-- STOCK MOVEMENT CHART -->
+
+            <section class="report-panel">
+
+                <div class="report-panel-heading">
+
+                    <div>
+
+                        <h3>Stock Movements by Type</h3>
+
+                        <p>
+                            Compare incoming and outgoing stock quantities.
+                        </p>
+
+                    </div>
+
+                </div>
+
+                <div class="report-chart-container"
+                     style="height: 360px;">
+
+                    <canvas id="inventoryMovementsChart"
+                            role="img"
+                            aria-label="Stock movement quantities by type">
+                    </canvas>
+
+                </div>
+
+            </section>
+
+            <!-- STOCK MOVEMENT BREAKDOWN -->
+
+            <section class="report-panel">
+
+                <div class="report-panel-heading">
+
+                    <div>
+
+                        <h3>Stock Movement Breakdown</h3>
+
+                        <p>
+                            Stock activity grouped by movement type.
+                        </p>
+
+                    </div>
+
+                </div>
+
+                <div class="report-table-wrapper">
+
+                    <table class="report-table">
+
+                        <thead>
+
+                            <tr>
+
+                                <th>Movement Type</th>
+                                <th>Transactions</th>
+                                <th>Units In</th>
+                                <th>Units Out</th>
+                                <th>Net Change</th>
+
+                            </tr>
+
+                        </thead>
+
+                        <tbody>
+
+                            <% movements.byType.forEach(movement => { %>
+
+                                <tr>
+
+                                    <td>
+
+                                        <%= movementLabels[movement.movementType] ||
+                                            movement.movementType %>
+
+                                    </td>
+
+                                    <td><%= movement.transactions %></td>
+
+                                    <td class="report-positive">
+                                        <%= movement.unitsIn %>
+                                    </td>
+
+                                    <td class="report-negative">
+                                        <%= movement.unitsOut %>
+                                    </td>
+
+                                    <td>
+                                        <%= movement.netChange %>
+                                    </td>
+
+                                </tr>
+
+                            <% }); %>
+
+                        </tbody>
+
+                        <tfoot>
+
+                            <tr>
+
+                                <th>Total</th>
+
+                                <th><%= movements.totalMovements %></th>
+
+                                <th><%= movements.totalUnitsIn %></th>
+
+                                <th><%= movements.totalUnitsOut %></th>
+
+                                <th><%= movements.netStockChange %></th>
+
+                            </tr>
+
+                        </tfoot>
+
+                    </table>
+
+                </div>
+
+                <p class="report-note">
+
+                    Zero-quantity movements:
+                    <%= movements.zeroQuantityMovements %>.
+
+                    These include recorded inventory events that
+                    did not change sellable stock quantities.
+
+                </p>
+
+            </section>
+
+            <!-- STOCK MOVEMENT HISTORY -->
+
+            <section class="report-panel">
+
+                <div class="report-panel-heading">
+
+                    <div>
+
+                        <h3>Stock Movement History</h3>
+
+                        <p>
+                            Detailed inventory activity for the
+                            selected reporting period.
+                        </p>
+
+                    </div>
+
+                    <span class="report-record-count">
+
+                        <%= movementHistory.length %> records
+
+                    </span>
+
+                </div>
+
+                <div class="report-table-wrapper">
+
+                    <table class="report-table">
+
+                        <thead>
+
+                            <tr>
+
+                                <th>Date</th>
+                                <th>SKU</th>
+                                <th>Product</th>
+                                <th>Movement Type</th>
+                                <th>Quantity Change</th>
+                                <th>Previous Quantity</th>
+                                <th>New Quantity</th>
+                                <th>Reason</th>
+                                <th>Performed By</th>
+                                <th>Reference</th>
+
+                            </tr>
+
+                        </thead>
+
+                        <tbody>
+
+                            <% if (movementHistory.length === 0) { %>
+
+                                <tr>
+
+                                    <td colspan="10"
+                                        class="report-empty-cell">
+
+                                        No stock movements found
+                                        for this reporting period.
+
+                                    </td>
+
+                                </tr>
+
+                            <% } %>
+
+                            <% movementHistory.forEach(movement => { %>
+
+                                <tr>
+
+                                    <td>
+                                        <%= formatInventoryDate(movement.date) %>
+                                    </td>
+
+                                    <td><%= movement.sku %></td>
+
+                                    <td><%= movement.productName %></td>
+
+                                    <td>
+
+                                        <span class="report-status report-movement-<%= movement.movementType %>">
+
+                                            <%= movementLabels[movement.movementType] ||
+                                                movement.movementType %>
+
+                                        </span>
+
+                                    </td>
+
+                                    <td class="<%= movement.quantityDelta < 0
+                                        ? 'report-negative'
+                                        : movement.quantityDelta > 0
+                                            ? 'report-positive'
+                                            : '' %>">
+
+                                        <%= movement.quantityDelta > 0 ? "+" : "" %><%= movement.quantityDelta %>
+
+                                    </td>
+
+                                    <td><%= movement.previousQuantity %></td>
+
+                                    <td><%= movement.newQuantity %></td>
+
+                                    <td><%= movement.reason %></td>
+
+                                    <td><%= movement.performedBy %></td>
+
+                                    <td class="report-id-cell">
+                                        <%= movement.referenceId || "-" %>
+                                    </td>
+
+                                </tr>
+
+                            <% }); %>
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </section>
+
+            <!-- INVENTORY CONSISTENCY REPORT -->
+
+            <section class="report-panel">
+
+                <div class="report-panel-heading">
+
+                    <div>
+
+                        <h3>Inventory Consistency Verification</h3>
+
+                        <p>
+                            Compare recorded product quantities
+                            against stock batch quantities.
+                        </p>
+
+                    </div>
+
+                </div>
+
+                <div class="<%= consistency.isConsistent
+                    ? 'report-inventory-success'
+                    : 'report-inventory-danger' %>">
+
+                    <strong>
+
+                        <%= consistency.isConsistent
+                            ? "Inventory consistency verified successfully."
+                            : "Inventory discrepancies detected." %>
+
+                    </strong>
+
+                    <p>
+
+                        <%= consistency.consistentProducts %> of
+
+                        <%= consistency.totalProductsChecked %>
+
+                        product quantities match their stock batches.
+
+                    </p>
+
+                </div>
+
+                <div class="report-stat-list">
+
+                    <div>
+
+                        <span>Products Checked</span>
+
+                        <strong>
+                            <%= consistency.totalProductsChecked %>
+                        </strong>
+
+                    </div>
+
+                    <div>
+
+                        <span>Consistent Products</span>
+
+                        <strong class="report-positive">
+                            <%= consistency.consistentProducts %>
+                        </strong>
+
+                    </div>
+
+                    <div>
+
+                        <span>Inconsistent Products</span>
+
+                        <strong class="report-negative">
+                            <%= consistency.inconsistentProducts %>
+                        </strong>
+
+                    </div>
+
+                    <div>
+
+                        <span>Orphan Stock Batches</span>
+
+                        <strong>
+                            <%= Array.isArray(consistency.orphanBatches)
+                                ? consistency.orphanBatches.length
+                                : consistency.orphanBatches %>
+                        </strong>
+
+                    </div>
+
+                </div>
+
+                <div class="report-table-wrapper">
+
+                    <table class="report-table">
+
+                        <thead>
+
+                            <tr>
+
+                                <th>SKU</th>
+                                <th>Product</th>
+                                <th>Recorded Quantity</th>
+                                <th>Batch Quantity</th>
+                                <th>Difference</th>
+                                <th>Consistency Status</th>
+
+                            </tr>
+
+                        </thead>
+
+                        <tbody>
+
+                            <% if (consistency.results.length === 0) { %>
+
+                                <tr>
+
+                                    <td colspan="6"
+                                        class="report-empty-cell">
+
+                                        No products available for verification.
+
+                                    </td>
+
+                                </tr>
+
+                            <% } %>
+
+                            <% consistency.results.forEach(product => { %>
+
+                                <tr>
+
+                                    <td><%= product.sku %></td>
+
+                                    <td><%= product.productName %></td>
+
+                                    <td><%= product.productQuantity %></td>
+
+                                    <td><%= product.batchQuantity %></td>
+
+                                    <td><%= product.difference %></td>
+
+                                    <td>
+
+                                        <span class="report-status <%= product.consistent
+                                            ? 'report-stock-inStock'
+                                            : 'report-stock-outOfStock' %>">
+
+                                            <%= product.consistent
+                                                ? "Consistent"
+                                                : "Mismatch" %>
+
+                                        </span>
+
+                                    </td>
+
+                                </tr>
+
+                            <% }); %>
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+                <p class="report-note">
+
+                    This verification checks inventory data integrity.
+                    It does not automatically modify or correct
+                    inconsistent inventory records.
+
+                </p>
+
+            </section>
+
+            <!-- REPORT FOOTER -->
+
+            <div class="report-footer">
+
+                <p>
+
+                    Generated:
+                    <%= formatInventoryDate(inventoryData.generatedAt || generatedAt) %>
+
+                </p>
+
+                <p>
+
+                    Currency: <%= currency %> |
+                    Time zone: <%= timeZone %>
+
+                </p>
+
+            </div>
+
+        </div>
+
+    </main>
+
+</div>
+
+<!-- CHART DATA -->
+
+<script type="application/json"
+        id="reportChartData"><%- JSON.stringify(chartData).replace(/</g, "\\u003c") %></script>
+
+<script src="/js/vendor/chart.umd.js"></script>
+
+<script src="/js/reports.js"></script>
+
+</body>
+</html>

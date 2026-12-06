@@ -1,0 +1,38 @@
+{
+  "name": "small-mart-automation",
+  "version": "1.0.0",
+  "description": "Small Mart Automation - Retail Management System",
+  "main": "app.js",
+  "scripts": {
+    "start": "node app.js",
+    "dev": "nodemon app.js",
+    "test:reports": "node tests/reportTest.js"
+  },
+  "keywords": [
+    "retail",
+    "inventory",
+    "point-of-sale",
+    "mongodb",
+    "automation"
+  ],
+  "author": "Group 5 - Algoma University",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "chart.js": "^4.6.2",
+    "connect-mongo": "^6.0.0",
+    "dotenv": "^18.0.10",
+    "ejs": "^7.0.2",
+    "ejs-mate": "^4.0.0",
+    "express": "^5.3.0",
+    "express-session": "^1.19.0",
+    "luxon": "^3.7.2",
+    "method-override": "^3.0.0",
+    "mongoose": "^9.13.1",
+    "multer": "^2.5.0"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.14"
+  }
+}

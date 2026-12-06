@@ -1,0 +1,1281 @@
+/* ==========================================
+   SMALL MART AUTOMATION
+   PURCHASE ORDER MANAGEMENT
+========================================== */
+
+/* PAGE HEADING */
+
+.purchase-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    margin-bottom: 24px;
+}
+
+.purchase-heading h1 {
+    margin: 0 0 8px;
+    font-size: 28px;
+    font-weight: 700;
+    color: #172b45;
+}
+
+.purchase-heading p {
+    margin: 0;
+    color: #64748b;
+    font-size: 14px;
+}
+
+/* BUTTONS */
+
+.purchase-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 11px 17px;
+    border: 1px solid transparent;
+    border-radius: 7px;
+    font-size: 14px;
+    font-weight: 600;
+    font-family: inherit;
+    text-decoration: none;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 0.2s;
+}
+
+.purchase-btn-primary {
+    background: #059669;
+    color: #ffffff;
+}
+
+.purchase-btn-primary:hover {
+    background: #047857;
+    color: #ffffff;
+}
+
+.purchase-btn-secondary {
+    background: #ffffff;
+    color: #334155;
+    border-color: #cbd5e1;
+}
+
+.purchase-btn-secondary:hover {
+    background: #f1f5f9;
+}
+
+.purchase-btn-success {
+    background: #16a34a;
+    color: #ffffff;
+}
+
+.purchase-btn-success:hover {
+    background: #15803d;
+}
+
+.purchase-btn-danger {
+    background: #dc2626;
+    color: #ffffff;
+}
+
+.purchase-btn-danger:hover {
+    background: #b91c1c;
+}
+
+.purchase-btn-small {
+    padding: 7px 11px;
+    font-size: 12px;
+}
+
+.purchase-btn:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+/* STATISTICS CARDS */
+
+.purchase-stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 18px;
+    margin-bottom: 24px;
+}
+
+.purchase-stat {
+    background: #ffffff;
+    padding: 20px;
+    border: 1px solid #e2e8f0;
+    border-left: 4px solid #059669;
+    border-radius: 10px;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
+}
+
+.purchase-stat .stat-label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    color: #64748b;
+    margin-bottom: 10px;
+}
+
+.purchase-stat h2 {
+    margin: 0 0 8px;
+    font-size: 27px;
+    font-weight: 700;
+    color: #172b45;
+    overflow-wrap: anywhere;
+}
+
+.purchase-stat p {
+    margin: 0;
+    font-size: 12px;
+    color: #64748b;
+}
+
+.purchase-stat.stat-blue {
+    border-left-color: #2563eb;
+}
+
+.purchase-stat.stat-orange {
+    border-left-color: #ea580c;
+}
+
+.purchase-stat.stat-green {
+    border-left-color: #059669;
+}
+
+.purchase-stat.stat-purple {
+    border-left-color: #7c3aed;
+}
+
+.purchase-stat.stat-red {
+    border-left-color: #dc2626;
+}
+
+/* PANELS */
+
+.purchase-panel {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 22px;
+    margin-bottom: 24px;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
+    min-width: 0;
+}
+
+.purchase-panel-heading {
+    margin-bottom: 20px;
+}
+
+.purchase-panel-heading h2 {
+    font-size: 19px;
+    color: #172b45;
+    margin: 0 0 7px;
+}
+
+.purchase-panel-heading p {
+    font-size: 13px;
+    color: #64748b;
+    margin: 0;
+}
+
+/* ORDER STATUS OVERVIEW */
+
+.purchase-status-overview {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.purchase-status-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    padding: 18px 8px;
+    border: 1px solid #e2e8f0;
+    background: #f8fafc;
+    border-radius: 8px;
+    text-decoration: none;
+    transition: background 0.2s;
+}
+
+.purchase-status-card:hover {
+    background: #ecfdf5;
+    border-color: #6ee7b7;
+}
+
+.purchase-status-card strong {
+    font-size: 27px;
+    color: #172b45;
+}
+
+/* STATUS BADGES */
+
+.purchase-badge {
+    display: inline-block;
+    padding: 6px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 700;
+    text-align: center;
+    white-space: nowrap;
+}
+
+.purchase-badge.draft {
+    background: #e2e8f0;
+    color: #475569;
+}
+
+.purchase-badge.approved {
+    background: #dbeafe;
+    color: #1d4ed8;
+}
+
+.purchase-badge.ordered {
+    background: #ede9fe;
+    color: #6d28d9;
+}
+
+.purchase-badge.partiallyReceived {
+    background: #ffedd5;
+    color: #c2410c;
+}
+
+.purchase-badge.received {
+    background: #dcfce7;
+    color: #15803d;
+}
+
+.purchase-badge.cancelled {
+    background: #fee2e2;
+    color: #b91c1c;
+}
+
+.purchase-overdue {
+    display: block;
+    color: #dc2626;
+    font-size: 11px;
+    font-weight: 600;
+    margin-top: 5px;
+}
+
+/* SEARCH AND FILTER */
+
+.purchase-filter-form {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1.3fr auto;
+    align-items: end;
+    gap: 14px;
+    padding: 18px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    margin-bottom: 20px;
+}
+
+.purchase-form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+}
+
+.purchase-form-group label {
+    color: #334155;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.purchase-form-group input,
+.purchase-form-group select,
+.purchase-form-group textarea {
+    box-sizing: border-box;
+    width: 100%;
+    padding: 11px 12px;
+    background: #ffffff;
+    color: #1e293b;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    font-size: 13px;
+    font-family: inherit;
+    outline: none;
+}
+
+.purchase-form-group input:focus,
+.purchase-form-group select:focus,
+.purchase-form-group textarea:focus {
+    border-color: #059669;
+    box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.1);
+}
+
+.purchase-form-group textarea {
+    resize: vertical;
+    min-height: 100px;
+}
+
+.purchase-filter-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.purchase-results-count {
+    margin-bottom: 14px;
+    color: #64748b;
+    font-size: 13px;
+}
+
+/* PURCHASE ORDER TABLE */
+
+.purchase-table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+}
+
+.purchase-table {
+    width: 100%;
+    min-width: 1350px;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+
+.purchase-table thead {
+    background: #f1f5f9;
+}
+
+.purchase-table th {
+    padding: 14px 12px;
+    text-align: left;
+    font-size: 12px;
+    font-weight: 700;
+    color: #334155;
+    white-space: nowrap;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.purchase-table td {
+    padding: 15px 12px;
+    vertical-align: middle;
+    color: #334155;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.purchase-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.purchase-table tbody tr:hover {
+    background: #f8fafc;
+}
+
+.purchase-order-link {
+    display: inline-block;
+    min-width: 150px;
+    max-width: 210px;
+    color: #047857;
+    font-weight: 600;
+    font-size: 12px;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+}
+
+.purchase-order-link:hover {
+    text-decoration: underline;
+}
+
+.purchase-money {
+    font-weight: 700;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+
+.purchase-row-actions {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+}
+
+/* DELIVERY PROGRESS */
+
+.purchase-progress {
+    min-width: 125px;
+}
+
+.purchase-progress-label {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 7px;
+    color: #64748b;
+    font-size: 11px;
+}
+
+.purchase-progress-label strong {
+    color: #15803d;
+}
+
+.purchase-progress-track {
+    height: 8px;
+    width: 100%;
+    background: #e2e8f0;
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+.purchase-progress-fill {
+    height: 100%;
+    background: #059669;
+    border-radius: 20px;
+}
+
+/* UPDATED NATIVE PROGRESS BAR */
+
+.purchase-progress-native {
+    display: block;
+    width: 100%;
+    height: 8px;
+    border: none;
+    border-radius: 20px;
+    background: #e2e8f0;
+    appearance: none;
+    -webkit-appearance: none;
+    overflow: hidden;
+}
+
+.purchase-progress-native::-webkit-progress-bar {
+    background: #e2e8f0;
+    border-radius: 20px;
+}
+
+.purchase-progress-native::-webkit-progress-value {
+    background: #059669;
+    border-radius: 20px;
+}
+
+.purchase-progress-native::-moz-progress-bar {
+    background: #059669;
+    border-radius: 20px;
+}
+
+/* EMPTY STATE */
+
+.purchase-empty {
+    padding: 50px 20px;
+    text-align: center;
+}
+
+.purchase-empty-icon {
+    font-size: 44px;
+    margin-bottom: 15px;
+}
+
+.purchase-empty h3 {
+    font-size: 18px;
+    color: #334155;
+    margin: 0 0 10px;
+}
+
+.purchase-empty p {
+    color: #64748b;
+    font-size: 14px;
+    margin: 0 0 20px;
+}
+
+/* ALERT MESSAGES */
+
+.purchase-alert {
+    padding: 15px 18px;
+    margin-bottom: 20px;
+    border: 1px solid transparent;
+    border-radius: 7px;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.purchase-alert-success {
+    background: #f0fdf4;
+    border-color: #bbf7d0;
+    color: #166534;
+}
+
+.purchase-alert-error {
+    background: #fef2f2;
+    border-color: #fecaca;
+    color: #b91c1c;
+}
+
+.purchase-alert-warning {
+    background: #fffbeb;
+    border-color: #fde68a;
+    color: #92400e;
+}
+
+/* PURCHASE ORDER WORKFLOW */
+
+.purchase-workflow {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 15px;
+}
+
+.purchase-workflow-step {
+    text-align: center;
+    padding: 20px 12px;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    background: #f8fafc;
+}
+
+.workflow-number {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    background: #d1fae5;
+    color: #047857;
+    border-radius: 50%;
+    font-weight: 700;
+}
+
+.purchase-workflow-step h3 {
+    font-size: 14px;
+    color: #172b45;
+    margin: 12px 0 8px;
+}
+
+.purchase-workflow-step p {
+    font-size: 12px;
+    color: #64748b;
+    line-height: 1.5;
+    margin: 0;
+}
+
+.purchase-information {
+    margin-top: 20px;
+    padding: 15px;
+    border: 1px solid #a7f3d0;
+    border-radius: 7px;
+    background: #ecfdf5;
+    color: #065f46;
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+/* REUSABLE FORM COMPONENTS */
+
+.purchase-form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.purchase-full-width {
+    grid-column: 1 / -1;
+}
+
+.purchase-form-actions {
+    display: flex;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding-top: 20px;
+    margin-top: 20px;
+    border-top: 1px solid #e2e8f0;
+}
+
+.purchase-required {
+    color: #dc2626;
+}
+
+.purchase-help-text {
+    color: #64748b;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+/* RESPONSIVE DESIGN */
+
+@media (max-width: 1400px) {
+
+    .purchase-status-overview {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .purchase-filter-form {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+}
+
+@media (max-width: 1100px) {
+
+    .purchase-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .purchase-workflow {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+}
+
+@media (max-width: 768px) {
+
+    .purchase-heading {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .purchase-heading h1 {
+        font-size: 23px;
+    }
+
+    .purchase-panel {
+        padding: 15px;
+    }
+
+    .purchase-filter-form,
+    .purchase-form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .purchase-status-overview,
+    .purchase-workflow {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+}
+
+@media (max-width: 480px) {
+
+    .purchase-stats,
+    .purchase-status-overview,
+    .purchase-workflow {
+        grid-template-columns: 1fr;
+    }
+
+    .purchase-filter-actions {
+        flex-wrap: wrap;
+    }
+
+    .purchase-stat h2 {
+        font-size: 24px;
+    }
+
+}
+/* ==========================================
+   CREATE PURCHASE ORDER FORM
+========================================== */
+
+[hidden] {
+    display: none !important;
+}
+
+/* SECTION HEADING */
+
+.purchase-section-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
+    margin-bottom: 15px;
+}
+
+.purchase-section-heading .purchase-panel-heading {
+    margin-bottom: 0;
+}
+
+/* SUPPLIER INFORMATION */
+
+.purchase-supplier-info {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+    margin-top: 22px;
+    padding: 20px;
+    border: 1px solid #a7f3d0;
+    background: #ecfdf5;
+    border-radius: 8px;
+}
+
+.purchase-supplier-info div {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    min-width: 0;
+}
+
+.purchase-supplier-info span {
+    font-size: 12px;
+    font-weight: 600;
+    color: #64748b;
+}
+
+.purchase-supplier-info strong {
+    font-size: 14px;
+    color: #065f46;
+    overflow-wrap: anywhere;
+}
+
+/* PURCHASE PRODUCT TABLE */
+
+.purchase-items-wrapper {
+    margin-top: 20px;
+}
+
+.purchase-items-table {
+    min-width: 850px;
+}
+
+.purchase-items-table th:first-child {
+    width: 35%;
+}
+
+.purchase-items-table th:nth-child(3),
+.purchase-items-table th:nth-child(4) {
+    width: 130px;
+}
+
+.purchase-items-table select,
+.purchase-items-table input {
+    box-sizing: border-box;
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    background: #ffffff;
+    color: #334155;
+    font-size: 13px;
+    font-family: inherit;
+    outline: none;
+}
+
+.purchase-items-table select:focus,
+.purchase-items-table input:focus {
+    border-color: #059669;
+    box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.1);
+}
+
+.purchase-product-select {
+    min-width: 220px;
+}
+
+.purchase-quantity-input {
+    min-width: 90px;
+}
+
+.purchase-cost-input {
+    min-width: 100px;
+}
+
+.purchase-current-stock {
+    white-space: nowrap;
+    font-size: 13px;
+    font-weight: 600;
+    color: #475569;
+}
+
+.purchase-retail-price {
+    display: block;
+    margin-top: 7px;
+    font-size: 11px;
+    color: #64748b;
+}
+
+.purchase-line-total {
+    font-weight: 700;
+    color: #047857 !important;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+
+/* PURCHASE ORDER SUMMARY */
+
+.purchase-summary {
+    width: 100%;
+    max-width: 520px;
+    margin-left: auto;
+    padding: 22px;
+    box-sizing: border-box;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 9px;
+}
+
+.purchase-summary-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    padding: 12px 0;
+    font-size: 14px;
+    color: #475569;
+}
+
+.purchase-summary-row strong {
+    color: #172b45;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+.purchase-summary-total {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    border-top: 2px solid #cbd5e1;
+    padding-top: 20px;
+    margin-top: 12px;
+}
+
+.purchase-summary-total span {
+    color: #172b45;
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.purchase-summary-total strong {
+    color: #047857;
+    font-size: 28px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+/* FORM BUTTONS */
+
+#savePurchaseOrder {
+    min-width: 190px;
+}
+
+#addProductButton:disabled,
+#savePurchaseOrder:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* RESPONSIVE FORM */
+
+@media (max-width: 1000px) {
+
+    .purchase-supplier-info {
+        grid-template-columns:
+            repeat(2, minmax(0, 1fr));
+    }
+
+}
+
+@media (max-width: 600px) {
+
+    .purchase-supplier-info {
+        grid-template-columns: 1fr;
+    }
+
+    .purchase-section-heading {
+        flex-direction: column;
+    }
+
+    .purchase-summary {
+        padding: 15px;
+    }
+
+    .purchase-summary-total strong {
+        font-size: 23px;
+    }
+
+    .purchase-form-actions {
+        flex-direction: column;
+    }
+
+    .purchase-form-actions .purchase-btn {
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+}
+/* ==========================================
+   PURCHASE ORDER DETAILS PAGE
+========================================== */
+
+.purchase-detail-id {
+    overflow-wrap: anywhere;
+    font-size: 13px;
+}
+
+/* ORDER INFORMATION */
+
+.purchase-detail-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.purchase-detail-field {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    padding: 16px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    min-width: 0;
+}
+
+.purchase-detail-field span {
+    color: #64748b;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.purchase-detail-field strong {
+    color: #172b45;
+    font-size: 14px;
+    overflow-wrap: anywhere;
+}
+
+.purchase-detail-link {
+    color: #047857;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+}
+
+.purchase-detail-link:hover {
+    text-decoration: underline;
+}
+
+/* WORKFLOW STATUS */
+
+.purchase-workflow-step.workflow-completed {
+    background: #f0fdf4;
+    border-color: #86efac;
+}
+
+.workflow-completed .workflow-number {
+    background: #16a34a;
+    color: #ffffff;
+}
+
+.purchase-workflow-step.workflow-current {
+    background: #ecfdf5;
+    border: 2px solid #059669;
+}
+
+.workflow-current .workflow-number {
+    background: #059669;
+    color: #ffffff;
+}
+
+/* DELIVERY PROGRESS */
+
+.purchase-detail-progress {
+    margin: 20px 0;
+}
+
+.purchase-detail-progress-label {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 12px;
+    color: #475569;
+    font-size: 14px;
+}
+
+.purchase-detail-progress-label strong {
+    font-size: 20px;
+    color: #047857;
+}
+
+.purchase-large-progress {
+    height: 16px;
+}
+
+/* PRODUCT DETAILS TABLE */
+
+.purchase-detail-table {
+    min-width: 1050px;
+}
+
+.purchase-product-cell {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 180px;
+}
+
+.purchase-product-thumbnail {
+    width: 55px;
+    height: 55px;
+    object-fit: contain;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 7px;
+    padding: 4px;
+}
+
+.purchase-received-text {
+    color: #15803d !important;
+    font-weight: 700;
+}
+
+.purchase-outstanding-text {
+    color: #c2410c !important;
+    font-weight: 700;
+}
+
+/* ORDER NOTES */
+
+.purchase-detail-notes {
+    padding: 18px;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    background: #f8fafc;
+    color: #475569;
+    font-size: 14px;
+    line-height: 1.7;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+/* PURCHASE ORDER ACTIONS */
+
+.purchase-detail-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+}
+
+.purchase-detail-actions form {
+    margin: 0;
+}
+
+/* CANCELLATION DIALOG */
+
+.purchase-dialog {
+    width: 90%;
+    max-width: 500px;
+    box-sizing: border-box;
+    padding: 26px;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    background: #ffffff;
+    color: #172b45;
+    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.2);
+}
+
+.purchase-dialog::backdrop {
+    background: rgba(15, 23, 42, 0.65);
+}
+
+.purchase-dialog h2 {
+    margin: 0 0 14px;
+    font-size: 22px;
+    color: #b91c1c;
+}
+
+.purchase-dialog p {
+    margin-bottom: 22px;
+    color: #64748b;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+/* RESPONSIVE DETAILS PAGE */
+
+@media (max-width: 1100px) {
+
+    .purchase-detail-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+}
+
+@media (max-width: 600px) {
+
+    .purchase-detail-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .purchase-detail-actions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .purchase-detail-actions .purchase-btn {
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    .purchase-detail-progress-label {
+        font-size: 12px;
+    }
+
+    .purchase-dialog {
+        padding: 18px;
+    }
+
+}
+/* ==========================================
+   PURCHASE ORDER SHIPMENT RECEIVING
+========================================== */
+
+/* QUICK SELECTION BUTTONS */
+
+.shipment-selection-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    margin: 22px 0;
+}
+
+/* SHIPMENT TABLE */
+
+.shipment-table {
+    min-width: 1250px;
+}
+
+.shipment-table td {
+    vertical-align: middle;
+}
+
+.shipment-table th:first-child {
+    width: 55px;
+    text-align: center;
+}
+
+.shipment-table td:first-child {
+    text-align: center;
+}
+
+.shipment-table th:nth-child(2) {
+    min-width: 220px;
+}
+
+/* PRODUCT CHECKBOX */
+
+.shipment-checkbox {
+    width: 19px;
+    height: 19px;
+    accent-color: #059669;
+    cursor: pointer;
+}
+
+/* SELECTED PRODUCT ROW */
+
+.shipment-item-row.shipment-row-selected {
+    background: #ecfdf5;
+}
+
+.shipment-item-row.shipment-row-selected:hover {
+    background: #d1fae5;
+}
+
+/* PRODUCT INFORMATION */
+
+.shipment-sku {
+    display: block;
+    margin-top: 6px;
+    color: #64748b;
+    font-size: 11px;
+}
+
+/* RECEIVING INPUTS */
+
+.shipment-table input[type="number"],
+.shipment-table input[type="text"],
+.shipment-table input[type="date"] {
+    box-sizing: border-box;
+    width: 100%;
+    padding: 10px 11px;
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    color: #334155;
+    font-size: 13px;
+    font-family: inherit;
+    outline: none;
+}
+
+.shipment-table input:focus {
+    border-color: #059669;
+    box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.1);
+}
+
+.shipment-table input:disabled {
+    background: #f1f5f9;
+    color: #94a3b8;
+    cursor: not-allowed;
+}
+
+.shipment-quantity {
+    min-width: 100px;
+}
+
+.shipment-batch-id {
+    min-width: 175px;
+}
+
+.shipment-expiry-date {
+    min-width: 145px;
+}
+
+.shipment-table .purchase-help-text {
+    display: block;
+    margin-top: 6px;
+}
+
+/* SHIPMENT SUMMARY */
+
+.shipment-status-text {
+    font-size: 18px !important;
+    text-align: right;
+}
+
+#shipmentCurrentUnits {
+    color: #047857;
+    font-size: 18px;
+}
+
+#shipmentProjectedRemaining {
+    color: #c2410c;
+}
+
+#confirmShipmentButton {
+    min-width: 190px;
+}
+
+#confirmShipmentButton:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* RESPONSIVE SHIPMENT PAGE */
+
+@media (max-width: 768px) {
+
+    .shipment-selection-actions {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .shipment-selection-actions .purchase-btn {
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    .shipment-status-text {
+        font-size: 15px !important;
+    }
+
+}

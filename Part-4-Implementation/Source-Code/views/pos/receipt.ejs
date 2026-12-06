@@ -1,0 +1,706 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Sales Receipt | Small Mart Automation</title>
+
+    <link rel="stylesheet" href="/css/dashboard.css">
+    <link rel="stylesheet" href="/css/products.css">
+    <link rel="stylesheet" href="/css/pos.css">
+
+</head>
+
+<body>
+
+<%
+
+    // ==========================================
+    // PREPARE CUSTOMER LOYALTY INFORMATION
+    // ==========================================
+
+    const isMember = Boolean(sale.customer);
+
+    const loyaltyDiscount =
+        sale.loyaltyDiscount ?? 0;
+
+    const pointsEarned =
+        sale.loyaltyPointsEarned ?? 0;
+
+    const pointsRedeemed =
+        sale.loyaltyPointsRedeemed ?? 0;
+
+    const balanceBefore =
+        sale.loyaltyBalanceBefore ?? 0;
+
+    const balanceAfter =
+        sale.loyaltyBalanceAfter ?? 0;
+
+    const eligibleSubtotal =
+        (Math.round(sale.subtotal * 100) -
+         Math.round(loyaltyDiscount * 100)) / 100;
+
+    const totalItems = sale.items.reduce(
+
+        (sum, item) => sum + item.quantity,
+
+        0
+
+    );
+
+    const statusLabels = {
+
+        completed: "Completed",
+
+        partiallyReturned: "Partially Returned",
+
+        returned: "Returned"
+
+    };
+
+    const formatMoney = amount =>
+        "$" + Number(amount).toFixed(2);
+
+    const formatPoints = points =>
+        Number(points).toLocaleString("en-CA") + " pts";
+
+%>
+
+<div class="app-layout">
+
+    <%- include("../partials/sidebar") %>
+
+    <main class="main-area">
+
+        <%- include("../partials/header") %>
+
+        <div class="page-content">
+
+
+            <!-- ============================ -->
+            <!-- RECEIPT PAGE ACTIONS         -->
+            <!-- ============================ -->
+
+            <div class="page-heading receipt-actions">
+
+                <div>
+
+                    <h1>Sales Receipt</h1>
+
+                    <p>View and print transaction receipt.</p>
+
+                </div>
+
+                <div class="receipt-buttons">
+
+                    <a href="/sales" class="btn-secondary">
+
+                        Sales History
+
+                    </a>
+
+                    <% if (user.role.name === "cashier") { %>
+
+                        <a href="/sales/pos" class="btn-primary">
+
+                            New Sale
+
+                        </a>
+
+                    <% } %>
+
+                    <button
+                        type="button"
+                        class="btn-primary"
+                        onclick="window.print()"
+                    >
+
+                        Print Receipt
+
+                    </button>
+
+                </div>
+
+            </div>
+
+
+            <!-- ============================ -->
+            <!-- RECEIPT PAPER                -->
+            <!-- ============================ -->
+
+            <div class="receipt-paper">
+
+
+                <!-- RECEIPT HEADER -->
+
+                <div class="receipt-header">
+
+                    <h1>SMALL MART</h1>
+
+                    <p>Small Mart Automation System</p>
+
+                    <h3>SALES RECEIPT</h3>
+
+                </div>
+
+                <div class="receipt-divider"></div>
+
+
+                <!-- ======================== -->
+                <!-- TRANSACTION INFORMATION  -->
+                <!-- ======================== -->
+
+                <div class="receipt-information">
+
+                    <p>
+
+                        <strong>Sale ID:</strong>
+
+                        <%= sale.saleId %>
+
+                    </p>
+
+                    <p>
+
+                        <strong>Date:</strong>
+
+                        <%= new Date(sale.createdAt)
+                            .toLocaleString("en-CA", {
+                                timeZone: "America/Toronto"
+                            }) %>
+
+                    </p>
+
+                    <p>
+
+                        <strong>Cashier:</strong>
+
+                        <%= sale.cashier
+                            ? sale.cashier.name
+                            : "Unknown" %>
+
+                    </p>
+
+                    <p>
+
+                        <strong>Payment:</strong>
+
+                        <%= sale.paymentMethod.toUpperCase() %>
+
+                    </p>
+
+                    <p>
+
+                        <strong>Status:</strong>
+
+                        <%= statusLabels[sale.status]
+                            || sale.status %>
+
+                    </p>
+
+                </div>
+
+
+                <!-- ======================== -->
+                <!-- CUSTOMER INFORMATION     -->
+                <!-- ======================== -->
+
+                <div class="receipt-divider"></div>
+
+                <div class="receipt-information
+                            receipt-customer-information">
+
+                    <% if (isMember) { %>
+
+                        <p>
+
+                            <strong>Customer:</strong>
+
+                            <%= sale.customerName
+                                || "Registered Customer" %>
+
+                        </p>
+
+                        <p class="receipt-membership-id">
+
+                            <strong>Membership ID:</strong>
+
+                            <%= sale.customerMembershipId
+                                || "Not Available" %>
+
+                        </p>
+
+                        <p>
+
+                            <strong>Customer Type:</strong>
+
+                            Loyalty Member
+
+                        </p>
+
+                    <% } else { %>
+
+                        <p>
+
+                            <strong>Customer:</strong>
+
+                            Guest Customer
+
+                        </p>
+
+                    <% } %>
+
+                </div>
+
+                <div class="receipt-divider"></div>
+
+
+                <!-- ======================== -->
+                <!-- PURCHASED PRODUCTS       -->
+                <!-- ======================== -->
+
+                <table class="receipt-table">
+
+                    <thead>
+
+                        <tr>
+
+                            <th>Product</th>
+
+                            <th>Qty</th>
+
+                            <th>Price</th>
+
+                            <th>Total</th>
+
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        <% sale.items.forEach(item => { %>
+
+                            <tr>
+
+                                <td>
+
+                                    <%= item.productName %>
+
+                                    <small>
+
+                                        <%= item.sku %>
+
+                                    </small>
+
+                                    <% if (
+                                        (item.discountAmount ?? 0) > 0
+                                    ) { %>
+
+                                        <small class="receipt-item-discount">
+
+                                            Loyalty discount:
+                                            -<%= formatMoney(
+                                                item.discountAmount
+                                            ) %>
+
+                                        </small>
+
+                                    <% } %>
+
+                                </td>
+
+                                <td>
+
+                                    <%= item.quantity %>
+
+                                </td>
+
+                                <td>
+
+                                    <%= formatMoney(
+                                        item.unitPrice
+                                    ) %>
+
+                                </td>
+
+                                <td>
+
+                                    <%= formatMoney(
+                                        item.lineTotal
+                                    ) %>
+
+                                </td>
+
+                            </tr>
+
+                        <% }) %>
+
+                    </tbody>
+
+                </table>
+
+                <div class="receipt-divider"></div>
+
+
+                <!-- ======================== -->
+                <!-- FINANCIAL SUMMARY        -->
+                <!-- ======================== -->
+
+                <div class="receipt-summary">
+
+
+                    <!-- ORIGINAL SUBTOTAL -->
+
+                    <div class="receipt-row">
+
+                        <span>Subtotal</span>
+
+                        <strong>
+
+                            <%= formatMoney(sale.subtotal) %>
+
+                        </strong>
+
+                    </div>
+
+
+                    <!-- LOYALTY DISCOUNT -->
+
+                    <% if (isMember || loyaltyDiscount > 0) { %>
+
+                        <div class="receipt-row
+                                    receipt-discount-row">
+
+                            <span>Loyalty Discount</span>
+
+                            <strong>
+
+                                <%= loyaltyDiscount > 0
+                                    ? "-" + formatMoney(loyaltyDiscount)
+                                    : formatMoney(0) %>
+
+                            </strong>
+
+                        </div>
+
+                    <% } %>
+
+
+                    <!-- SUBTOTAL AFTER DISCOUNT -->
+
+                    <% if (loyaltyDiscount > 0) { %>
+
+                        <div class="receipt-row">
+
+                            <span>Discounted Subtotal</span>
+
+                            <strong>
+
+                                <%= formatMoney(
+                                    eligibleSubtotal
+                                ) %>
+
+                            </strong>
+
+                        </div>
+
+                    <% } %>
+
+
+                    <!-- TAX -->
+
+                    <div class="receipt-row">
+
+                        <span>Tax</span>
+
+                        <strong>
+
+                            <%= formatMoney(sale.tax) %>
+
+                        </strong>
+
+                    </div>
+
+
+                    <!-- FINAL TOTAL -->
+
+                    <div class="receipt-row receipt-total">
+
+                        <span>TOTAL</span>
+
+                        <strong>
+
+                            <%= formatMoney(sale.total) %>
+
+                        </strong>
+
+                    </div>
+
+                    <div class="receipt-divider"></div>
+
+
+                    <!-- AMOUNT PAID -->
+
+                    <div class="receipt-row">
+
+                        <span>Amount Paid</span>
+
+                        <strong>
+
+                            <%= formatMoney(
+                                sale.amountPaid
+                            ) %>
+
+                        </strong>
+
+                    </div>
+
+
+                    <!-- CHANGE -->
+
+                    <div class="receipt-row">
+
+                        <span>Change</span>
+
+                        <strong>
+
+                            <%= formatMoney(sale.change) %>
+
+                        </strong>
+
+                    </div>
+
+
+                    <!-- TOTAL ITEMS -->
+
+                    <div class="receipt-row">
+
+                        <span>Total Items</span>
+
+                        <strong>
+
+                            <%= totalItems %>
+
+                        </strong>
+
+                    </div>
+
+                </div>
+
+
+                <!-- ======================== -->
+                <!-- CUSTOMER LOYALTY SUMMARY -->
+                <!-- ======================== -->
+
+                <% if (isMember) { %>
+
+                    <div class="receipt-divider"></div>
+
+                    <section class="receipt-loyalty-section">
+
+                        <h3>Customer Loyalty</h3>
+
+                        <% if (sale.loyaltyProcessed === true) { %>
+
+                            <div class="receipt-row">
+
+                                <span>Previous Balance</span>
+
+                                <strong>
+
+                                    <%= formatPoints(
+                                        balanceBefore
+                                    ) %>
+
+                                </strong>
+
+                            </div>
+
+
+                            <!-- POINTS REDEEMED -->
+
+                            <div class="receipt-row">
+
+                                <span>Points Redeemed</span>
+
+                                <strong class="receipt-points-redeemed">
+
+                                    <%= pointsRedeemed > 0
+                                        ? "-" + formatPoints(pointsRedeemed)
+                                        : formatPoints(0) %>
+
+                                </strong>
+
+                            </div>
+
+
+                            <!-- POINTS EARNED -->
+
+                            <div class="receipt-row">
+
+                                <span>Points Earned</span>
+
+                                <strong class="receipt-points-earned">
+
+                                    <%= pointsEarned > 0
+                                        ? "+" + formatPoints(pointsEarned)
+                                        : formatPoints(0) %>
+
+                                </strong>
+
+                            </div>
+
+
+                            <!-- FINAL LOYALTY BALANCE -->
+
+                            <div class="receipt-row
+                                        receipt-loyalty-balance">
+
+                                <span>Balance After Purchase</span>
+
+                                <strong>
+
+                                    <%= formatPoints(
+                                        balanceAfter
+                                    ) %>
+
+                                </strong>
+
+                            </div>
+
+
+                            <!-- NEGATIVE BALANCE NOTICE -->
+
+                            <% if (balanceAfter < 0) { %>
+
+                                <p class="receipt-loyalty-note">
+
+                                    Future earned points will reduce
+                                    your outstanding loyalty balance.
+
+                                </p>
+
+                            <% } %>
+
+                            <p class="receipt-loyalty-note">
+
+                                Points shown reflect the original
+                                purchase transaction.
+
+                            </p>
+
+                        <% } else { %>
+
+                            <p class="receipt-loyalty-note">
+
+                                Loyalty processing has not been
+                                confirmed for this transaction.
+
+                            </p>
+
+                        <% } %>
+
+                    </section>
+
+                <% } %>
+
+
+                <!-- ======================== -->
+                <!-- RETURN STATUS NOTICE     -->
+                <!-- ======================== -->
+
+                <% if (
+                    sale.status === "partiallyReturned" ||
+                    sale.status === "returned"
+                ) { %>
+
+                    <div class="receipt-divider"></div>
+
+                    <div class="receipt-return-notice">
+
+                        <strong>
+
+                            <%= statusLabels[sale.status] %>
+
+                        </strong>
+
+                        <p>
+
+                            This receipt shows the original purchase.
+                            Refer to the return receipt for refund
+                            and applicable loyalty adjustments.
+
+                        </p>
+
+                    </div>
+
+                <% } %>
+
+
+                <!-- ======================== -->
+                <!-- RECEIPT FOOTER           -->
+                <!-- ======================== -->
+
+                <div class="receipt-divider"></div>
+
+                <div class="receipt-footer">
+
+                    <h3>Thank you for shopping with us!</h3>
+
+                    <p>Please keep your receipt for returns.</p>
+
+                    <% if (isMember) { %>
+
+                        <p class="receipt-reward-information">
+
+                            Earn
+                            <%= loyaltyRules.POINTS_PER_DOLLAR %>
+                            point per $1 spent before tax,
+                            after discounts.
+
+                        </p>
+
+                        <p class="receipt-reward-information">
+
+                            <%= loyaltyRules.REDEMPTION_POINTS %>
+                            points =
+                            <%= formatMoney(
+                                loyaltyRules.REDEMPTION_VALUE
+                            ) %>
+                            discount.
+
+                        </p>
+
+                    <% } else { %>
+
+                        <p>
+
+                            Ask our cashier about joining
+                            the free customer loyalty program.
+
+                        </p>
+
+                    <% } %>
+
+                    <p>Small Mart Automation</p>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </main>
+
+</div>
+
+</body>
+
+</html>

@@ -1,0 +1,142 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Stock Movements | Small Mart</title>
+
+    <link rel="stylesheet" href="/css/dashboard.css">
+    <link rel="stylesheet" href="/css/products.css">
+    <link rel="stylesheet" href="/css/inventory.css">
+</head>
+
+<body>
+
+<div class="app-layout">
+
+    <%- include("../partials/sidebar") %>
+
+    <main class="main-area">
+
+        <%- include("../partials/header") %>
+
+        <div class="page-content">
+
+            <div class="page-heading">
+
+                <div>
+                    <h1>Stock Movement History</h1>
+                    <p>Track all changes made to product quantities.</p>
+                </div>
+
+                <a href="/inventory"
+                   class="btn-secondary">
+                    Back to Inventory
+                </a>
+
+            </div>
+
+            <section class="panel">
+
+                <div class="panel-heading">
+                    <h2>Inventory Transactions</h2>
+                </div>
+
+                <div class="table-wrapper">
+
+                    <table class="inventory-table">
+
+                        <thead>
+                            <tr>
+                                <th>Date & Time</th>
+                                <th>Product</th>
+                                <th>Type</th>
+                                <th>Previous</th>
+                                <th>Change</th>
+                                <th>New Stock</th>
+                                <th>Reference</th>
+                                <th>Reason</th>
+                                <th>Employee</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                        <% movements.forEach(movement => { %>
+
+                            <tr>
+
+                                <td>
+                                    <%= movement.createdAt.toLocaleString() %>
+                                </td>
+
+                                <td>
+                                    <%= movement.product ? movement.product.name : "Unknown" %>
+                                </td>
+
+                                <td>
+                                    <span class="inventory-badge <%= movement.quantityDelta > 0 ? 'green' : 'red' %>">
+                                        <%= movement.movementType %>
+                                    </span>
+                                </td>
+
+                                <td>
+                                    <%= movement.previousQuantity %>
+                                </td>
+
+                                <td class="<%= movement.quantityDelta > 0 ? 'positive-stock' : 'negative-stock' %>">
+
+                                    <%= movement.quantityDelta > 0 ? "+" : "" %><%= movement.quantityDelta %>
+
+                                </td>
+
+                                <td>
+                                    <%= movement.newQuantity %>
+                                </td>
+
+                                <td>
+                                    <%= movement.referenceId || "N/A" %>
+                                </td>
+
+                                <td>
+                                    <%= movement.reason %>
+                                </td>
+
+                                <td>
+                                    <%= movement.performedBy ? movement.performedBy.name : "Unknown" %>
+                                </td>
+
+                            </tr>
+
+                        <% }) %>
+
+                        <% if (movements.length === 0) { %>
+
+                            <tr>
+                                <td colspan="9" class="empty-state">
+                                    No inventory transactions recorded yet.
+                                </td>
+                            </tr>
+
+                        <% } %>
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </section>
+
+        </div>
+
+    </main>
+
+</div>
+
+</body>
+</html>

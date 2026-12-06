@@ -1,0 +1,335 @@
+<%
+    const currentRole = user.role.name;
+%>
+
+<aside class="sidebar">
+
+    <!-- =====================================
+         APPLICATION BRANDING
+    ====================================== -->
+
+    <div class="sidebar-brand">
+
+        <h2>Small Mart</h2>
+
+        <span>Automation System</span>
+
+    </div>
+
+
+    <!-- =====================================
+         SIDEBAR NAVIGATION
+    ====================================== -->
+
+    <nav class="sidebar-nav">
+
+        <!-- Dashboard: All Roles -->
+
+        <a href="/dashboard"
+           class="nav-link <%= activePage === 'dashboard' ? 'active' : '' %>">
+
+            Dashboard
+
+        </a>
+
+
+        <!-- =====================================
+             MANAGER NAVIGATION
+        ====================================== -->
+
+        <% if (currentRole === "manager") { %>
+
+            <!-- Product Management -->
+
+            <a href="/products"
+               class="nav-link <%= activePage === 'products' ? 'active' : '' %>">
+
+                Product Management
+
+            </a>
+
+
+            <!-- Inventory Management -->
+
+            <a href="/inventory"
+               class="nav-link <%= activePage === 'inventory' ? 'active' : '' %>">
+
+                Inventory Management
+
+            </a>
+
+
+            <!-- Receive Stock -->
+
+            <a href="/inventory/receive"
+               class="nav-link <%= activePage === 'receive' ? 'active' : '' %>">
+
+                Receive Stock
+
+            </a>
+
+
+            <!-- Stock Movements -->
+
+            <a href="/inventory/movements"
+               class="nav-link <%= activePage === 'movements' ? 'active' : '' %>">
+
+                Stock Movements
+
+            </a>
+
+
+            <!-- Low Stock Alerts -->
+
+            <a href="/inventory/alerts"
+               class="nav-link <%= activePage === 'alerts' ? 'active' : '' %>">
+
+                Low Stock Alerts
+
+            </a>
+
+
+            <!-- Expiry Management -->
+
+            <a href="/inventory/expiry"
+               class="nav-link <%= activePage === 'expiry' ? 'active' : '' %>">
+
+                Expiry Management
+
+            </a>
+
+
+            <!-- Supplier Management -->
+
+            <a href="/suppliers"
+               class="nav-link <%= activePage === 'suppliers' ? 'active' : '' %>">
+
+                Suppliers
+
+            </a>
+
+
+            <!-- Purchase Order Management -->
+
+            <a href="/purchases"
+               class="nav-link <%= activePage === 'purchases' ? 'active' : '' %>">
+
+                Purchase Orders
+
+            </a>
+
+
+            <!-- Sales Management -->
+
+            <a href="/sales"
+               class="nav-link <%= activePage === 'sales' ? 'active' : '' %>">
+
+                Sales History
+
+            </a>
+
+
+            <!-- Returns and Refund Management -->
+
+            <a href="/returns"
+               class="nav-link <%= activePage === 'returns' ? 'active' : '' %>">
+
+                Returns &amp; Refunds
+
+            </a>
+
+
+            <!-- Customer and Loyalty Management -->
+
+            <a href="/customers"
+               class="nav-link <%= activePage === 'customers' ? 'active' : '' %>">
+
+                Customer Loyalty
+
+            </a>
+
+
+            <!-- Employee Management -->
+
+            <a href="/employees"
+               class="nav-link <%= activePage === 'employees' ? 'active' : '' %>">
+
+                Employee Management
+
+            </a>
+
+
+            <!-- Reports and Analytics -->
+
+            <a href="/reports"
+               class="nav-link <%= activePage === 'reports' ? 'active' : '' %>">
+
+                Reports &amp; Analytics
+
+            </a>
+
+
+            <!-- Audit Log Management -->
+
+            <a href="/audit"
+               class="nav-link <%= activePage === 'audit' ? 'active' : '' %>">
+
+                Audit Logs
+
+            </a>
+
+        <% } %>
+
+
+        <!-- =====================================
+             CASHIER NAVIGATION
+        ====================================== -->
+
+        <% if (currentRole === "cashier") { %>
+
+            <!-- Point of Sale -->
+
+            <a href="/sales/pos"
+               class="nav-link <%= activePage === 'pos' ? 'active' : '' %>">
+
+                POS Checkout
+
+            </a>
+
+
+            <!-- Sales History -->
+
+            <a href="/sales"
+               class="nav-link <%= activePage === 'sales' ? 'active' : '' %>">
+
+                Sales History
+
+            </a>
+
+
+            <!-- Returns and Refund Management -->
+
+            <a href="/returns"
+               class="nav-link <%= activePage === 'returns' ? 'active' : '' %>">
+
+                Returns &amp; Refunds
+
+            </a>
+
+
+            <!-- Customer and Loyalty Management -->
+
+            <a href="/customers"
+               class="nav-link <%= activePage === 'customers' ? 'active' : '' %>">
+
+                Customer Loyalty
+
+            </a>
+
+
+            <!-- Offline Synchronization -->
+            <!-- Route will be enabled in Step 15 -->
+
+            <a href="/offline"
+               class="nav-link <%= activePage === 'offline' ? 'active' : '' %>">
+
+                Offline Sync
+
+            </a>
+
+        <% } %>
+
+
+        <!-- =====================================
+             INVENTORY CLERK NAVIGATION
+        ====================================== -->
+
+        <% if (currentRole === "inventoryClerk") { %>
+
+            <!-- Inventory Management -->
+
+            <a href="/inventory"
+               class="nav-link <%= activePage === 'inventory' ? 'active' : '' %>">
+
+                Inventory Management
+
+            </a>
+
+
+            <!-- Receive Stock -->
+
+            <a href="/inventory/receive"
+               class="nav-link <%= activePage === 'receive' ? 'active' : '' %>">
+
+                Receive Stock
+
+            </a>
+
+
+            <!-- Stock Movements -->
+
+            <a href="/inventory/movements"
+               class="nav-link <%= activePage === 'movements' ? 'active' : '' %>">
+
+                Stock Movements
+
+            </a>
+
+
+            <!-- Low Stock Alerts -->
+
+            <a href="/inventory/alerts"
+               class="nav-link <%= activePage === 'alerts' ? 'active' : '' %>">
+
+                Low Stock Alerts
+
+            </a>
+
+
+            <!-- Expiry Management -->
+
+            <a href="/inventory/expiry"
+               class="nav-link <%= activePage === 'expiry' ? 'active' : '' %>">
+
+                Expiry Management
+
+            </a>
+
+
+            <!-- Supplier Management -->
+
+            <a href="/suppliers"
+               class="nav-link <%= activePage === 'suppliers' ? 'active' : '' %>">
+
+                Suppliers
+
+            </a>
+
+
+            <!-- Purchase Order Management -->
+
+            <a href="/purchases"
+               class="nav-link <%= activePage === 'purchases' ? 'active' : '' %>">
+
+                Purchase Orders
+
+            </a>
+
+        <% } %>
+
+    </nav>
+
+
+    <!-- =====================================
+         SIDEBAR FOOTER
+    ====================================== -->
+
+    <div class="sidebar-footer">
+
+        <p>Small Mart Automation</p>
+
+        <small>Version 1.0</small>
+
+    </div>
+
+</aside>

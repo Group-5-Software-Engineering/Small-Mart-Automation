@@ -1,0 +1,234 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Products | Small Mart Automation</title>
+
+    <link rel="stylesheet" href="/css/dashboard.css">
+    <link rel="stylesheet" href="/css/products.css">
+</head>
+
+<body>
+
+<div class="app-layout">
+
+    <%- include("../partials/sidebar") %>
+
+    <main class="main-area">
+
+        <%- include("../partials/header") %>
+
+        <div class="page-content">
+
+            <div class="page-heading">
+                <div>
+                    <h1>Product Management</h1>
+                    <p>Manage your store's product catalog.</p>
+                </div>
+
+                <a href="/products/new" class="btn-primary">
+                    + Add Product
+                </a>
+            </div>
+
+            <section class="panel">
+
+                <!-- Product Search -->
+
+                <form action="/products"
+                      method="GET"
+                      class="search-form">
+
+                    <input type="search"
+                           name="search"
+                           value="<%= search %>"
+                           placeholder="Search name, SKU, category or barcode">
+
+                    <button type="submit" class="btn-primary">
+                        Search
+                    </button>
+
+                    <a href="/products" class="btn-secondary">
+                        Clear
+                    </a>
+
+                </form>
+
+                <!-- Product Table -->
+
+                <div class="table-wrapper">
+
+                    <table>
+
+                        <thead>
+                            <tr>
+                                <th>Image</th>
+                                <th>SKU</th>
+                                <th>Product Name</th>
+                                <th>Category</th>
+                                <th>Price</th>
+                                <th>Stock</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            <% products.forEach(product => { %>
+
+                                <tr>
+
+                                    <!-- Product Image -->
+
+                                    <td>
+                                        <div class="product-image-wrapper">
+
+                                            <% if (product.image) { %>
+
+                                                <img
+                                                    src="<%= product.image %>"
+                                                    alt="<%= product.name %>"
+                                                    class="product-thumbnail"
+                                                    loading="lazy"
+                                                    onerror="this.hidden=true; this.nextElementSibling.hidden=false;"
+                                                >
+
+                                                <span class="product-image-placeholder"
+                                                      hidden>
+                                                    No Image
+                                                </span>
+
+                                            <% } else { %>
+
+                                                <span class="product-image-placeholder">
+                                                    No Image
+                                                </span>
+
+                                            <% } %>
+
+                                        </div>
+                                    </td>
+
+                                    <!-- Product SKU -->
+
+                                    <td>
+                                        <%= product.sku %>
+                                    </td>
+
+                                    <!-- Product Name -->
+
+                                    <td>
+                                        <%= product.name %>
+                                    </td>
+
+                                    <!-- Category -->
+
+                                    <td>
+                                        <%= product.category %>
+                                    </td>
+
+                                    <!-- Price -->
+
+                                    <td>
+                                        $<%= product.price.toFixed(2) %>
+                                    </td>
+
+                                    <!-- Stock Quantity -->
+
+                                    <td>
+                                        <%= product.quantity %>
+                                    </td>
+
+                                    <!-- Product Status -->
+
+                                    <td>
+
+                                        <span class="status-label
+                                            <%= product.status === 'active'
+                                            ? 'status-active'
+                                            : 'status-inactive' %>">
+
+                                            <%= product.status %>
+
+                                        </span>
+
+                                    </td>
+
+                                    <!-- Product Actions -->
+
+                                    <td>
+
+                                        <div class="action-group">
+
+                                            <a class="btn-edit"
+                                               href="/products/<%= product._id %>/edit">
+
+                                                Edit
+
+                                            </a>
+
+                                            <form method="POST"
+                                                  action="/products/<%= product._id %>/status">
+
+                                                <button
+                                                    type="submit"
+                                                    class="btn-status"
+                                                    onclick="return confirm('Change product status?')">
+
+                                                    <%= product.status === "active"
+                                                        ? "Deactivate"
+                                                        : "Activate" %>
+
+                                                </button>
+
+                                            </form>
+
+                                        </div>
+
+                                    </td>
+
+                                </tr>
+
+                            <% }) %>
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+                <!-- Empty Product State -->
+
+                <% if (products.length === 0) { %>
+
+                    <div class="empty-state">
+
+                        No products found.
+
+                    </div>
+
+                <% } %>
+
+                <!-- Total Product Records -->
+
+                <p class="record-count">
+
+                    Total records: <%= products.length %>
+
+                </p>
+
+            </section>
+
+        </div>
+
+    </main>
+
+</div>
+
+</body>
+</html>

@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Purchase Orders | Small Mart Automation</title>
+
+    <link rel="stylesheet" href="/css/dashboard.css">
+    <link rel="stylesheet" href="/css/products.css">
+    <link rel="stylesheet" href="/css/purchases.css">
+</head>
+
+<body>
+
+<%
+    const isManager = user.role.name === "manager";
+
+    const money = value =>
+        Number(value || 0).toLocaleString("en-CA", {
+            style: "currency",
+            currency: "CAD"
+        });
+
+    const formatDate = value =>
+        value
+            ? new Date(value).toLocaleDateString("en-CA", {
+                timeZone: "UTC"
+            })
+            : "Not specified";
+%>
+
+<div class="app-layout">
+
+    <%- include("../partials/sidebar") %>
+
+    <main class="main-area">
+
+        <%- include("../partials/header") %>
+
+        <div class="page-content">
+
+            <!-- PAGE HEADING -->
+
+            <div class="purchase-heading">
+
+                <div>
+                    <h1>Purchase Order Management</h1>
+
+                    <p>
+                        Manage supplier orders, track deliveries
+                        and replenish store inventory.
+                    </p>
+                </div>
+
+                <% if (isManager) { %>
+
+                    <a href="/purchases/new"
+                       class="purchase-btn purchase-btn-primary">
+                        + Create Purchase Order
+                    </a>
+
+                <% } %>
+
+            </div>
+
+            <!-- SUCCESS MESSAGE -->
+
+            <% if (success) { %>
+
+                <div class="purchase-alert purchase-alert-success">
+                    <%= success %>
+                </div>
+
+            <% } %>
+
+            <!-- ERROR MESSAGE -->
+
+            <% if (error) { %>
+
+                <div class="purchase-alert purchase-alert-error">
+                    <%= error %>
+                </div>
+
+            <% } %>
+
+            <!-- PURCHASE STATISTICS -->
+
+            <div class="purchase-stats">
+
+                <div class="purchase-stat stat-blue">
+                    <span class="stat-label">Total Orders</span>
+                    <h2><%= stats.totalOrders %></h2>
+                    <p>All purchase orders</p>
+                </div>
+
+                <div class="purchase-stat stat-orange">
+                    <span class="stat-label">Open Orders</span>
+                    <h2><%= stats.openOrders %></h2>
+                    <p>Orders awaiting completion</p>
+                </div>
+
+                <div class="purchase-stat stat-green">
+                    <span class="stat-label">Received Orders</span>
+                    <h2><%= stats.receivedOrders %></h2>
+                    <p>Completed deliveries</p>
+                </div>
+
+                <div class="purchase-stat stat-purple">
+                    <span class="stat-label">
+                        Completed Purchase Cost
+                    </span>
+                    <h2>
+                        <%= money(stats.totalPurchaseCost) %>
+                    </h2>
+                    <p>Total value of received orders</p>
+                </div>
+
+                <div class="purchase-stat stat-blue">
+                    <span class="stat-label">Outstanding Units</span>
+                    <h2><%= stats.outstandingUnits %></h2>
+                    <p>Products yet to be received</p>
+                </div>
+
+                <div class="purchase-stat stat-red">
+                    <span class="stat-label">Overdue Orders</span>
+                    <h2><%= stats.overdueOrders %></h2>
+                    <p>Deliveries past expected date</p>
+                </div>
+
+                <div class="purchase-stat stat-green">
+                    <span class="stat-label">Received Units</span>
+                    <h2><%= stats.totalReceivedUnits %></h2>
+                    <p>Total products delivered</p>
+                </div>
+
+                <div class="purchase-stat stat-purple">
+                    <span class="stat-label">Open Order Value</span>
+                    <h2>
+                        <%= money(stats.openOrderValue) %>
+                    </h2>
+                    <p>Full value of open orders</p>
+                </div>
+
+            </div>
+
+            <!-- ORDER STATUS OVERVIEW -->
+
+            <section class="purchase-panel">
+
+                <div class="purchase-panel-heading">
+                    <h2>Order Status Overview</h2>
+                    <p>Track purchase orders at every stage.</p>
+                </div>
+
+                <div class="purchase-status-overview">
+
+                    <a href="/purchases?status=draft"
+                       class="purchase-status-card">
+
+                        <span class="purchase-badge draft">
+                            Draft
+                        </span>
+
+                        <strong>
+                            <%= stats.draftOrders %>
+                        </strong>
+
+                    </a>
+
+                    <a href="/purchases?status=approved"
+                       class="purchase-status-card">
+
+                        <span class="purchase-badge approved">
+                            Approved
+                        </span>
+
+                        <strong>
+                            <%= stats.approvedOrders %>
+                        </strong>
+
+                    </a>
+
+                    <a href="/purchases?status=ordered"
+                       class="purchase-status-card">
+
+                        <span class="purchase-badge ordered">
+                            Ordered
+                        </span>
+
+                        <strong>
+                            <%= stats.orderedOrders %>
+                        </strong>
+
+                    </a>
+
+                    <a href="/purchases?status=partiallyReceived"
+                       class="purchase-status-card">
+
+                        <span class="purchase-badge partiallyReceived">
+                            Partially Received
+                        </span>
+
+                        <strong>
+                            <%= stats.partiallyReceivedOrders %>
+                        </strong>
+
+                    </a>
+
+                    <a href="/purchases?status=received"
+                       class="purchase-status-card">
+
+                        <span class="purchase-badge received">
+                            Received
+                        </span>
+
+                        <strong>
+                            <%= stats.receivedOrders %>
+                        </strong>
+
+                    </a>
+
+                    <a href="/purchases?status=cancelled"
+                       class="purchase-status-card">
+
+                        <span class="purchase-badge cancelled">
+                            Cancelled
+                        </span>
+
+                        <strong>
+                            <%= stats.cancelledOrders %>
+                        </strong>
+
+                    </a>
+
+                </div>
+
+            </section>
+
+            <!-- PURCHASE ORDER DIRECTORY -->
+
+            <section class="purchase-panel">
+
+                <div class="purchase-panel-heading">
+
+                    <h2>Purchase Order Directory</h2>
+
+                    <p>
+                        Search, filter and manage supplier
+                        purchase orders.
+                    </p>
+
+                </div>
+
+                <!-- SEARCH AND FILTER -->
+
+                <form action="/purchases"
+                      method="GET"
+                      class="purchase-filter-form">
+
+                    <!-- SEARCH INPUT -->
+
+                    <div class="purchase-form-group search-group">
+
+                        <label for="search">
+                            Search Purchase Orders
+                        </label>
+
+                        <input
+                            type="text"
+                            id="search"
+                            name="search"
+                            maxlength="200"
+                            value="<%= search %>"
+                            placeholder="Order ID, supplier, product or SKU">
+
+                    </div>
+
+                    <!-- STATUS FILTER -->
+
+                    <div class="purchase-form-group">
+
+                        <label for="status">
+                            Order Status
+                        </label>
+
+                        <select id="status" name="status">
+
+                            <option value="">
+                                All Statuses
+                            </option>
+
+                            <% statuses.forEach(item => { %>
+
+                                <% if (status === item) { %>
+
+                                    <option value="<%= item %>" selected>
+                                        <%= statusLabels[item] %>
+                                    </option>
+
+                                <% } else { %>
+
+                                    <option value="<%= item %>">
+                                        <%= statusLabels[item] %>
+                                    </option>
+
+                                <% } %>
+
+                            <% }); %>
+
+                        </select>
+
+                    </div>
+
+                    <!-- SUPPLIER FILTER -->
+
+                    <div class="purchase-form-group">
+
+                        <label for="supplierId">
+                            Supplier
+                        </label>
+
+                        <select id="supplierId" name="supplierId">
+
+                            <option value="">
+                                All Suppliers
+                            </option>
+
+                            <% suppliers.forEach(supplier => { %>
+
+                                <% if (
+                                    String(supplierId) ===
+                                    String(supplier._id)
+                                ) { %>
+
+                                    <option
+                                        value="<%= supplier._id %>"
+                                        selected>
+
+                                        <%= supplier.name %>
+
+                                    </option>
+
+                                <% } else { %>
+
+                                    <option
+                                        value="<%= supplier._id %>">
+
+                                        <%= supplier.name %>
+
+                                    </option>
+
+                                <% } %>
+
+                            <% }); %>
+
+                        </select>
+
+                    </div>
+
+                    <!-- FILTER BUTTONS -->
+
+                    <div class="purchase-filter-actions">
+
+                        <button
+                            type="submit"
+                            class="purchase-btn purchase-btn-primary">
+
+                            Search
+
+                        </button>
+
+                        <a href="/purchases"
+                           class="purchase-btn purchase-btn-secondary">
+
+                            Reset
+
+                        </a>
+
+                    </div>
+
+                </form>
+
+                <!-- RESULTS COUNT -->
+
+                <div class="purchase-results-count">
+
+                    Showing
+                    <strong><%= orders.length %></strong>
+
+                    of
+                    <strong><%= stats.totalOrders %></strong>
+
+                    purchase orders
+
+                </div>
+
+                <!-- PURCHASE ORDER TABLE -->
+
+                <div class="purchase-table-wrapper">
+
+                    <table class="purchase-table">
+
+                        <thead>
+
+                            <tr>
+                                <th>Purchase Order ID</th>
+                                <th>Supplier</th>
+                                <th>Created Date</th>
+                                <th>Expected Delivery</th>
+                                <th>Products</th>
+                                <th>Ordered Units</th>
+                                <th>Delivery Progress</th>
+                                <th>Total Cost</th>
+                                <th>Status</th>
+                                <th>Created By</th>
+                                <th>Actions</th>
+                            </tr>
+
+                        </thead>
+
+                        <tbody>
+
+                            <!-- EMPTY PURCHASE ORDER STATE -->
+
+                            <% if (orders.length === 0) { %>
+
+                                <tr>
+
+                                    <td colspan="11">
+
+                                        <div class="purchase-empty">
+
+                                            <div class="purchase-empty-icon">
+                                                &#128203;
+                                            </div>
+
+                                            <h3>
+                                                No purchase orders found
+                                            </h3>
+
+                                            <% if (stats.totalOrders === 0) { %>
+
+                                                <p>
+                                                    No purchase orders have
+                                                    been created yet.
+                                                </p>
+
+                                                <% if (isManager) { %>
+
+                                                    <a href="/purchases/new"
+                                                       class="purchase-btn purchase-btn-primary">
+
+                                                        Create First Purchase Order
+
+                                                    </a>
+
+                                                <% } %>
+
+                                            <% } else { %>
+
+                                                <p>
+                                                    No orders match your
+                                                    current search or filters.
+                                                </p>
+
+                                                <a href="/purchases"
+                                                   class="purchase-btn purchase-btn-secondary">
+
+                                                    Clear Filters
+
+                                                </a>
+
+                                            <% } %>
+
+                                        </div>
+
+                                    </td>
+
+                                </tr>
+
+                            <% } %>
+
+                            <!-- PURCHASE ORDER RECORDS -->
+
+                            <% orders.forEach(order => { %>
+
+                                <%
+                                    const orderedUnits =
+                                        order.items.reduce(
+                                            (sum, item) =>
+                                                sum + item.orderedQuantity,
+                                            0
+                                        );
+
+                                    const receivedUnits =
+                                        order.items.reduce(
+                                            (sum, item) =>
+                                                sum + item.receivedQuantity,
+                                            0
+                                        );
+
+                                    const progress = orderedUnits > 0
+                                        ? Math.min(
+                                            100,
+                                            Math.max(
+                                                0,
+                                                Math.round(
+                                                    receivedUnits /
+                                                    orderedUnits * 100
+                                                )
+                                            )
+                                        )
+                                        : 0;
+
+                                    const today =
+                                        new Date()
+                                            .toISOString()
+                                            .slice(0, 10);
+
+                                    const overdue =
+                                        [
+                                            "ordered",
+                                            "partiallyReceived"
+                                        ].includes(order.status) &&
+                                        order.expectedDeliveryDate &&
+                                        new Date(order.expectedDeliveryDate)
+                                            .toISOString()
+                                            .slice(0, 10) < today;
+                                %>
+
+                                <tr>
+
+                                    <!-- PURCHASE ORDER ID -->
+
+                                    <td>
+
+                                        <a href="/purchases/<%= order._id %>"
+                                           class="purchase-order-link">
+
+                                            <%= order.purchaseOrderId %>
+
+                                        </a>
+
+                                    </td>
+
+                                    <!-- SUPPLIER NAME -->
+
+                                    <td>
+
+                                        <strong>
+                                            <%= order.supplierName %>
+                                        </strong>
+
+                                    </td>
+
+                                    <!-- CREATED DATE -->
+
+                                    <td>
+
+                                        <%= formatDate(order.createdAt) %>
+
+                                    </td>
+
+                                    <!-- EXPECTED DELIVERY DATE -->
+
+                                    <td>
+
+                                        <%= formatDate(
+                                            order.expectedDeliveryDate
+                                        ) %>
+
+                                        <% if (overdue) { %>
+
+                                            <span class="purchase-overdue">
+                                                Overdue
+                                            </span>
+
+                                        <% } %>
+
+                                    </td>
+
+                                    <!-- NUMBER OF PRODUCTS -->
+
+                                    <td>
+
+                                        <%= order.items.length %>
+
+                                    </td>
+
+                                    <!-- TOTAL ORDERED UNITS -->
+
+                                    <td>
+
+                                        <%= orderedUnits %>
+
+                                    </td>
+
+                                    <!-- UPDATED DELIVERY PROGRESS -->
+
+                                    <td>
+
+                                        <div class="purchase-progress">
+
+                                            <div class="purchase-progress-label">
+
+                                                <span>
+                                                    <%= receivedUnits %>
+                                                    /
+                                                    <%= orderedUnits %>
+                                                </span>
+
+                                                <strong>
+                                                    <%= progress %>%
+                                                </strong>
+
+                                            </div>
+
+                                            <progress
+                                                class="purchase-progress-native"
+                                                value="<%= progress %>"
+                                                max="100"
+                                                aria-label="Delivery progress">
+
+                                                <%= progress %>%
+
+                                            </progress>
+
+                                        </div>
+
+                                    </td>
+
+                                    <!-- TOTAL PURCHASE COST -->
+
+                                    <td class="purchase-money">
+
+                                        <%= money(order.totalCost) %>
+
+                                    </td>
+
+                                    <!-- ORDER STATUS -->
+
+                                    <td>
+
+                                        <span class="purchase-badge <%= order.status %>">
+
+                                            <%= statusLabels[order.status] %>
+
+                                        </span>
+
+                                    </td>
+
+                                    <!-- CREATED BY -->
+
+                                    <td>
+
+                                        <%= order.createdBy
+                                            ? order.createdBy.name
+                                            : "Unknown" %>
+
+                                    </td>
+
+                                    <!-- ACTION BUTTONS -->
+
+                                    <td>
+
+                                        <div class="purchase-row-actions">
+
+                                            <a href="/purchases/<%= order._id %>"
+                                               class="purchase-btn purchase-btn-small purchase-btn-secondary">
+
+                                                View Details
+
+                                            </a>
+
+                                            <% if (
+                                                [
+                                                    "ordered",
+                                                    "partiallyReceived"
+                                                ].includes(order.status)
+                                            ) { %>
+
+                                                <a href="/purchases/<%= order._id %>/receive"
+                                                   class="purchase-btn purchase-btn-small purchase-btn-success">
+
+                                                    Receive
+
+                                                </a>
+
+                                            <% } %>
+
+                                        </div>
+
+                                    </td>
+
+                                </tr>
+
+                            <% }); %>
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </section>
+
+            <!-- PURCHASE ORDER WORKFLOW -->
+
+            <section class="purchase-panel">
+
+                <div class="purchase-panel-heading">
+
+                    <h2>Purchase Order Workflow</h2>
+
+                    <p>
+                        How supplier orders are processed.
+                    </p>
+
+                </div>
+
+                <div class="purchase-workflow">
+
+                    <!-- STEP 1 -->
+
+                    <div class="purchase-workflow-step">
+
+                        <span class="workflow-number">
+                            1
+                        </span>
+
+                        <h3>Draft</h3>
+
+                        <p>
+                            Create a purchase order.
+                        </p>
+
+                    </div>
+
+                    <!-- STEP 2 -->
+
+                    <div class="purchase-workflow-step">
+
+                        <span class="workflow-number">
+                            2
+                        </span>
+
+                        <h3>Approved</h3>
+
+                        <p>
+                            Manager approves the order.
+                        </p>
+
+                    </div>
+
+                    <!-- STEP 3 -->
+
+                    <div class="purchase-workflow-step">
+
+                        <span class="workflow-number">
+                            3
+                        </span>
+
+                        <h3>Ordered</h3>
+
+                        <p>
+                            Record supplier order placement.
+                        </p>
+
+                    </div>
+
+                    <!-- STEP 4 -->
+
+                    <div class="purchase-workflow-step">
+
+                        <span class="workflow-number">
+                            4
+                        </span>
+
+                        <h3>Receive Shipment</h3>
+
+                        <p>
+                            Receive partial or full deliveries.
+                        </p>
+
+                    </div>
+
+                    <!-- STEP 5 -->
+
+                    <div class="purchase-workflow-step">
+
+                        <span class="workflow-number">
+                            5
+                        </span>
+
+                        <h3>Completed</h3>
+
+                        <p>
+                            All ordered units received.
+                        </p>
+
+                    </div>
+
+                </div>
+
+                <!-- INVENTORY INTEGRATION INFORMATION -->
+
+                <div class="purchase-information">
+
+                    <strong>Inventory Integration:</strong>
+
+                    Product quantities, stock batches and stock
+                    movements are automatically updated when
+                    shipments are successfully received.
+
+                </div>
+
+            </section>
+
+        </div>
+
+    </main>
+
+</div>
+
+</body>
+</html>

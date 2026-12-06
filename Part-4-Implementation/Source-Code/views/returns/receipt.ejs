@@ -1,0 +1,785 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Refund Receipt | Small Mart Automation</title>
+
+    <link rel="stylesheet" href="/css/dashboard.css">
+    <link rel="stylesheet" href="/css/products.css">
+    <link rel="stylesheet" href="/css/returns.css">
+
+</head>
+
+<body>
+
+<%
+
+    // ==========================================
+    // RECEIPT INFORMATION
+    // ==========================================
+
+    const isMember = Boolean(record.customer);
+
+    const loyaltyProcessed =
+        record.loyaltyProcessed === true;
+
+    const discountReturned =
+        record.loyaltyDiscountReturned ?? 0;
+
+    const pointsReversed =
+        record.loyaltyPointsReversed ?? 0;
+
+    const pointsRestored =
+        record.loyaltyPointsRestored ?? 0;
+
+    const balanceBefore =
+        record.loyaltyBalanceBefore ?? 0;
+
+    const balanceAfter =
+        record.loyaltyBalanceAfter ?? 0;
+
+    const netPointsAdjustment =
+        pointsRestored - pointsReversed;
+
+    const grossSubtotal = (
+
+        Math.round(record.refundSubtotal * 100) +
+
+        Math.round(discountReturned * 100)
+
+    ) / 100;
+
+    const totalItems = record.items.reduce(
+
+        (sum, item) => sum + item.quantity,
+
+        0
+
+    );
+
+    const restockedItems = record.items.reduce(
+
+        (sum, item) =>
+            sum + item.restockedQuantity,
+
+        0
+
+    );
+
+    const nonRestockedItems =
+        totalItems - restockedItems;
+
+
+    // ==========================================
+    // FORMATTING FUNCTIONS
+    // ==========================================
+
+    const formatMoney = amount =>
+
+        "$" + Number(amount ?? 0).toFixed(2);
+
+
+    const formatPoints = points =>
+
+        Number(points ?? 0).toLocaleString("en-CA")
+        + " pts";
+
+
+    const formatSignedPoints = points =>
+
+        points > 0
+
+            ? "+" + formatPoints(points)
+
+            : formatPoints(points);
+
+%>
+
+
+<div class="app-layout">
+
+    <%- include("../partials/sidebar") %>
+
+    <main class="main-area">
+
+        <%- include("../partials/header") %>
+
+        <div class="page-content">
+
+
+            <!-- SUCCESS MESSAGE -->
+
+            <% if (success) { %>
+
+                <div class="return-success no-print">
+
+                    Return processed successfully.
+                    The refund transaction has been recorded.
+
+                    <% if (isMember && loyaltyProcessed) { %>
+
+                        Customer loyalty points have also
+                        been updated successfully.
+
+                    <% } %>
+
+                </div>
+
+            <% } %>
+
+
+            <!-- PAGE ACTIONS -->
+
+            <div class="page-heading no-print">
+
+                <div>
+
+                    <h1>Refund Receipt</h1>
+
+                    <p>
+
+                        View or print the customer's refund
+                        receipt and loyalty adjustments.
+
+                    </p>
+
+                </div>
+
+                <div class="return-actions">
+
+                    <a href="/returns"
+                       class="btn-secondary">
+
+                        New Return
+
+                    </a>
+
+                    <a href="/returns/<%= record._id %>"
+                       class="btn-secondary">
+
+                        Return Details
+
+                    </a>
+
+                    <a href="/returns/history"
+                       class="btn-secondary">
+
+                        Return History
+
+                    </a>
+
+                    <button type="button"
+                            class="btn-primary"
+                            onclick="window.print()">
+
+                        Print Receipt
+
+                    </button>
+
+                </div>
+
+            </div>
+
+
+            <!-- PRINTABLE RECEIPT -->
+
+            <div class="refund-receipt">
+
+
+                <!-- RECEIPT HEADER -->
+
+                <div class="refund-receipt-header">
+
+                    <h1>SMALL MART</h1>
+
+                    <p>Automation System</p>
+
+                    <h2>REFUND RECEIPT</h2>
+
+                </div>
+
+                <div class="receipt-divider"></div>
+
+
+                <!-- TRANSACTION INFORMATION -->
+
+                <div class="receipt-information">
+
+                    <p>
+
+                        <strong>Return ID:</strong>
+
+                        <%= record.returnId %>
+
+                    </p>
+
+                    <p>
+
+                        <strong>Original Sale ID:</strong>
+
+                        <%= record.saleId %>
+
+                    </p>
+
+                    <p>
+
+                        <strong>Processed By:</strong>
+
+                        <%= record.processedBy?.name || "Unknown" %>
+
+                    </p>
+
+                    <p>
+
+                        <strong>Date:</strong>
+
+                        <%= new Date(
+                            record.createdAt
+                        ).toLocaleString("en-CA", {
+                            timeZone: "America/Toronto"
+                        }) %>
+
+                    </p>
+
+                    <p>
+
+                        <strong>Status:</strong>
+
+                        <%= record.status === "completed"
+                            ? "Completed"
+                            : record.status %>
+
+                    </p>
+
+                </div>
+
+                <div class="receipt-divider"></div>
+
+
+                <!-- CUSTOMER INFORMATION -->
+
+                <div class="refund-receipt-customer">
+
+                    <h3>CUSTOMER INFORMATION</h3>
+
+                    <% if (isMember) { %>
+
+                        <p>
+
+                            <strong>Customer:</strong>
+
+                            <%= record.customerName ||
+                                "Registered Customer" %>
+
+                        </p>
+
+                        <p class="refund-receipt-membership">
+
+                            <strong>Membership ID:</strong>
+
+                            <%= record.customerMembershipId ||
+                                "Unavailable" %>
+
+                        </p>
+
+                        <p>
+
+                            <strong>Customer Type:</strong>
+
+                            Registered Loyalty Member
+
+                        </p>
+
+                    <% } else { %>
+
+                        <p>
+
+                            <strong>Customer:</strong>
+
+                            Guest Customer
+
+                        </p>
+
+                        <p class="refund-receipt-note">
+
+                            No loyalty adjustments are
+                            associated with this return.
+
+                        </p>
+
+                    <% } %>
+
+                </div>
+
+                <div class="receipt-divider"></div>
+
+
+                <!-- REFUNDED ITEMS -->
+
+                <table class="refund-receipt-table">
+
+                    <thead>
+
+                        <tr>
+
+                            <th>Product</th>
+
+                            <th>Amount</th>
+
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        <% record.items.forEach(item => {
+
+                            const itemDiscount =
+                                item.discountAmount ?? 0;
+
+                        %>
+
+                            <tr>
+
+                                <td>
+
+                                    <strong>
+
+                                        <%= item.productName %>
+
+                                    </strong>
+
+                                    <small>
+
+                                        <%= item.quantity %>
+
+                                        ×
+
+                                        <%= formatMoney(
+                                            item.unitPrice
+                                        ) %>
+
+                                    </small>
+
+                                    <small>
+
+                                        SKU: <%= item.sku %>
+
+                                    </small>
+
+                                    <% if (itemDiscount > 0) { %>
+
+                                        <small class="refund-receipt-discount">
+
+                                            Original discount:
+
+                                            -<%= formatMoney(
+                                                itemDiscount
+                                            ) %>
+
+                                        </small>
+
+                                    <% } %>
+
+                                    <small class="capitalize">
+
+                                        Condition:
+
+                                        <%= item.condition %>
+
+                                    </small>
+
+                                    <small>
+
+                                        Restocked:
+
+                                        <%= item.restockedQuantity %>
+
+                                        of
+
+                                        <%= item.quantity %>
+
+                                    </small>
+
+                                </td>
+
+                                <td>
+
+                                    <%= formatMoney(
+                                        item.refundSubtotal
+                                    ) %>
+
+                                </td>
+
+                            </tr>
+
+                        <% }); %>
+
+                    </tbody>
+
+                </table>
+
+                <div class="receipt-divider"></div>
+
+
+                <!-- REFUND TOTALS -->
+
+                <div class="receipt-total-row">
+
+                    <span>Gross Refund Subtotal</span>
+
+                    <strong>
+
+                        <%= formatMoney(grossSubtotal) %>
+
+                    </strong>
+
+                </div>
+
+
+                <!-- ORIGINAL LOYALTY DISCOUNT -->
+
+                <% if (isMember || discountReturned > 0) { %>
+
+                    <div class="receipt-total-row">
+
+                        <span>Original Discount Portion</span>
+
+                        <strong class="refund-receipt-discount">
+
+                            <%= discountReturned > 0
+
+                                ? "-" + formatMoney(
+                                    discountReturned
+                                )
+
+                                : formatMoney(0) %>
+
+                        </strong>
+
+                    </div>
+
+                <% } %>
+
+
+                <div class="receipt-total-row">
+
+                    <span>Net Refund Subtotal</span>
+
+                    <strong>
+
+                        <%= formatMoney(
+                            record.refundSubtotal
+                        ) %>
+
+                    </strong>
+
+                </div>
+
+                <div class="receipt-total-row">
+
+                    <span>Tax</span>
+
+                    <strong>
+
+                        <%= formatMoney(
+                            record.refundTax
+                        ) %>
+
+                    </strong>
+
+                </div>
+
+                <div class="receipt-divider"></div>
+
+
+                <!-- FINAL REFUND AMOUNT -->
+
+                <div class="receipt-grand-total">
+
+                    <strong>TOTAL REFUND</strong>
+
+                    <strong>
+
+                        <%= formatMoney(
+                            record.refundTotal
+                        ) %>
+
+                    </strong>
+
+                </div>
+
+                <div class="receipt-total-row">
+
+                    <span>Refund Method</span>
+
+                    <strong class="capitalize">
+
+                        <%= record.refundMethod %>
+
+                    </strong>
+
+                </div>
+
+
+                <!-- RETURN QUANTITY SUMMARY -->
+
+                <div class="receipt-total-row">
+
+                    <span>Total Returned Items</span>
+
+                    <strong>
+
+                        <%= totalItems %>
+
+                    </strong>
+
+                </div>
+
+                <div class="receipt-total-row">
+
+                    <span>Restocked Items</span>
+
+                    <strong>
+
+                        <%= restockedItems %>
+
+                    </strong>
+
+                </div>
+
+                <div class="receipt-total-row">
+
+                    <span>Non-Restocked Items</span>
+
+                    <strong>
+
+                        <%= nonRestockedItems %>
+
+                    </strong>
+
+                </div>
+
+
+                <!-- CARD REFUND NOTICE -->
+
+                <% if (record.refundMethod === "card") { %>
+
+                    <p class="receipt-demo-note">
+
+                        Card refund recorded by the system.
+                        No actual bank transfer was performed.
+
+                    </p>
+
+                <% } %>
+
+                <div class="receipt-divider"></div>
+
+
+                <!-- CUSTOMER LOYALTY ADJUSTMENTS -->
+
+                <% if (isMember) { %>
+
+                    <div class="refund-receipt-loyalty">
+
+                        <h3>LOYALTY ADJUSTMENTS</h3>
+
+                        <% if (loyaltyProcessed) { %>
+
+                            <div class="receipt-total-row">
+
+                                <span>Previous Points Balance</span>
+
+                                <strong>
+
+                                    <%= formatPoints(
+                                        balanceBefore
+                                    ) %>
+
+                                </strong>
+
+                            </div>
+
+                            <div class="receipt-total-row">
+
+                                <span>Earned Points Reversed</span>
+
+                                <strong class="return-negative-points">
+
+                                    <%= formatSignedPoints(
+                                        -pointsReversed
+                                    ) %>
+
+                                </strong>
+
+                            </div>
+
+                            <div class="receipt-total-row">
+
+                                <span>Redeemed Points Restored</span>
+
+                                <strong class="return-positive-points">
+
+                                    <%= formatSignedPoints(
+                                        pointsRestored
+                                    ) %>
+
+                                </strong>
+
+                            </div>
+
+                            <div class="receipt-total-row">
+
+                                <span>Net Points Adjustment</span>
+
+                                <strong class="<%= netPointsAdjustment < 0
+
+                                    ? 'return-negative-points'
+
+                                    : netPointsAdjustment > 0
+
+                                        ? 'return-positive-points'
+
+                                        : '' %>">
+
+                                    <%= formatSignedPoints(
+                                        netPointsAdjustment
+                                    ) %>
+
+                                </strong>
+
+                            </div>
+
+
+                            <!-- FINAL HISTORICAL BALANCE -->
+
+                            <div class="refund-receipt-points-balance">
+
+                                <span>
+
+                                    Points Balance After Return
+
+                                </span>
+
+                                <strong class="<%= balanceAfter < 0
+
+                                    ? 'return-negative-points'
+
+                                    : 'return-positive-points' %>">
+
+                                    <%= formatPoints(
+                                        balanceAfter
+                                    ) %>
+
+                                </strong>
+
+                            </div>
+
+
+                            <!-- NEGATIVE BALANCE NOTICE -->
+
+                            <% if (balanceAfter < 0) { %>
+
+                                <p class="refund-receipt-warning">
+
+                                    This return resulted in a
+                                    negative loyalty points balance.
+
+                                    Future earned points will reduce
+                                    the outstanding points balance.
+
+                                </p>
+
+                            <% } %>
+
+
+                            <!-- HISTORICAL BALANCE NOTICE -->
+
+                            <p class="refund-receipt-note">
+
+                                The points balance shown above
+                                reflects the balance immediately
+                                after this return transaction.
+
+                                Subsequent transactions may change
+                                the customer's current balance.
+
+                            </p>
+
+                            <p class="refund-receipt-note">
+
+                                Loyalty adjustments are separate
+                                from the monetary refund.
+
+                            </p>
+
+                        <% } else { %>
+
+                            <p class="refund-receipt-warning">
+
+                                Loyalty processing has not been
+                                confirmed for this return.
+
+                                Please contact the store manager
+                                to verify the loyalty adjustments.
+
+                            </p>
+
+                        <% } %>
+
+                    </div>
+
+                    <div class="receipt-divider"></div>
+
+                <% } %>
+
+
+                <!-- RECEIPT FOOTER -->
+
+                <div class="refund-receipt-footer">
+
+                    <strong>
+
+                        Thank you for shopping with us!
+
+                    </strong>
+
+                    <p>
+
+                        Please retain this receipt
+                        for your records.
+
+                    </p>
+
+                    <% if (isMember) { %>
+
+                        <p>
+
+                            Thank you for being a
+                            Small Mart loyalty member.
+
+                        </p>
+
+                    <% } %>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </main>
+
+</div>
+
+</body>
+
+</html>

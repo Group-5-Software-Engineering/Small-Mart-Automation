@@ -1,0 +1,270 @@
+/* ==========================================
+   AUDIT LOG MANAGEMENT
+========================================== */
+
+.audit-kpi-grid {
+    display: grid;
+    grid-template-columns:
+        repeat(auto-fit, minmax(175px, 1fr));
+    gap: 18px;
+    margin-bottom: 24px;
+}
+
+.audit-kpi-card {
+    background: #ffffff;
+    padding: 22px;
+    border-radius: 12px;
+    border-left: 5px solid #247849;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+}
+
+.audit-kpi-card span {
+    color: #64748b;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.audit-kpi-card h3 {
+    font-size: 30px;
+    margin: 12px 0 0;
+    color: #1e293b;
+}
+
+.audit-blue {
+    border-left-color: #2563eb;
+}
+
+.audit-green {
+    border-left-color: #247849;
+}
+
+.audit-red {
+    border-left-color: #dc2626;
+}
+
+.audit-orange {
+    border-left-color: #d97706;
+}
+
+.audit-purple {
+    border-left-color: #9333ea;
+}
+
+/* PANELS */
+
+.audit-panel {
+    background: #ffffff;
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 24px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+}
+
+.audit-panel h3 {
+    color: #1e293b;
+    margin: 0 0 12px;
+}
+
+.audit-panel-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.audit-panel-heading p {
+    color: #64748b;
+    font-size: 13px;
+}
+
+.audit-information {
+    background: #ecfdf5;
+    border-left: 4px solid #247849;
+    border-radius: 6px;
+    padding: 18px;
+    color: #166534;
+}
+
+.audit-information p {
+    margin: 8px 0 0;
+    line-height: 1.6;
+    font-size: 14px;
+}
+
+/* FILTERS */
+
+.audit-filter-form {
+    display: grid;
+    grid-template-columns:
+        2fr 1fr 1fr auto;
+    gap: 15px;
+    align-items: end;
+}
+
+.audit-field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.audit-field label {
+    font-size: 14px;
+    font-weight: 600;
+    color: #334155;
+}
+
+.audit-field input,
+.audit-field select {
+    width: 100%;
+    min-height: 42px;
+    padding: 10px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    background: #ffffff;
+    color: #334155;
+    font-size: 14px;
+    box-sizing: border-box;
+}
+
+.audit-filter-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.audit-record-count {
+    background: #f1f5f9;
+    padding: 8px 12px;
+    border-radius: 20px;
+    color: #475569;
+    font-size: 13px;
+    white-space: nowrap;
+}
+
+/* TABLE */
+
+.audit-table-wrapper {
+    overflow-x: auto;
+}
+
+.audit-table {
+    width: 100%;
+    min-width: 1050px;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+
+.audit-table th {
+    text-align: left;
+    background: #f8fafc;
+    padding: 14px 12px;
+    color: #334155;
+    border-bottom: 2px solid #e2e8f0;
+}
+
+.audit-table td {
+    padding: 14px 12px;
+    border-bottom: 1px solid #e2e8f0;
+    color: #475569;
+    vertical-align: middle;
+}
+
+.audit-table tbody tr:hover {
+    background: #f8fafc;
+}
+
+.audit-resource {
+    max-width: 220px;
+    overflow-wrap: anywhere;
+    font-family: monospace;
+    font-size: 12px;
+}
+
+.audit-method {
+    background: #e2e8f0;
+    color: #334155;
+    padding: 5px 8px;
+    border-radius: 5px;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+/* STATUS */
+
+.audit-status {
+    display: inline-block;
+    padding: 6px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.audit-status-success {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.audit-status-failed {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+.audit-status-redirected {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.audit-empty {
+    text-align: center;
+    padding: 40px !important;
+    color: #64748b;
+}
+
+/* PAGINATION */
+
+.audit-pagination {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-top: 20px;
+    color: #64748b;
+    font-size: 14px;
+}
+
+.audit-pagination-buttons {
+    display: flex;
+    gap: 10px;
+}
+
+/* RESPONSIVE DESIGN */
+
+@media (max-width: 1100px) {
+
+    .audit-filter-form {
+        grid-template-columns: 1fr 1fr;
+    }
+
+}
+
+@media (max-width: 600px) {
+
+    .audit-filter-form {
+        grid-template-columns: 1fr;
+    }
+
+    .audit-panel {
+        padding: 15px;
+    }
+
+    .audit-panel-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .audit-pagination {
+        flex-wrap: wrap;
+    }
+
+}

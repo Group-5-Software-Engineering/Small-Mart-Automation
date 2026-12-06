@@ -1,0 +1,48 @@
+<%
+    const exportQuery = new URLSearchParams({
+        period: dateRange.period
+    });
+
+    if (dateRange.period === "custom") {
+
+        exportQuery.set(
+            "startDate",
+            dateRange.displayStart
+        );
+
+        exportQuery.set(
+            "endDate",
+            dateRange.displayEnd
+        );
+    }
+%>
+
+<div class="report-export-actions">
+
+    <a
+        href="/reports/export/<%= reportType %>/csv?<%= exportQuery.toString() %>"
+        class="report-export-btn report-csv-btn">
+
+        &#8681; Export CSV
+
+    </a>
+
+    <button
+        type="button"
+        class="report-export-btn report-print-btn"
+        data-print-report>
+
+        &#128424; Print Report
+
+    </button>
+
+</div>
+
+<link
+    rel="stylesheet"
+    href="/css/report-print.css">
+
+<script
+    src="/js/report-export.js"
+    defer>
+</script>

@@ -1,0 +1,748 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Sales History | Small Mart Automation</title>
+
+    <link rel="stylesheet" href="/css/dashboard.css">
+    <link rel="stylesheet" href="/css/products.css">
+    <link rel="stylesheet" href="/css/pos.css">
+
+</head>
+
+<body>
+
+<%
+
+    // ==========================================
+    // PREPARE SALES AND LOYALTY STATISTICS
+    // ==========================================
+
+    const memberSales = sales.filter(
+
+        sale => Boolean(sale.customer)
+
+    );
+
+    const guestSales = sales.filter(
+
+        sale => !sale.customer
+
+    );
+
+    const totalMemberSales = memberSales.length;
+
+    const totalGuestSales = guestSales.length;
+
+    const totalLoyaltyDiscount = sales.reduce(
+
+        (sum, sale) =>
+
+            sum + Math.round(
+                (sale.loyaltyDiscount ?? 0) * 100
+            ),
+
+        0
+
+    ) / 100;
+
+    const processedMemberSales = memberSales.filter(
+
+        sale => sale.loyaltyProcessed === true
+
+    );
+
+    const totalPointsEarned = processedMemberSales.reduce(
+
+        (sum, sale) =>
+
+            sum + (sale.loyaltyPointsEarned ?? 0),
+
+        0
+
+    );
+
+    const totalPointsRedeemed = processedMemberSales.reduce(
+
+        (sum, sale) =>
+
+            sum + (sale.loyaltyPointsRedeemed ?? 0),
+
+        0
+
+    );
+
+    const statusLabels = {
+
+        completed: "Completed",
+
+        partiallyReturned: "Partially Returned",
+
+        returned: "Returned"
+
+    };
+
+    const formatMoney = amount =>
+
+        "$" + Number(amount).toFixed(2);
+
+    const formatPoints = points =>
+
+        Number(points).toLocaleString("en-CA");
+
+%>
+
+<div class="app-layout">
+
+    <%- include("../partials/sidebar") %>
+
+    <main class="main-area">
+
+        <%- include("../partials/header") %>
+
+        <div class="page-content">
+
+
+            <!-- ================================= -->
+            <!-- PAGE HEADING                      -->
+            <!-- ================================= -->
+
+            <div class="page-heading">
+
+                <div>
+
+                    <h1>Sales History</h1>
+
+                    <% if (user.role.name === "manager") { %>
+
+                        <p>View all store sales transactions.</p>
+
+                    <% } else { %>
+
+                        <p>View your sales transactions.</p>
+
+                    <% } %>
+
+                </div>
+
+                <% if (user.role.name === "cashier") { %>
+
+                    <a href="/sales/pos" class="btn-primary">
+
+                        + New Sale
+
+                    </a>
+
+                <% } %>
+
+            </div>
+
+
+            <!-- ================================= -->
+            <!-- SALES STATISTICS                  -->
+            <!-- ================================= -->
+
+            <div class="sales-stats">
+
+                <div class="sales-stat-card">
+
+                    <p>Total Sales</p>
+
+                    <h2>
+
+                        <%= stats.totalSales %>
+
+                    </h2>
+
+                </div>
+
+                <div class="sales-stat-card">
+
+                    <p>Sales Total (Including Tax)</p>
+
+                    <h2>
+
+                        <%= formatMoney(stats.totalRevenue) %>
+
+                    </h2>
+
+                </div>
+
+                <div class="sales-stat-card">
+
+                    <p>Total Tax</p>
+
+                    <h2>
+
+                        <%= formatMoney(stats.totalTax) %>
+
+                    </h2>
+
+                </div>
+
+                <div class="sales-stat-card">
+
+                    <p>Items Sold</p>
+
+                    <h2>
+
+                        <%= stats.totalItems %>
+
+                    </h2>
+
+                </div>
+
+            </div>
+
+
+            <!-- ================================= -->
+            <!-- SALES STATISTICS INFORMATION      -->
+            <!-- ================================= -->
+
+            <div class="sales-history-notice">
+
+                Sales statistics represent original purchase
+                transactions after loyalty discounts and before
+                subsequent refunds. Returned transactions are
+                included in these totals.
+
+            </div>
+
+
+            <!-- ================================= -->
+            <!-- CUSTOMER LOYALTY STATISTICS       -->
+            <!-- ================================= -->
+
+            <section class="pos-panel sales-loyalty-panel">
+
+                <div class="pos-panel-heading">
+
+                    <h2>Customer Loyalty Overview</h2>
+
+                </div>
+
+                <p class="sale-section-description">
+
+                    Customer participation and loyalty rewards
+                    recorded in the displayed sales transactions.
+
+                </p>
+
+                <div class="sales-loyalty-stats">
+
+                    <div class="sales-loyalty-card">
+
+                        <p>Registered Customer Sales</p>
+
+                        <h2>
+
+                            <%= totalMemberSales %>
+
+                        </h2>
+
+                        <small>
+
+                            Purchases linked to customer accounts
+
+                        </small>
+
+                    </div>
+
+                    <div class="sales-loyalty-card">
+
+                        <p>Guest Customer Sales</p>
+
+                        <h2>
+
+                            <%= totalGuestSales %>
+
+                        </h2>
+
+                        <small>
+
+                            Purchases without membership
+
+                        </small>
+
+                    </div>
+
+                    <div class="sales-loyalty-card">
+
+                        <p>Total Loyalty Discounts</p>
+
+                        <h2>
+
+                            <%= formatMoney(
+                                totalLoyaltyDiscount
+                            ) %>
+
+                        </h2>
+
+                        <small>
+
+                            Rewards applied during purchases
+
+                        </small>
+
+                    </div>
+
+                    <div class="sales-loyalty-card">
+
+                        <p>Total Points Earned</p>
+
+                        <h2>
+
+                            <%= formatPoints(
+                                totalPointsEarned
+                            ) %> pts
+
+                        </h2>
+
+                        <small>
+
+                            Points awarded during purchases
+
+                        </small>
+
+                    </div>
+
+                    <div class="sales-loyalty-card">
+
+                        <p>Total Points Redeemed</p>
+
+                        <h2>
+
+                            <%= formatPoints(
+                                totalPointsRedeemed
+                            ) %> pts
+
+                        </h2>
+
+                        <small>
+
+                            Points used for purchase discounts
+
+                        </small>
+
+                    </div>
+
+                </div>
+
+                <p class="sales-loyalty-note">
+
+                    Loyalty statistics show original purchase
+                    activity and exclude subsequent return
+                    adjustments. Visit Customer Loyalty to
+                    view current customer balances.
+
+                </p>
+
+            </section>
+
+
+            <!-- ================================= -->
+            <!-- SALES TRANSACTION RECORDS         -->
+            <!-- ================================= -->
+
+            <section class="pos-panel">
+
+                <div class="pos-panel-heading">
+
+                    <h2>Transaction Records</h2>
+
+                    <span>
+
+                        <%= sales.length %> transactions
+
+                    </span>
+
+                </div>
+
+                <div class="sales-table-wrapper">
+
+                    <table class="sales-table
+                                  sales-history-table">
+
+                        <thead>
+
+                            <tr>
+
+                                <th>Sale ID</th>
+
+                                <th>Date</th>
+
+                                <th>Cashier</th>
+
+                                <th>Customer</th>
+
+                                <th>Items</th>
+
+                                <th>Payment</th>
+
+                                <th>Discount</th>
+
+                                <th>Tax</th>
+
+                                <th>Total</th>
+
+                                <th>Points Earned</th>
+
+                                <th>Points Redeemed</th>
+
+                                <th>Status</th>
+
+                                <th>Actions</th>
+
+                            </tr>
+
+                        </thead>
+
+                        <tbody>
+
+                            <% if (sales.length === 0) { %>
+
+                                <tr>
+
+                                    <td colspan="13"
+                                        class="sales-empty">
+
+                                        No sales transactions found.
+
+                                    </td>
+
+                                </tr>
+
+                            <% } %>
+
+
+                            <% sales.forEach(sale => {
+
+                                const isMember =
+                                    Boolean(sale.customer);
+
+                                const loyaltyDiscount =
+                                    sale.loyaltyDiscount ?? 0;
+
+                                const pointsEarned =
+                                    sale.loyaltyPointsEarned ?? 0;
+
+                                const pointsRedeemed =
+                                    sale.loyaltyPointsRedeemed ?? 0;
+
+                                const loyaltyProcessed =
+                                    sale.loyaltyProcessed === true;
+
+                                const itemCount = sale.items.reduce(
+
+                                    (sum, item) =>
+                                        sum + item.quantity,
+
+                                    0
+
+                                );
+
+                            %>
+
+                                <tr>
+
+
+                                    <!-- SALE ID -->
+
+                                    <td title="<%= sale.saleId %>">
+
+                                        <%= sale.saleId.length > 22
+
+                                            ? sale.saleId.slice(0, 22)
+                                                + "..."
+
+                                            : sale.saleId %>
+
+                                    </td>
+
+
+                                    <!-- TRANSACTION DATE -->
+
+                                    <td class="sales-history-date">
+
+                                        <%= new Date(sale.createdAt)
+                                            .toLocaleString("en-CA", {
+                                                timeZone: "America/Toronto"
+                                            }) %>
+
+                                    </td>
+
+
+                                    <!-- CASHIER -->
+
+                                    <td>
+
+                                        <%= sale.cashier
+                                            ? sale.cashier.name
+                                            : "Unknown" %>
+
+                                    </td>
+
+
+                                    <!-- CUSTOMER INFORMATION -->
+
+                                    <td>
+
+                                        <% if (isMember) { %>
+
+                                            <div class="sales-customer-cell">
+
+                                                <strong>
+
+                                                    <%= sale.customerName
+                                                        || "Registered Customer" %>
+
+                                                </strong>
+
+                                                <span class="sales-member-badge">
+
+                                                    Loyalty Member
+
+                                                </span>
+
+                                                <% if (sale.customerMembershipId) { %>
+
+                                                    <small
+                                                        title="<%= sale.customerMembershipId %>"
+                                                    >
+
+                                                        <%= sale.customerMembershipId.length > 20
+
+                                                            ? sale.customerMembershipId
+                                                                .slice(0, 20) + "..."
+
+                                                            : sale.customerMembershipId %>
+
+                                                    </small>
+
+                                                <% } %>
+
+                                            </div>
+
+                                        <% } else { %>
+
+                                            <span class="sales-guest-badge">
+
+                                                Guest Customer
+
+                                            </span>
+
+                                        <% } %>
+
+                                    </td>
+
+
+                                    <!-- TOTAL ITEMS -->
+
+                                    <td>
+
+                                        <%= itemCount %>
+
+                                    </td>
+
+
+                                    <!-- PAYMENT METHOD -->
+
+                                    <td>
+
+                                        <span class="sales-payment-badge">
+
+                                            <%= sale.paymentMethod
+                                                .toUpperCase() %>
+
+                                        </span>
+
+                                    </td>
+
+
+                                    <!-- LOYALTY DISCOUNT -->
+
+                                    <td class="sales-money-cell">
+
+                                        <% if (loyaltyDiscount > 0) { %>
+
+                                            <span class="sales-discount-amount">
+
+                                                -<%= formatMoney(
+                                                    loyaltyDiscount
+                                                ) %>
+
+                                            </span>
+
+                                        <% } else { %>
+
+                                            <%= formatMoney(0) %>
+
+                                        <% } %>
+
+                                    </td>
+
+
+                                    <!-- TAX -->
+
+                                    <td class="sales-money-cell">
+
+                                        <%= formatMoney(sale.tax) %>
+
+                                    </td>
+
+
+                                    <!-- TRANSACTION TOTAL -->
+
+                                    <td class="sales-money-cell">
+
+                                        <strong>
+
+                                            <%= formatMoney(
+                                                sale.total
+                                            ) %>
+
+                                        </strong>
+
+                                    </td>
+
+
+                                    <!-- POINTS EARNED -->
+
+                                    <td>
+
+                                        <% if (isMember && !loyaltyProcessed) { %>
+
+                                            <span class="sales-points-unconfirmed">
+
+                                                Unconfirmed
+
+                                            </span>
+
+                                        <% } else if (isMember && pointsEarned > 0) { %>
+
+                                            <span class="sales-points-earned">
+
+                                                +<%= formatPoints(
+                                                    pointsEarned
+                                                ) %> pts
+
+                                            </span>
+
+                                        <% } else { %>
+
+                                            <span class="sales-no-points">
+
+                                                0 pts
+
+                                            </span>
+
+                                        <% } %>
+
+                                    </td>
+
+
+                                    <!-- POINTS REDEEMED -->
+
+                                    <td>
+
+                                        <% if (isMember && !loyaltyProcessed) { %>
+
+                                            <span class="sales-points-unconfirmed">
+
+                                                Unconfirmed
+
+                                            </span>
+
+                                        <% } else if (isMember && pointsRedeemed > 0) { %>
+
+                                            <span class="sales-points-redeemed">
+
+                                                -<%= formatPoints(
+                                                    pointsRedeemed
+                                                ) %> pts
+
+                                            </span>
+
+                                        <% } else { %>
+
+                                            <span class="sales-no-points">
+
+                                                0 pts
+
+                                            </span>
+
+                                        <% } %>
+
+                                    </td>
+
+
+                                    <!-- TRANSACTION STATUS -->
+
+                                    <td>
+
+                                        <span class="sales-status <%= sale.status %>">
+
+                                            <%= statusLabels[sale.status]
+                                                || sale.status %>
+
+                                        </span>
+
+                                    </td>
+
+
+                                    <!-- TRANSACTION ACTIONS -->
+
+                                    <td>
+
+                                        <div class="sales-actions">
+
+                                            <a
+                                                href="/sales/<%= sale._id %>"
+                                                class="sales-view-btn"
+                                            >
+
+                                                View
+
+                                            </a>
+
+                                            <a
+                                                href="/sales/<%= sale._id %>/receipt"
+                                                class="sales-receipt-btn"
+                                            >
+
+                                                Receipt
+
+                                            </a>
+
+                                        </div>
+
+                                    </td>
+
+                                </tr>
+
+                            <% }) %>
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </section>
+
+        </div>
+
+    </main>
+
+</div>
+
+</body>
+
+</html>

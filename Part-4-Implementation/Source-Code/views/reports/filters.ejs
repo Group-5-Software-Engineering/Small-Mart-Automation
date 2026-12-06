@@ -1,0 +1,209 @@
+<%
+    const reportQuery = new URLSearchParams({
+        period: period
+    });
+
+    if (period === "custom") {
+        reportQuery.set("startDate", startDate);
+        reportQuery.set("endDate", endDate);
+    }
+
+    const selectedReport =
+        reportNavigation.find(
+            item => item.key === reportPage
+        );
+
+    const filterAction =
+        selectedReport
+            ? selectedReport.url
+            : "/reports";
+%>
+
+<!-- Report Navigation -->
+
+<nav class="report-navigation"
+     aria-label="Report navigation">
+
+    <% reportNavigation.forEach(item => { %>
+
+        <a href="<%= item.url %>?<%= reportQuery.toString() %>"
+           class="report-nav-link <%= reportPage === item.key ? 'active' : '' %>">
+
+            <%= item.title %>
+
+        </a>
+
+    <% }); %>
+
+</nav>
+
+
+<!-- Report Date Filters -->
+
+<section class="report-filter-panel">
+
+    <div class="report-filter-heading">
+
+        <h3>Reporting Period</h3>
+
+        <p>Select a period to analyze business activity.</p>
+
+    </div>
+
+    <form action="<%= filterAction %>"
+          method="GET"
+          id="reportFilterForm"
+          class="report-filter-form">
+
+        <div class="report-filter-field">
+
+            <label for="reportPeriod">
+                Select Period
+            </label>
+
+            <select name="period"
+                    id="reportPeriod">
+
+                <% Object.entries(periods).forEach(([key, label]) => { %>
+
+                    <option value="<%= key %>"
+                        <%= period === key ? 'selected' : '' %>>
+
+                        <%= label %>
+
+                    </option>
+
+                <% }); %>
+
+            </select>
+
+        </div>
+
+
+        <!-- Custom Date Range -->
+
+        <div id="customDateFields"
+             class="custom-date-fields"
+             <%= period !== "custom" ? "hidden" : "" %>>
+
+            <div class="report-filter-field">
+
+                <label for="reportStartDate">
+                    Start Date
+                </label>
+
+                <input type="date"
+                       name="startDate"
+                       id="reportStartDate"
+                       value="<%= startDate %>"
+                       <%= period === "custom" ? "required" : "disabled" %>>
+
+            </div>
+
+            <div class="report-filter-field">
+
+                <label for="reportEndDate">
+                    End Date
+                </label>
+
+                <input type="date"
+                       name="endDate"
+                       id="reportEndDate"
+                       value="<%= endDate %>"
+                       <%= period === "custom" ? "required" : "disabled" %>>
+
+            </div>
+
+        </div>
+
+
+        <!-- Filter Buttons -->
+
+        <div class="report-filter-actions">
+
+            <button type="submit"
+                    class="report-button report-button-primary">
+
+                Apply Filter
+
+            </button>
+
+            <a href="<%= filterAction %>"
+               class="report-button report-button-secondary">
+
+                Reset
+
+            </a>
+
+        </div>
+
+    </form>
+
+
+    <!-- Selected Reporting Period -->
+
+    <div class="report-period-information">
+
+        <span>
+
+            Selected period:
+
+            <strong><%= dateRange.label %></strong>
+
+        </span>
+
+        <% if (dateRange.displayStart && dateRange.displayEnd) { %>
+
+            <span>
+
+                <%= dateRange.displayStart %>
+                to
+                <%= dateRange.displayEnd %>
+
+            </span>
+
+        <% } %>
+
+        <span>
+
+            Time zone: <%= timeZone %>
+
+        </span>
+
+        <span>
+
+            Currency: <%= currency %>
+
+        </span>
+
+    </div>
+
+</section>
+<%
+    const exportReportPath =
+        typeof reportPath !== "undefined"
+            ? reportPath
+            : typeof filterAction !== "undefined"
+                ? filterAction
+                : typeof action !== "undefined"
+                    ? action
+                    : "/reports";
+
+    const exportReportTypes = {
+        "/reports": "overview",
+        "/reports/sales": "sales",
+        "/reports/returns": "returns",
+        "/reports/inventory": "inventory",
+        "/reports/purchases": "purchases",
+        "/reports/customers": "customers"
+    };
+
+    const currentExportType =
+        exportReportTypes[exportReportPath] ||
+        "overview";
+%>
+
+<%- include("exportActions", {
+    reportType: currentExportType,
+    dateRange: dateRange
+}) %>

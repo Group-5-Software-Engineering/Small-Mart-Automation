@@ -1,0 +1,619 @@
+<%
+    const editing = mode === "edit";
+
+    const ownAccount =
+        editing &&
+        typeof isSelf !== "undefined" &&
+        isSelf;
+%>
+
+<form action="<%= formAction %>"
+      method="POST"
+      class="employee-form"
+      id="employeeForm">
+
+    <!-- =====================================
+         PERSONAL INFORMATION
+    ====================================== -->
+
+    <div class="employee-form-section-heading">
+
+        <h3>Personal Information</h3>
+
+        <p>
+            Enter the employee's personal and
+            contact information.
+        </p>
+
+    </div>
+
+    <div class="employee-form-grid">
+
+        <!-- Full Name -->
+
+        <div class="employee-form-group">
+
+            <label for="name">
+
+                Full Name
+                <span class="employee-required">*</span>
+
+            </label>
+
+            <input type="text"
+                   id="name"
+                   name="name"
+                   value="<%= formData.name || '' %>"
+                   placeholder="Enter employee full name"
+                   minlength="2"
+                   maxlength="100"
+                   autocomplete="name"
+                   required>
+
+            <small>
+                Enter the employee's full name.
+            </small>
+
+        </div>
+
+        <!-- Email Address -->
+
+        <div class="employee-form-group">
+
+            <label for="email">
+
+                Email Address
+                <span class="employee-required">*</span>
+
+            </label>
+
+            <input type="email"
+                   id="email"
+                   name="email"
+                   value="<%= formData.email || '' %>"
+                   placeholder="employee@example.com"
+                   maxlength="254"
+                   autocomplete="email"
+                   required>
+
+            <small>
+                This email will be used to log in
+                to the system.
+            </small>
+
+        </div>
+
+        <!-- Phone Number -->
+
+        <div class="employee-form-group">
+
+            <label for="phone">
+
+                Phone Number
+
+            </label>
+
+            <input type="tel"
+                   id="phone"
+                   name="phone"
+                   value="<%= formData.phone || '' %>"
+                   placeholder="4165550199"
+                   maxlength="25"
+                   autocomplete="tel">
+
+            <small>
+                Optional. Enter a phone number
+                containing 10 to 15 digits.
+            </small>
+
+        </div>
+
+        <!-- Employee Role -->
+
+        <div class="employee-form-group">
+
+            <label for="roleId">
+
+                Employee Role
+                <span class="employee-required">*</span>
+
+            </label>
+
+            <select id="roleId"
+                    name="roleId"
+                    <%= ownAccount ? 'disabled' : '' %>
+                    required>
+
+                <option value="">
+                    Select employee role
+                </option>
+
+                <% roles.forEach(role => { %>
+
+                    <option
+                        value="<%= role._id %>"
+                        data-role="<%= role.name %>"
+                        <%= String(formData.roleId) ===
+                            String(role._id)
+                            ? "selected"
+                            : "" %>>
+
+                        <%= roleLabels[role.name]
+                            || role.name %>
+
+                    </option>
+
+                <% }) %>
+
+            </select>
+
+            <% if (ownAccount) { %>
+
+                <input type="hidden"
+                       name="roleId"
+                       value="<%= formData.roleId %>">
+
+                <small>
+                    You cannot change your own role.
+                </small>
+
+            <% } else { %>
+
+                <small>
+                    The selected role determines
+                    system access permissions.
+                </small>
+
+            <% } %>
+
+        </div>
+
+    </div>
+
+    <!-- =====================================
+         ROLE DESCRIPTION
+    ====================================== -->
+
+    <div class="employee-role-description"
+         id="roleDescription"
+         aria-live="polite">
+
+        <h4 id="roleDescriptionTitle">
+            Role Responsibilities
+        </h4>
+
+        <p id="roleDescriptionText">
+
+            Select an employee role to view
+            its responsibilities.
+
+        </p>
+
+    </div>
+
+    <!-- =====================================
+         PASSWORD INFORMATION
+         REGISTRATION ONLY
+    ====================================== -->
+
+    <% if (!editing) { %>
+
+        <div class="employee-form-section-heading
+                    employee-form-section-divider">
+
+            <h3>Account Security</h3>
+
+            <p>
+                Create a password for the new
+                employee account.
+            </p>
+
+        </div>
+
+        <div class="employee-form-grid">
+
+            <!-- Password -->
+
+            <div class="employee-form-group">
+
+                <label for="password">
+
+                    Password
+                    <span class="employee-required">*</span>
+
+                </label>
+
+                <div class="employee-password-wrapper">
+
+                    <input type="password"
+                           id="password"
+                           name="password"
+                           placeholder="Enter password"
+                           minlength="8"
+                           maxlength="72"
+                           autocomplete="new-password"
+                           required>
+
+                    <button type="button"
+                            class="employee-password-toggle"
+                            data-target="password"
+                            aria-label="Show password">
+
+                        Show
+
+                    </button>
+
+                </div>
+
+                <small>
+                    Minimum 8 characters.
+                    Maximum 72 UTF-8 bytes.
+                </small>
+
+            </div>
+
+            <!-- Confirm Password -->
+
+            <div class="employee-form-group">
+
+                <label for="confirmPassword">
+
+                    Confirm Password
+                    <span class="employee-required">*</span>
+
+                </label>
+
+                <div class="employee-password-wrapper">
+
+                    <input type="password"
+                           id="confirmPassword"
+                           name="confirmPassword"
+                           placeholder="Re-enter password"
+                           minlength="8"
+                           maxlength="72"
+                           autocomplete="new-password"
+                           required>
+
+                    <button type="button"
+                            class="employee-password-toggle"
+                            data-target="confirmPassword"
+                            aria-label="Show confirmation password">
+
+                        Show
+
+                    </button>
+
+                </div>
+
+                <small id="passwordMatchMessage"
+                       aria-live="polite">
+
+                    Both passwords must match.
+
+                </small>
+
+            </div>
+
+        </div>
+
+        <!-- Account Information -->
+
+        <div class="employee-registration-notice">
+
+            <h4>New Employee Account</h4>
+
+            <p>
+
+                The employee account will be active
+                immediately after registration.
+
+                Passwords are hashed before being
+                stored in the database.
+
+                Share the initial password securely
+                with the employee.
+
+            </p>
+
+        </div>
+
+    <% } %>
+
+    <!-- =====================================
+         FORM ACTIONS
+    ====================================== -->
+
+    <div class="employee-form-actions">
+
+        <a href="<%= cancelUrl %>"
+           class="emp-btn emp-btn-secondary">
+
+            Cancel
+
+        </a>
+
+        <button type="submit"
+                id="employeeSubmitButton"
+                class="emp-btn emp-btn-primary">
+
+            <%= editing
+                ? "Save Changes"
+                : "Register Employee" %>
+
+        </button>
+
+    </div>
+
+</form>
+
+<!-- =====================================
+     EMPLOYEE FORM VALIDATION
+====================================== -->
+
+<script>
+
+document.addEventListener("DOMContentLoaded", () => {
+
+    const form =
+        document.getElementById("employeeForm");
+
+    if (!form) return;
+
+    const roleSelect =
+        document.getElementById("roleId");
+
+    const roleTitle =
+        document.getElementById(
+            "roleDescriptionTitle"
+        );
+
+    const roleText =
+        document.getElementById(
+            "roleDescriptionText"
+        );
+
+    const password =
+        document.getElementById("password");
+
+    const confirmPassword =
+        document.getElementById(
+            "confirmPassword"
+        );
+
+    const passwordMessage =
+        document.getElementById(
+            "passwordMatchMessage"
+        );
+
+    const submitButton =
+        document.getElementById(
+            "employeeSubmitButton"
+        );
+
+    // =====================================
+    // ROLE RESPONSIBILITIES
+    // =====================================
+
+    const roleDescriptions = {
+
+        manager: {
+
+            title: "Manager Responsibilities",
+
+            description:
+                "Manage products, inventory, employees, " +
+                "suppliers, purchase orders, sales history, " +
+                "returns and customer loyalty accounts."
+        },
+
+        cashier: {
+
+            title: "Cashier Responsibilities",
+
+            description:
+                "Process POS transactions, view authorized " +
+                "sales history, process returns and manage " +
+                "customer loyalty accounts."
+        },
+
+        inventoryClerk: {
+
+            title: "Inventory Clerk Responsibilities",
+
+            description:
+                "Receive shipments, manage inventory, " +
+                "monitor stock movements, review expiry " +
+                "alerts and receive purchase orders."
+        }
+    };
+
+    function updateRoleDescription() {
+
+        const selectedOption =
+            roleSelect.options[
+                roleSelect.selectedIndex
+            ];
+
+        const roleName =
+            selectedOption?.dataset.role;
+
+        const information =
+            roleDescriptions[roleName];
+
+        if (information) {
+
+            roleTitle.textContent =
+                information.title;
+
+            roleText.textContent =
+                information.description;
+
+        } else {
+
+            roleTitle.textContent =
+                "Role Responsibilities";
+
+            roleText.textContent =
+                "Select an employee role to view " +
+                "its responsibilities.";
+        }
+    }
+
+    roleSelect.addEventListener(
+        "change",
+        updateRoleDescription
+    );
+
+    updateRoleDescription();
+
+    // =====================================
+    // SHOW AND HIDE PASSWORD
+    // =====================================
+
+    document.querySelectorAll(
+        ".employee-password-toggle"
+    ).forEach(button => {
+
+        button.addEventListener("click", () => {
+
+            const input =
+                document.getElementById(
+                    button.dataset.target
+                );
+
+            if (!input) return;
+
+            const showing =
+                input.type === "password";
+
+            input.type =
+                showing ? "text" : "password";
+
+            button.textContent =
+                showing ? "Hide" : "Show";
+
+            button.setAttribute(
+                "aria-label",
+                showing
+                    ? "Hide password"
+                    : "Show password"
+            );
+        });
+    });
+
+    // =====================================
+    // PASSWORD VALIDATION
+    // =====================================
+
+    function validatePasswords() {
+
+        if (!password || !confirmPassword) {
+
+            return true;
+        }
+
+        password.setCustomValidity("");
+        confirmPassword.setCustomValidity("");
+
+        const passwordBytes =
+            new TextEncoder()
+                .encode(password.value)
+                .length;
+
+        if (passwordBytes > 72) {
+
+            password.setCustomValidity(
+                "Password must not exceed 72 bytes."
+            );
+
+            return false;
+        }
+
+        if (!confirmPassword.value) {
+
+            passwordMessage.textContent =
+                "Both passwords must match.";
+
+            passwordMessage.className = "";
+
+            return false;
+        }
+
+        if (
+            password.value !==
+            confirmPassword.value
+        ) {
+
+            confirmPassword.setCustomValidity(
+                "Passwords do not match."
+            );
+
+            passwordMessage.textContent =
+                "Passwords do not match.";
+
+            passwordMessage.className =
+                "employee-validation-error";
+
+            return false;
+        }
+
+        passwordMessage.textContent =
+            "Passwords match.";
+
+        passwordMessage.className =
+            "employee-validation-success";
+
+        return true;
+    }
+
+    if (password && confirmPassword) {
+
+        password.addEventListener(
+            "input",
+            validatePasswords
+        );
+
+        confirmPassword.addEventListener(
+            "input",
+            validatePasswords
+        );
+    }
+
+    // =====================================
+    // FORM SUBMISSION
+    // =====================================
+
+    form.addEventListener("submit", event => {
+
+        if (
+            !validatePasswords() ||
+            !form.checkValidity()
+        ) {
+
+            event.preventDefault();
+
+            form.reportValidity();
+
+            return;
+        }
+
+        // Prevent accidental repeated submissions.
+
+        submitButton.disabled = true;
+
+        submitButton.textContent = "Saving...";
+    });
+
+    window.addEventListener("pageshow", () => {
+
+        submitButton.disabled = false;
+
+        submitButton.textContent =
+            <%- JSON.stringify(editing
+                ? "Save Changes"
+                : "Register Employee") %>;
+    });
+
+});
+
+</script>

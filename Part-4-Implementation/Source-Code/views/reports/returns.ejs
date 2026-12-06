@@ -1,0 +1,1389 @@
+<%
+    // ==========================================
+    // RETURNS REPORT DATA
+    // ==========================================
+
+    const returnsData =
+        typeof report !== "undefined"
+            ? report
+            : typeof returnReport !== "undefined"
+                ? returnReport
+                : typeof returnsReport !== "undefined"
+                    ? returnsReport
+                    : null;
+
+    if (!returnsData || !returnsData.summary) {
+        throw new Error("Returns report data is unavailable.");
+    }
+
+    const summary = returnsData.summary;
+    const conditions = returnsData.conditions;
+    const reasons = returnsData.reasons;
+    const mostReturnedProducts = returnsData.mostReturnedProducts;
+    const refundMethods = returnsData.refundMethods;
+    const returnTrend = returnsData.returnTrend;
+    const transactions = returnsData.transactions;
+
+
+    // ==========================================
+    // DATE FORMATTING
+    // ==========================================
+
+    const formatReturnDate = value => {
+
+        if (!value) return "-";
+
+        return new Intl.DateTimeFormat("en-CA", {
+            dateStyle: "medium",
+            timeStyle: "short",
+            timeZone: timeZone
+        }).format(new Date(value));
+
+    };
+
+
+    // ==========================================
+    // PRESERVE REPORT FILTERS
+    // ==========================================
+
+    const returnQuery = new URLSearchParams({
+        period: period
+    });
+
+    if (period === "custom") {
+
+        returnQuery.set("startDate", startDate);
+        returnQuery.set("endDate", endDate);
+
+    }
+
+    const queryString = returnQuery.toString();
+
+
+    // ==========================================
+    // KPI CARDS
+    // ==========================================
+
+    const kpis = [
+
+        {
+            label: "Return Transactions",
+            value: summary.totalReturnTransactions,
+            description: "Completed return transactions",
+            icon: "RT",
+            theme: "blue"
+        },
+
+        {
+            label: "Total Refunds",
+            value: formatCurrency(summary.totalRefunds),
+            description: "Including refunded tax",
+            icon: "RF",
+            theme: "red"
+        },
+
+        {
+            label: "Refunds Before Tax",
+            value: formatCurrency(summary.refundSubtotal),
+            description: "Refunded merchandise value",
+            icon: "RS",
+            theme: "orange"
+        },
+
+        {
+            label: "Refunded Tax",
+            value: formatCurrency(summary.refundTax),
+            description: "Tax returned to customers",
+            icon: "TX",
+            theme: "purple"
+        },
+
+        {
+            label: "Average Refund",
+            value: formatCurrency(summary.averageRefund),
+            description: "Average refund per transaction",
+            icon: "AR",
+            theme: "blue"
+        },
+
+        {
+            label: "Returned Units",
+            value: summary.totalReturnedUnits,
+            description: "Total product units returned",
+            icon: "RU",
+            theme: "orange"
+        },
+
+        {
+            label: "Restocked Units",
+            value: summary.totalRestockedUnits,
+            description: "Units restored to inventory",
+            icon: "RS",
+            theme: "green"
+        },
+
+        {
+            label: "Non-Restocked Units",
+            value: summary.totalNonRestockedUnits,
+            description: "Returned units not restored",
+            icon: "NR",
+            theme: "red"
+        },
+
+        {
+            label: "Restocking Rate",
+            value: `${summary.restockingRate}%`,
+            description: "Percentage of returned units restocked",
+            icon: "RR",
+            theme: "green"
+        },
+
+        {
+            label: "Points Reversed",
+            value: summary.totalPointsReversed,
+            description: "Previously earned points removed",
+            icon: "PR",
+            theme: "red"
+        },
+
+        {
+            label: "Points Restored",
+            value: summary.totalPointsRestored,
+            description: "Previously redeemed points restored",
+            icon: "PS",
+            theme: "green"
+        },
+
+        {
+            label: "Net Loyalty Adjustment",
+            value: summary.netLoyaltyAdjustment,
+            description: "Restored points minus reversed points",
+            icon: "LA",
+            theme: "purple"
+        }
+
+    ];
+
+
+    // ==========================================
+    // CHART DATA
+    // ==========================================
+
+    const chartData = {
+
+        returnTrend: {
+
+            labels: returnTrend.data.map(
+                row => row.label
+            ),
+
+            refunds: returnTrend.data.map(
+                row => row.totalRefunds
+            ),
+
+            transactions: returnTrend.data.map(
+                row => row.transactions
+            )
+
+        },
+
+        returnConditions: {
+
+            labels: conditions.map(
+                row => row.label
+            ),
+
+            values: conditions.map(
+                row => row.returnedUnits
+            )
+
+        },
+
+        returnReasons: {
+
+            labels: reasons.map(
+                row => row.reason
+            ),
+
+            values: reasons.map(
+                row => row.returnedUnits
+            )
+
+        },
+
+        returnedProducts: {
+
+            labels: mostReturnedProducts.map(
+                row => row.productName
+            ),
+
+            returned: mostReturnedProducts.map(
+                row => row.returnedUnits
+            ),
+
+            restocked: mostReturnedProducts.map(
+                row => row.restockedUnits
+            ),
+
+            nonRestocked: mostReturnedProducts.map(
+                row => row.nonRestockedUnits
+            )
+
+        },
+
+        refundMethods: {
+
+            labels: refundMethods.map(
+                row => row.label
+            ),
+
+            values: refundMethods.map(
+                row => row.refundAmount
+            )
+
+        }
+
+    };
+
+%>
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Returns &amp; Refunds Report | Small Mart</title>
+
+    <link rel="stylesheet" href="/css/dashboard.css">
+    <link rel="stylesheet" href="/css/products.css">
+    <link rel="stylesheet" href="/css/reports.css">
+
+</head>
+
+<body>
+
+<div class="app-layout">
+
+    <%- include("../partials/sidebar") %>
+
+    <main class="main-area">
+
+        <%- include("../partials/header") %>
+
+        <div class="page-content reports-page">
+
+
+            <!-- PAGE HEADING -->
+
+            <div class="report-page-heading">
+
+                <div>
+
+                    <h2>Returns &amp; Refunds Report</h2>
+
+                    <p>
+                        Analyze product returns, refunds,
+                        restocking and loyalty adjustments.
+                    </p>
+
+                </div>
+
+                <a href="/reports?<%= queryString %>"
+                   class="report-button report-button-secondary">
+
+                    &larr; Back to Overview
+
+                </a>
+
+            </div>
+
+
+            <!-- REPORT FILTERS -->
+
+            <%- include("filters") %>
+
+
+            <!-- KPI CARDS -->
+
+            <section class="report-kpi-grid">
+
+                <% kpis.forEach(kpi => { %>
+
+                    <article class="report-kpi-card">
+
+                        <div class="report-kpi-top">
+
+                            <span class="report-kpi-label">
+                                <%= kpi.label %>
+                            </span>
+
+                            <span class="report-kpi-icon <%= kpi.theme %>">
+                                <%= kpi.icon %>
+                            </span>
+
+                        </div>
+
+                        <strong class="report-kpi-value">
+                            <%= kpi.value %>
+                        </strong>
+
+                        <p class="report-kpi-description">
+                            <%= kpi.description %>
+                        </p>
+
+                    </article>
+
+                <% }); %>
+
+            </section>
+
+
+            <!-- REFUND FINANCIAL SUMMARY -->
+
+            <section class="report-panel">
+
+                <div class="report-panel-heading">
+
+                    <div>
+
+                        <h3>Refund Financial Summary</h3>
+
+                        <p>
+                            Breakdown of merchandise refunds,
+                            refunded tax and loyalty discounts.
+                        </p>
+
+                    </div>
+
+                </div>
+
+                <div class="report-financial-grid">
+
+                    <div class="report-financial-list">
+
+                        <div class="report-financial-row">
+
+                            <span>Refunds Before Tax</span>
+
+                            <strong>
+                                <%= formatCurrency(summary.refundSubtotal) %>
+                            </strong>
+
+                        </div>
+
+                        <div class="report-financial-row">
+
+                            <span>Refunded Tax</span>
+
+                            <strong>
+                                <%= formatCurrency(summary.refundTax) %>
+                            </strong>
+
+                        </div>
+
+                        <div class="report-financial-row report-financial-final">
+
+                            <span>Total Refunds</span>
+
+                            <strong class="report-negative">
+                                <%= formatCurrency(summary.totalRefunds) %>
+                            </strong>
+
+                        </div>
+
+                        <div class="report-financial-row">
+
+                            <span>Average Refund</span>
+
+                            <strong>
+                                <%= formatCurrency(summary.averageRefund) %>
+                            </strong>
+
+                        </div>
+
+                        <div class="report-financial-row">
+
+                            <span>Original Loyalty Discount Allocated to Returns</span>
+
+                            <strong>
+                                <%= formatCurrency(summary.loyaltyDiscountReturned) %>
+                            </strong>
+
+                        </div>
+
+                    </div>
+
+                    <div class="report-stat-list">
+
+                        <div>
+
+                            <span>Return Transactions</span>
+
+                            <strong>
+                                <%= summary.totalReturnTransactions %>
+                            </strong>
+
+                        </div>
+
+                        <div>
+
+                            <span>Returned Units</span>
+
+                            <strong>
+                                <%= summary.totalReturnedUnits %>
+                            </strong>
+
+                        </div>
+
+                        <div>
+
+                            <span>Restocked Units</span>
+
+                            <strong class="report-positive">
+                                <%= summary.totalRestockedUnits %>
+                            </strong>
+
+                        </div>
+
+                        <div>
+
+                            <span>Non-Restocked Units</span>
+
+                            <strong class="report-negative">
+                                <%= summary.totalNonRestockedUnits %>
+                            </strong>
+
+                        </div>
+
+                        <div>
+
+                            <span>Restocking Rate</span>
+
+                            <strong class="report-positive">
+                                <%= summary.restockingRate %>%
+                            </strong>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <p class="report-note">
+
+                    Refund amounts are based on the original
+                    purchase price after allocated discounts.
+                    The original loyalty discount is not an
+                    additional cash refund.
+
+                </p>
+
+            </section>
+
+
+            <!-- REFUND TREND CHART -->
+
+            <section class="report-panel">
+
+                <div class="report-panel-heading">
+
+                    <div>
+
+                        <h3>Refund Performance Trend</h3>
+
+                        <p>
+
+                            <%= returnTrend.granularity === "monthly"
+                                ? "Monthly"
+                                : "Daily" %>
+
+                            refund amounts and return transactions.
+
+                        </p>
+
+                    </div>
+
+                </div>
+
+                <div class="report-chart-container report-chart-wide">
+
+                    <canvas id="returnTrendChart"
+                            role="img"
+                            aria-label="Refund performance trend">
+                    </canvas>
+
+                </div>
+
+            </section>
+
+
+            <!-- RETURN CONDITIONS AND REASONS -->
+
+            <div class="report-two-column">
+
+                <section class="report-panel">
+
+                    <div class="report-panel-heading">
+
+                        <div>
+
+                            <h3>Product Return Conditions</h3>
+
+                            <p>
+                                Distribution of returned product units.
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                    <div class="report-chart-container">
+
+                        <canvas id="returnConditionsChart"
+                                role="img"
+                                aria-label="Product return conditions">
+                        </canvas>
+
+                    </div>
+
+                    <div class="report-chart-summary">
+
+                        <span>Total Returned Units</span>
+
+                        <strong>
+                            <%= summary.totalReturnedUnits %>
+                        </strong>
+
+                    </div>
+
+                </section>
+
+
+                <section class="report-panel">
+
+                    <div class="report-panel-heading">
+
+                        <div>
+
+                            <h3>Return Reasons</h3>
+
+                            <p>
+                                Most common reasons for product returns.
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                    <div class="report-chart-container">
+
+                        <canvas id="returnReasonsChart"
+                                role="img"
+                                aria-label="Product return reasons">
+                        </canvas>
+
+                    </div>
+
+                </section>
+
+            </div>
+
+
+            <!-- RETURN CONDITIONS TABLE -->
+
+            <section class="report-panel">
+
+                <div class="report-panel-heading">
+
+                    <div>
+
+                        <h3>Return Condition Breakdown</h3>
+
+                        <p>
+                            Returned, restocked and non-restocked units.
+                        </p>
+
+                    </div>
+
+                </div>
+
+                <div class="report-table-wrapper">
+
+                    <table class="report-table">
+
+                        <thead>
+
+                            <tr>
+
+                                <th>Condition</th>
+                                <th>Returned Units</th>
+                                <th>Restocked Units</th>
+                                <th>Non-Restocked Units</th>
+                                <th>Refund Amount</th>
+                                <th>Percentage</th>
+
+                            </tr>
+
+                        </thead>
+
+                        <tbody>
+
+                            <% conditions.forEach(condition => { %>
+
+                                <tr>
+
+                                    <td>
+
+                                        <span class="report-status report-status-<%= condition.condition %>">
+
+                                            <%= condition.label %>
+
+                                        </span>
+
+                                    </td>
+
+                                    <td>
+                                        <%= condition.returnedUnits %>
+                                    </td>
+
+                                    <td class="report-positive">
+                                        <%= condition.restockedUnits %>
+                                    </td>
+
+                                    <td class="report-negative">
+                                        <%= condition.nonRestockedUnits %>
+                                    </td>
+
+                                    <td>
+                                        <%= formatCurrency(condition.refundAmount) %>
+                                    </td>
+
+                                    <td>
+                                        <%= condition.percentage %>%
+                                    </td>
+
+                                </tr>
+
+                            <% }); %>
+
+                        </tbody>
+
+                        <tfoot>
+
+                            <tr>
+
+                                <th>Total</th>
+
+                                <th>
+                                    <%= summary.totalReturnedUnits %>
+                                </th>
+
+                                <th>
+                                    <%= summary.totalRestockedUnits %>
+                                </th>
+
+                                <th>
+                                    <%= summary.totalNonRestockedUnits %>
+                                </th>
+
+                                <th>
+                                    <%= formatCurrency(summary.totalRefunds) %>
+                                </th>
+
+                                <th>
+                                    <%= summary.totalReturnedUnits > 0 ? 100 : 0 %>%
+                                </th>
+
+                            </tr>
+
+                        </tfoot>
+
+                    </table>
+
+                </div>
+
+                <p class="report-note">
+
+                    Sellable products are restocked only when
+                    the original stock batch remains eligible
+                    and the product is active.
+
+                    Damaged and expired products are not
+                    returned to sellable inventory.
+
+                </p>
+
+            </section>
+
+
+            <!-- RETURN REASONS TABLE -->
+
+            <section class="report-panel">
+
+                <div class="report-panel-heading">
+
+                    <div>
+
+                        <h3>Return Reasons Analysis</h3>
+
+                        <p>
+                            Return frequency and financial impact by reason.
+                        </p>
+
+                    </div>
+
+                </div>
+
+                <div class="report-table-wrapper">
+
+                    <table class="report-table">
+
+                        <thead>
+
+                            <tr>
+
+                                <th>Rank</th>
+                                <th>Return Reason</th>
+                                <th>Occurrences</th>
+                                <th>Returned Units</th>
+                                <th>Refund Amount</th>
+                                <th>Percentage</th>
+
+                            </tr>
+
+                        </thead>
+
+                        <tbody>
+
+                            <% if (reasons.length === 0) { %>
+
+                                <tr>
+
+                                    <td colspan="6"
+                                        class="report-empty-cell">
+
+                                        No return reasons found
+                                        for this reporting period.
+
+                                    </td>
+
+                                </tr>
+
+                            <% } else { %>
+
+                                <% reasons.forEach((reason, index) => { %>
+
+                                    <tr>
+
+                                        <td><%= index + 1 %></td>
+
+                                        <td>
+                                            <%= reason.reason %>
+                                        </td>
+
+                                        <td>
+                                            <%= reason.occurrences %>
+                                        </td>
+
+                                        <td>
+                                            <%= reason.returnedUnits %>
+                                        </td>
+
+                                        <td>
+                                            <%= formatCurrency(reason.refundAmount) %>
+                                        </td>
+
+                                        <td>
+                                            <%= reason.percentage %>%
+                                        </td>
+
+                                    </tr>
+
+                                <% }); %>
+
+                            <% } %>
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </section>
+
+
+            <!-- RETURNED PRODUCTS CHART -->
+
+            <section class="report-panel">
+
+                <div class="report-panel-heading">
+
+                    <div>
+
+                        <h3>Returned Product Performance</h3>
+
+                        <p>
+                            Compare returned, restocked
+                            and non-restocked product quantities.
+                        </p>
+
+                    </div>
+
+                </div>
+
+                <div class="report-chart-container"
+                     style="height: 360px;">
+
+                    <canvas id="returnedProductsChart"
+                            role="img"
+                            aria-label="Returned product performance">
+                    </canvas>
+
+                </div>
+
+            </section>
+
+
+            <!-- MOST RETURNED PRODUCTS TABLE -->
+
+            <section class="report-panel">
+
+                <div class="report-panel-heading">
+
+                    <div>
+
+                        <h3>Most Returned Products</h3>
+
+                        <p>
+                            Products ranked by returned quantities.
+                        </p>
+
+                    </div>
+
+                </div>
+
+                <div class="report-table-wrapper">
+
+                    <table class="report-table">
+
+                        <thead>
+
+                            <tr>
+
+                                <th>Rank</th>
+                                <th>SKU</th>
+                                <th>Product</th>
+                                <th>Returned</th>
+                                <th>Restocked</th>
+                                <th>Non-Restocked</th>
+                                <th>Sellable</th>
+                                <th>Damaged</th>
+                                <th>Expired</th>
+                                <th>Refund Before Tax</th>
+                                <th>Refund Tax</th>
+                                <th>Total Refund</th>
+
+                            </tr>
+
+                        </thead>
+
+                        <tbody>
+
+                            <% if (mostReturnedProducts.length === 0) { %>
+
+                                <tr>
+
+                                    <td colspan="12"
+                                        class="report-empty-cell">
+
+                                        No returned products found
+                                        for this reporting period.
+
+                                    </td>
+
+                                </tr>
+
+                            <% } else { %>
+
+                                <% mostReturnedProducts.forEach((product, index) => { %>
+
+                                    <tr>
+
+                                        <td><%= index + 1 %></td>
+
+                                        <td><%= product.sku %></td>
+
+                                        <td>
+                                            <strong>
+                                                <%= product.productName %>
+                                            </strong>
+                                        </td>
+
+                                        <td>
+                                            <%= product.returnedUnits %>
+                                        </td>
+
+                                        <td class="report-positive">
+                                            <%= product.restockedUnits %>
+                                        </td>
+
+                                        <td class="report-negative">
+                                            <%= product.nonRestockedUnits %>
+                                        </td>
+
+                                        <td>
+                                            <%= product.sellableUnits %>
+                                        </td>
+
+                                        <td>
+                                            <%= product.damagedUnits %>
+                                        </td>
+
+                                        <td>
+                                            <%= product.expiredUnits %>
+                                        </td>
+
+                                        <td>
+                                            <%= formatCurrency(product.refundSubtotal) %>
+                                        </td>
+
+                                        <td>
+                                            <%= formatCurrency(product.refundTax) %>
+                                        </td>
+
+                                        <td>
+                                            <strong>
+                                                <%= formatCurrency(product.totalRefunds) %>
+                                            </strong>
+                                        </td>
+
+                                    </tr>
+
+                                <% }); %>
+
+                            <% } %>
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </section>
+
+
+            <!-- REFUND METHODS AND LOYALTY -->
+
+            <div class="report-two-column">
+
+                <section class="report-panel">
+
+                    <div class="report-panel-heading">
+
+                        <div>
+
+                            <h3>Refund Payment Methods</h3>
+
+                            <p>
+                                Refund amounts grouped by payment method.
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                    <div class="report-chart-container">
+
+                        <canvas id="refundMethodsChart"
+                                role="img"
+                                aria-label="Refund payment methods">
+                        </canvas>
+
+                    </div>
+
+                    <div class="report-chart-summary">
+
+                        <span>Total Refunds</span>
+
+                        <strong>
+                            <%= formatCurrency(summary.totalRefunds) %>
+                        </strong>
+
+                    </div>
+
+                </section>
+
+
+                <section class="report-panel">
+
+                    <div class="report-panel-heading">
+
+                        <div>
+
+                            <h3>Loyalty Adjustments</h3>
+
+                            <p>
+                                Loyalty point changes caused by returns.
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                    <div class="report-stat-list">
+
+                        <div>
+
+                            <span>Points Reversed</span>
+
+                            <strong class="report-negative">
+                                <%= summary.totalPointsReversed %>
+                            </strong>
+
+                        </div>
+
+                        <div>
+
+                            <span>Points Restored</span>
+
+                            <strong class="report-positive">
+                                <%= summary.totalPointsRestored %>
+                            </strong>
+
+                        </div>
+
+                        <div>
+
+                            <span>Net Loyalty Adjustment</span>
+
+                            <strong class="<%= summary.netLoyaltyAdjustment < 0
+                                ? 'report-negative'
+                                : 'report-positive' %>">
+
+                                <%= summary.netLoyaltyAdjustment > 0 ? "+" : "" %><%= summary.netLoyaltyAdjustment %>
+
+                            </strong>
+
+                        </div>
+
+                        <div>
+
+                            <span>Allocated Original Loyalty Discount</span>
+
+                            <strong>
+                                <%= formatCurrency(summary.loyaltyDiscountReturned) %>
+                            </strong>
+
+                        </div>
+
+                    </div>
+
+                    <p class="report-note">
+
+                        Earned points associated with returned
+                        purchases are reversed.
+
+                        Eligible redeemed points are restored
+                        according to the original sale allocation.
+
+                    </p>
+
+                </section>
+
+            </div>
+
+
+            <!-- REFUND PAYMENT BREAKDOWN -->
+
+            <section class="report-panel">
+
+                <div class="report-panel-heading">
+
+                    <div>
+
+                        <h3>Refund Payment Breakdown</h3>
+
+                        <p>
+                            Recorded refund transactions by payment method.
+                        </p>
+
+                    </div>
+
+                </div>
+
+                <div class="report-table-wrapper">
+
+                    <table class="report-table">
+
+                        <thead>
+
+                            <tr>
+
+                                <th>Payment Method</th>
+                                <th>Transactions</th>
+                                <th>Refund Amount</th>
+                                <th>Percentage</th>
+
+                            </tr>
+
+                        </thead>
+
+                        <tbody>
+
+                            <% refundMethods.forEach(method => { %>
+
+                                <tr>
+
+                                    <td><%= method.label %></td>
+
+                                    <td>
+                                        <%= method.transactions %>
+                                    </td>
+
+                                    <td>
+                                        <%= formatCurrency(method.refundAmount) %>
+                                    </td>
+
+                                    <td>
+                                        <%= method.percentage %>%
+                                    </td>
+
+                                </tr>
+
+                            <% }); %>
+
+                        </tbody>
+
+                        <tfoot>
+
+                            <tr>
+
+                                <th>Total</th>
+
+                                <th>
+                                    <%= summary.totalReturnTransactions %>
+                                </th>
+
+                                <th>
+                                    <%= formatCurrency(summary.totalRefunds) %>
+                                </th>
+
+                                <th>
+                                    <%= summary.totalRefunds > 0 ? 100 : 0 %>%
+                                </th>
+
+                            </tr>
+
+                        </tfoot>
+
+                    </table>
+
+                </div>
+
+            </section>
+
+
+            <!-- RETURN TRANSACTION HISTORY -->
+
+            <section class="report-panel">
+
+                <div class="report-panel-heading">
+
+                    <div>
+
+                        <h3>Return Transaction History</h3>
+
+                        <p>
+                            Completed returns recorded during
+                            the selected reporting period.
+                        </p>
+
+                    </div>
+
+                    <span class="report-record-count">
+
+                        <%= transactions.length %> records
+
+                    </span>
+
+                </div>
+
+                <div class="report-table-wrapper">
+
+                    <table class="report-table">
+
+                        <thead>
+
+                            <tr>
+
+                                <th>Return ID</th>
+                                <th>Original Sale ID</th>
+                                <th>Date</th>
+                                <th>Processed By</th>
+                                <th>Customer</th>
+                                <th>Returned Units</th>
+                                <th>Restocked Units</th>
+                                <th>Refund Before Tax</th>
+                                <th>Refund Tax</th>
+                                <th>Total Refund</th>
+                                <th>Method</th>
+                                <th>Points Reversed</th>
+                                <th>Points Restored</th>
+                                <th>Status</th>
+                                <th>Action</th>
+
+                            </tr>
+
+                        </thead>
+
+                        <tbody>
+
+                            <% if (transactions.length === 0) { %>
+
+                                <tr>
+
+                                    <td colspan="15"
+                                        class="report-empty-cell">
+
+                                        No return transactions found
+                                        for this reporting period.
+
+                                    </td>
+
+                                </tr>
+
+                            <% } else { %>
+
+                                <% transactions.forEach(record => { %>
+
+                                    <tr>
+
+                                        <td class="report-id-cell">
+                                            <%= record.returnId %>
+                                        </td>
+
+                                        <td class="report-id-cell">
+                                            <%= record.saleId %>
+                                        </td>
+
+                                        <td>
+                                            <%= formatReturnDate(record.date) %>
+                                        </td>
+
+                                        <td>
+                                            <%= record.processedBy %>
+                                        </td>
+
+                                        <td>
+                                            <%= record.customer || "Guest" %>
+                                        </td>
+
+                                        <td>
+                                            <%= record.returnedUnits %>
+                                        </td>
+
+                                        <td>
+                                            <%= record.restockedUnits %>
+                                        </td>
+
+                                        <td>
+                                            <%= formatCurrency(record.refundSubtotal) %>
+                                        </td>
+
+                                        <td>
+                                            <%= formatCurrency(record.refundTax) %>
+                                        </td>
+
+                                        <td>
+                                            <strong>
+                                                <%= formatCurrency(record.refundTotal) %>
+                                            </strong>
+                                        </td>
+
+                                        <td class="report-capitalize">
+                                            <%= record.refundMethod %>
+                                        </td>
+
+                                        <td class="report-negative">
+                                            <%= record.pointsReversed %>
+                                        </td>
+
+                                        <td class="report-positive">
+                                            <%= record.pointsRestored %>
+                                        </td>
+
+                                        <td>
+
+                                            <span class="report-status report-status-<%= record.status %> report-capitalize">
+
+                                                <%= record.status %>
+
+                                            </span>
+
+                                        </td>
+
+                                        <td>
+
+                                            <a href="/returns/<%= record.id %>"
+                                               class="report-table-link">
+
+                                                View
+
+                                            </a>
+
+                                        </td>
+
+                                    </tr>
+
+                                <% }); %>
+
+                            <% } %>
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </section>
+
+
+            <!-- REPORT FOOTER -->
+
+            <div class="report-footer">
+
+                <p>
+                    Generated: <%= formatReturnDate(generatedAt) %>
+                </p>
+
+                <p>
+                    Currency: <%= currency %> |
+                    Time zone: <%= timeZone %>
+                </p>
+
+            </div>
+
+        </div>
+
+    </main>
+
+</div>
+
+
+<!-- CHART DATA -->
+
+<script type="application/json"
+        id="reportChartData"><%- JSON.stringify(chartData).replace(/</g, "\\u003c") %></script>
+
+<script src="/js/vendor/chart.umd.js"></script>
+
+<script src="/js/reports.js"></script>
+
+</body>
+</html>
+

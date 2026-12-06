@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Supplier Management | Small Mart</title>
+
+    <link rel="stylesheet" href="/css/dashboard.css">
+    <link rel="stylesheet" href="/css/products.css">
+    <link rel="stylesheet" href="/css/suppliers.css">
+</head>
+
+<body>
+
+<div class="app-layout">
+
+    <%- include("../partials/sidebar") %>
+
+    <main class="main-area">
+
+        <%- include("../partials/header") %>
+
+        <div class="page-content">
+
+            <div class="supplier-heading">
+                <div>
+                    <h1>Supplier Management</h1>
+
+                    <p>
+                        Manage suppliers, contact information,
+                        supplied products and purchase history.
+                    </p>
+                </div>
+
+                <% if (canManage) { %>
+                    <a href="/suppliers/new"
+                       class="supplier-btn supplier-primary">
+                        + Add Supplier
+                    </a>
+                <% } %>
+            </div>
+
+            <% if (success) { %>
+                <div class="supplier-success">
+                    <%= success %>
+                </div>
+            <% } %>
+
+            <% if (error) { %>
+                <div class="supplier-error">
+                    <%= error %>
+                </div>
+            <% } %>
+
+            <!-- Supplier Statistics -->
+
+            <div class="supplier-stats">
+
+                <div class="supplier-stat">
+                    <span>Total Suppliers</span>
+                    <h2><%= stats.totalSuppliers %></h2>
+                    <small>Registered suppliers</small>
+                </div>
+
+                <div class="supplier-stat">
+                    <span>Active Suppliers</span>
+                    <h2 class="supplier-green">
+                        <%= stats.activeSuppliers %>
+                    </h2>
+                    <small>Available for purchasing</small>
+                </div>
+
+                <div class="supplier-stat">
+                    <span>Inactive Suppliers</span>
+                    <h2 class="supplier-orange">
+                        <%= stats.inactiveSuppliers %>
+                    </h2>
+                    <small>Currently unavailable</small>
+                </div>
+
+                <div class="supplier-stat">
+                    <span>Supplied Products</span>
+                    <h2><%= stats.totalSuppliedProducts %></h2>
+                    <small>Unique associated products</small>
+                </div>
+
+                <div class="supplier-stat">
+                    <span>Open Purchase Orders</span>
+                    <h2><%= stats.openPurchaseOrders %></h2>
+                    <small>Orders awaiting completion</small>
+                </div>
+
+            </div>
+
+            <!-- Search and Filters -->
+
+            <section class="supplier-panel">
+
+                <div class="supplier-panel-heading">
+                    <h2>Supplier Directory</h2>
+                    <span>
+                        <%= suppliers.length %> record(s)
+                    </span>
+                </div>
+
+                <form action="/suppliers"
+                      method="GET"
+                      class="supplier-search">
+
+                    <input
+                        type="text"
+                        name="search"
+                        value="<%= search %>"
+                        maxlength="200"
+                        placeholder="Search name, ID, phone or email">
+
+                    <select name="status">
+
+                        <option value=""
+                            <%= status === "" ? "selected" : "" %>>
+                            All Statuses
+                        </option>
+
+                        <option value="active"
+                            <%= status === "active" ? "selected" : "" %>>
+                            Active
+                        </option>
+
+                        <option value="inactive"
+                            <%= status === "inactive" ? "selected" : "" %>>
+                            Inactive
+                        </option>
+
+                    </select>
+
+                    <button type="submit"
+                            class="supplier-btn supplier-primary">
+                        Search
+                    </button>
+
+                    <a href="/suppliers"
+                       class="supplier-btn supplier-secondary">
+                        Reset
+                    </a>
+
+                </form>
+
+                <!-- Supplier Table -->
+
+                <div class="supplier-table-wrapper">
+
+                    <table class="supplier-table">
+
+                        <thead>
+                            <tr>
+                                <th>Supplier</th>
+                                <th>Contact Person</th>
+                                <th>Phone / Email</th>
+                                <th>Products</th>
+                                <th>Payment Terms</th>
+                                <th>Lead Time</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                        <% if (suppliers.length === 0) { %>
+
+                            <tr>
+                                <td colspan="8"
+                                    class="supplier-empty">
+
+                                    No suppliers found.
+
+                                    <% if (canManage) { %>
+                                        <p>
+                                            Register a supplier to get started.
+                                        </p>
+                                    <% } %>
+
+                                </td>
+                            </tr>
+
+                        <% } %>
+
+                        <% suppliers.forEach(supplier => { %>
+
+                            <tr>
+
+                                <td>
+                                    <strong>
+                                        <%= supplier.name %>
+                                    </strong>
+
+                                    <small class="supplier-id">
+                                        <%= supplier.supplierId %>
+                                    </small>
+                                </td>
+
+                                <td>
+                                    <%= supplier.contactPerson || "—" %>
+                                </td>
+
+                                <td>
+                                    <%= supplier.phone %>
+
+                                    <small class="supplier-id">
+                                        <%= supplier.email || "—" %>
+                                    </small>
+                                </td>
+
+                                <td>
+                                    <%= supplier.products.length %>
+                                </td>
+
+                                <td>
+                                    <%= supplier.paymentTerms %>
+                                </td>
+
+                                <td>
+                                    <%= supplier.leadTimeDays %>
+                                    day(s)
+                                </td>
+
+                                <td>
+                                    <span class="supplier-badge
+                                        <%= supplier.status === 'active'
+                                            ? 'active'
+                                            : 'inactive' %>">
+
+                                        <%= supplier.status === "active"
+                                            ? "Active"
+                                            : "Inactive" %>
+
+                                    </span>
+                                </td>
+
+                                <td>
+
+                                    <div class="supplier-actions">
+
+                                        <a href="/suppliers/<%= supplier._id %>"
+                                           class="supplier-btn supplier-view">
+                                            View
+                                        </a>
+
+                                        <% if (canManage) { %>
+
+                                            <a href="/suppliers/<%= supplier._id %>/edit"
+                                               class="supplier-btn supplier-edit">
+                                                Edit
+                                            </a>
+
+                                            <form
+                                                action="/suppliers/<%= supplier._id %>/status"
+                                                method="POST"
+                                                onsubmit="return confirm('Are you sure you want to change this supplier status?');">
+
+                                                <button
+                                                    type="submit"
+                                                    class="supplier-btn <%= supplier.status === 'active'
+                                                        ? 'supplier-danger'
+                                                        : 'supplier-primary' %>">
+
+                                                    <%= supplier.status === "active"
+                                                        ? "Deactivate"
+                                                        : "Activate" %>
+
+                                                </button>
+
+                                            </form>
+
+                                        <% } %>
+
+                                    </div>
+
+                                </td>
+
+                            </tr>
+
+                        <% }); %>
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </section>
+
+        </div>
+
+    </main>
+
+</div>
+
+</body>
+</html>

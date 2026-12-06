@@ -1,0 +1,1271 @@
+<%
+    // Support the detailed report supplied by the controller.
+
+    const salesData =
+        typeof report !== "undefined"
+            ? report
+            : typeof salesReport !== "undefined"
+                ? salesReport
+                : null;
+
+    if (!salesData || !salesData.summary) {
+        throw new Error("Sales report data is unavailable.");
+    }
+
+    const summary = salesData.summary;
+
+    const paymentMethods = salesData.paymentMethods;
+
+    const bestSellingProducts = salesData.bestSellingProducts;
+
+    const transactions = salesData.transactions;
+
+    const salesTrend = salesData.salesTrend;
+
+
+    // Format dates using the reporting time zone.
+
+    const formatSaleDate = value => {
+
+        if (!value) return "-";
+
+        return new Intl.DateTimeFormat("en-CA", {
+
+            dateStyle: "medium",
+
+            timeStyle: "short",
+
+            timeZone: timeZone
+
+        }).format(new Date(value));
+
+    };
+
+
+    // Preserve the selected reporting period.
+
+    const salesQuery = new URLSearchParams({
+
+        period: period
+
+    });
+
+    if (period === "custom") {
+
+        salesQuery.set("startDate", startDate);
+
+        salesQuery.set("endDate", endDate);
+
+    }
+
+    const queryString = salesQuery.toString();
+
+
+    // Sales KPI cards.
+
+    const kpis = [
+
+        {
+            label: "Gross Sales",
+            value: formatCurrency(summary.grossSales),
+            description: "Before discounts and tax",
+            icon: "GS",
+            theme: "green"
+        },
+
+        {
+            label: "Total Discounts",
+            value: formatCurrency(summary.totalDiscounts),
+            description: "Applied loyalty discounts",
+            icon: "DS",
+            theme: "orange"
+        },
+
+        {
+            label: "Net Sales",
+            value: formatCurrency(summary.netSales),
+            description: "After discounts and pre-tax refunds",
+            icon: "NS",
+            theme: "green"
+        },
+
+        {
+            label: "Total Refunds",
+            value: formatCurrency(summary.totalRefunds),
+            description: "Including refunded tax",
+            icon: "RF",
+            theme: "red"
+        },
+
+        {
+            label: "Net Tax",
+            value: formatCurrency(summary.netTax),
+            description: "Collected tax minus refunded tax",
+            icon: "TX",
+            theme: "purple"
+        },
+
+        {
+            label: "Net Transaction Amount",
+            value: formatCurrency(summary.netTransactionAmount),
+            description: "Net sales including net tax",
+            icon: "NT",
+            theme: "green"
+        },
+
+        {
+            label: "Sales Transactions",
+            value: summary.totalTransactions,
+            description: "Original sales transactions",
+            icon: "ST",
+            theme: "blue"
+        },
+
+        {
+            label: "Average Transaction",
+            value: formatCurrency(summary.averageTransactionValue),
+            description: "Average original sale including tax",
+            icon: "AV",
+            theme: "blue"
+        },
+
+        {
+            label: "Total Units Sold",
+            value: summary.totalItemsSold,
+            description: "Original units sold",
+            icon: "US",
+            theme: "green"
+        },
+
+        {
+            label: "Returned Units",
+            value: summary.totalItemsReturned,
+            description: "Units returned during the period",
+            icon: "RU",
+            theme: "red"
+        },
+
+        {
+            label: "Net Units Sold",
+            value: summary.netItemsSold,
+            description: "Units sold minus units returned",
+            icon: "NU",
+            theme: "green"
+        },
+
+        {
+            label: "Return Transactions",
+            value: summary.totalReturnTransactions,
+            description: "Recorded return transactions",
+            icon: "RT",
+            theme: "orange"
+        }
+
+    ];
+
+
+    // Sales status display labels.
+
+    const statusLabels = {
+
+        completed: "Completed",
+
+        partiallyReturned: "Partially Returned",
+
+        returned: "Fully Returned"
+
+    };
+
+
+    // Chart data.
+
+    const chartData = {
+
+        financial: {
+
+            labels: [
+
+                "Gross Sales",
+
+                "Net Sales",
+
+                "Refunds",
+
+                "Net Transactions"
+
+            ],
+
+            values: [
+
+                summary.grossSales,
+
+                summary.netSales,
+
+                summary.totalRefunds,
+
+                summary.netTransactionAmount
+
+            ]
+
+        },
+
+        salesTrend: {
+
+            labels: salesTrend.data.map(row => row.label),
+
+            sales: salesTrend.data.map(
+                row => row.totalSalesAmount
+            ),
+
+            refunds: salesTrend.data.map(
+                row => row.totalRefunds
+            ),
+
+            net: salesTrend.data.map(
+                row => row.netTransactionAmount
+            )
+
+        },
+
+        paymentMethods: {
+
+            labels: paymentMethods.map(row => row.label),
+
+            values: paymentMethods.map(row => row.salesAmount)
+
+        },
+
+        bestSellingProducts: {
+
+            labels: bestSellingProducts.map(
+                row => row.productName
+            ),
+
+            sold: bestSellingProducts.map(
+                row => row.quantitySold
+            ),
+
+            returned: bestSellingProducts.map(
+                row => row.quantityReturned
+            ),
+
+            net: bestSellingProducts.map(
+                row => row.netQuantity
+            )
+
+        }
+
+    };
+
+%>
+
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Sales &amp; Revenue Report | Small Mart</title>
+
+    <link rel="stylesheet" href="/css/dashboard.css">
+
+    <link rel="stylesheet" href="/css/products.css">
+
+    <link rel="stylesheet" href="/css/reports.css">
+
+</head>
+
+<body>
+
+<div class="app-layout">
+
+    <%- include("../partials/sidebar") %>
+
+    <main class="main-area">
+
+        <%- include("../partials/header") %>
+
+        <div class="page-content reports-page">
+
+
+            <!-- PAGE HEADING -->
+
+            <div class="report-page-heading">
+
+                <div>
+
+                    <h2>Sales &amp; Revenue Report</h2>
+
+                    <p>
+
+                        Analyze sales transactions, revenue,
+                        discounts, refunds and product performance.
+
+                    </p>
+
+                </div>
+
+                <a href="/reports?<%= queryString %>"
+                   class="report-button report-button-secondary">
+
+                    &larr; Back to Overview
+
+                </a>
+
+            </div>
+
+
+            <!-- REPORT FILTERS -->
+
+            <%- include("filters") %>
+
+
+            <!-- SALES KPI CARDS -->
+
+            <section class="report-kpi-grid">
+
+                <% kpis.forEach(kpi => { %>
+
+                    <article class="report-kpi-card">
+
+                        <div class="report-kpi-top">
+
+                            <span class="report-kpi-label">
+
+                                <%= kpi.label %>
+
+                            </span>
+
+                            <span class="report-kpi-icon <%= kpi.theme %>">
+
+                                <%= kpi.icon %>
+
+                            </span>
+
+                        </div>
+
+                        <strong class="report-kpi-value">
+
+                            <%= kpi.value %>
+
+                        </strong>
+
+                        <p class="report-kpi-description">
+
+                            <%= kpi.description %>
+
+                        </p>
+
+                    </article>
+
+                <% }); %>
+
+            </section>
+
+
+            <!-- FINANCIAL RECONCILIATION -->
+
+            <section class="report-panel">
+
+                <div class="report-panel-heading">
+
+                    <div>
+
+                        <h3>Financial Reconciliation</h3>
+
+                        <p>
+
+                            Detailed calculation of sales,
+                            discounts, refunds and taxes.
+
+                        </p>
+
+                    </div>
+
+                </div>
+
+                <div class="report-financial-grid">
+
+                    <div class="report-financial-list">
+
+                        <div class="report-financial-row">
+
+                            <span>Gross Sales</span>
+
+                            <strong>
+
+                                <%= formatCurrency(summary.grossSales) %>
+
+                            </strong>
+
+                        </div>
+
+                        <div class="report-financial-row">
+
+                            <span>Loyalty Discounts</span>
+
+                            <strong class="report-negative">
+
+                                <%= formatCurrency(-summary.totalDiscounts) %>
+
+                            </strong>
+
+                        </div>
+
+                        <div class="report-financial-row">
+
+                            <span>Sales After Discounts</span>
+
+                            <strong>
+
+                                <%= formatCurrency(summary.salesAfterDiscounts) %>
+
+                            </strong>
+
+                        </div>
+
+                        <div class="report-financial-row">
+
+                            <span>Original Sales Tax</span>
+
+                            <strong>
+
+                                <%= formatCurrency(summary.salesTax) %>
+
+                            </strong>
+
+                        </div>
+
+                        <div class="report-financial-row report-financial-total">
+
+                            <span>Total Original Sales</span>
+
+                            <strong>
+
+                                <%= formatCurrency(summary.totalSalesAmount) %>
+
+                            </strong>
+
+                        </div>
+
+                        <div class="report-financial-row">
+
+                            <span>Refunds Before Tax</span>
+
+                            <strong class="report-negative">
+
+                                <%= formatCurrency(-summary.refundSubtotal) %>
+
+                            </strong>
+
+                        </div>
+
+                        <div class="report-financial-row">
+
+                            <span>Refunded Tax</span>
+
+                            <strong class="report-negative">
+
+                                <%= formatCurrency(-summary.refundTax) %>
+
+                            </strong>
+
+                        </div>
+
+                        <div class="report-financial-row">
+
+                            <span>Total Refunds</span>
+
+                            <strong class="report-negative">
+
+                                <%= formatCurrency(-summary.totalRefunds) %>
+
+                            </strong>
+
+                        </div>
+
+                        <div class="report-financial-row report-financial-total">
+
+                            <span>Net Sales Before Tax</span>
+
+                            <strong>
+
+                                <%= formatCurrency(summary.netSales) %>
+
+                            </strong>
+
+                        </div>
+
+                        <div class="report-financial-row">
+
+                            <span>Net Tax</span>
+
+                            <strong>
+
+                                <%= formatCurrency(summary.netTax) %>
+
+                            </strong>
+
+                        </div>
+
+                        <div class="report-financial-row report-financial-final">
+
+                            <span>Net Transaction Amount</span>
+
+                            <strong>
+
+                                <%= formatCurrency(summary.netTransactionAmount) %>
+
+                            </strong>
+
+                        </div>
+
+                    </div>
+
+                    <div class="report-chart-container">
+
+                        <canvas id="financialChart"
+                                role="img"
+                                aria-label="Sales financial overview">
+                        </canvas>
+
+                    </div>
+
+                </div>
+
+                <p class="report-note">
+
+                    Net sales exclude tax and are not a measure
+                    of profit. Sales and returns are recognized
+                    according to their respective transaction dates.
+
+                </p>
+
+            </section>
+
+
+            <!-- SALES TREND CHART -->
+
+            <section class="report-panel">
+
+                <div class="report-panel-heading">
+
+                    <div>
+
+                        <h3>Sales Performance Trend</h3>
+
+                        <p>
+
+                            <%= salesTrend.granularity === "monthly"
+                                ? "Monthly"
+                                : "Daily" %>
+
+                            sales, refunds and net transaction amounts.
+
+                        </p>
+
+                    </div>
+
+                </div>
+
+                <div class="report-chart-container report-chart-wide">
+
+                    <canvas id="salesTrendChart"
+                            role="img"
+                            aria-label="Sales performance trend">
+                    </canvas>
+
+                </div>
+
+            </section>
+
+
+            <!-- PAYMENT METHODS AND SALES STATUS -->
+
+            <div class="report-two-column">
+
+                <section class="report-panel">
+
+                    <div class="report-panel-heading">
+
+                        <div>
+
+                            <h3>Payment Methods</h3>
+
+                            <p>
+
+                                Original sales payments including tax.
+
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                    <div class="report-chart-container">
+
+                        <canvas id="paymentMethodsChart"
+                                role="img"
+                                aria-label="Sales payment methods">
+                        </canvas>
+
+                    </div>
+
+                    <div class="report-chart-summary">
+
+                        <span>Total Sales Payments</span>
+
+                        <strong>
+
+                            <%= formatCurrency(summary.totalSalesAmount) %>
+
+                        </strong>
+
+                    </div>
+
+                </section>
+
+
+                <section class="report-panel">
+
+                    <div class="report-panel-heading">
+
+                        <div>
+
+                            <h3>Sales Transaction Status</h3>
+
+                            <p>
+
+                                Current status of sales recorded
+                                during the selected period.
+
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                    <div class="report-stat-list">
+
+                        <div>
+
+                            <span>Total Transactions</span>
+
+                            <strong>
+
+                                <%= summary.totalTransactions %>
+
+                            </strong>
+
+                        </div>
+
+                        <div>
+
+                            <span>Completed Sales</span>
+
+                            <strong class="report-positive">
+
+                                <%= summary.completedSales %>
+
+                            </strong>
+
+                        </div>
+
+                        <div>
+
+                            <span>Partially Returned Sales</span>
+
+                            <strong class="report-warning">
+
+                                <%= summary.partiallyReturnedSales %>
+
+                            </strong>
+
+                        </div>
+
+                        <div>
+
+                            <span>Fully Returned Sales</span>
+
+                            <strong class="report-negative">
+
+                                <%= summary.fullyReturnedSales %>
+
+                            </strong>
+
+                        </div>
+
+                        <div>
+
+                            <span>Average Transaction Value</span>
+
+                            <strong>
+
+                                <%= formatCurrency(summary.averageTransactionValue) %>
+
+                            </strong>
+
+                        </div>
+
+                        <div>
+
+                            <span>Original Units Sold</span>
+
+                            <strong>
+
+                                <%= summary.totalItemsSold %>
+
+                            </strong>
+
+                        </div>
+
+                        <div>
+
+                            <span>Net Units Sold</span>
+
+                            <strong>
+
+                                <%= summary.netItemsSold %>
+
+                            </strong>
+
+                        </div>
+
+                    </div>
+
+                </section>
+
+            </div>
+
+
+            <!-- PAYMENT METHOD BREAKDOWN -->
+
+            <section class="report-panel">
+
+                <div class="report-panel-heading">
+
+                    <div>
+
+                        <h3>Payment Method Breakdown</h3>
+
+                        <p>
+
+                            Original payments, refunds and net amounts
+                            grouped by payment method.
+
+                        </p>
+
+                    </div>
+
+                </div>
+
+                <div class="report-table-wrapper">
+
+                    <table class="report-table">
+
+                        <thead>
+
+                            <tr>
+
+                                <th>Payment Method</th>
+
+                                <th>Transactions</th>
+
+                                <th>Sales Amount</th>
+
+                                <th>Refund Transactions</th>
+
+                                <th>Refund Amount</th>
+
+                                <th>Net Amount</th>
+
+                                <th>Sales Share</th>
+
+                            </tr>
+
+                        </thead>
+
+                        <tbody>
+
+                            <% paymentMethods.forEach(method => { %>
+
+                                <tr>
+
+                                    <td><%= method.label %></td>
+
+                                    <td><%= method.transactions %></td>
+
+                                    <td>
+
+                                        <%= formatCurrency(method.salesAmount) %>
+
+                                    </td>
+
+                                    <td><%= method.refundTransactions %></td>
+
+                                    <td>
+
+                                        <%= formatCurrency(method.refundAmount) %>
+
+                                    </td>
+
+                                    <td>
+
+                                        <strong>
+
+                                            <%= formatCurrency(method.netAmount) %>
+
+                                        </strong>
+
+                                    </td>
+
+                                    <td><%= method.percentage %>%</td>
+
+                                </tr>
+
+                            <% }); %>
+
+                        </tbody>
+
+                        <tfoot>
+
+                            <tr>
+
+                                <th>Total</th>
+
+                                <th><%= summary.totalTransactions %></th>
+
+                                <th>
+
+                                    <%= formatCurrency(summary.totalSalesAmount) %>
+
+                                </th>
+
+                                <th><%= summary.totalReturnTransactions %></th>
+
+                                <th>
+
+                                    <%= formatCurrency(summary.totalRefunds) %>
+
+                                </th>
+
+                                <th>
+
+                                    <%= formatCurrency(summary.netTransactionAmount) %>
+
+                                </th>
+
+                                <th>
+
+                                    <%= summary.totalSalesAmount > 0 ? 100 : 0 %>%
+
+                                </th>
+
+                            </tr>
+
+                        </tfoot>
+
+                    </table>
+
+                </div>
+
+            </section>
+
+
+            <!-- BEST SELLING PRODUCT CHART -->
+
+            <section class="report-panel">
+
+                <div class="report-panel-heading">
+
+                    <div>
+
+                        <h3>Product Sales Performance</h3>
+
+                        <p>
+
+                            Compare original units sold,
+                            returned units and net units sold.
+
+                        </p>
+
+                    </div>
+
+                </div>
+
+                <div class="report-chart-container"
+                     style="height: 360px;">
+
+                    <canvas id="bestSellingProductsChart"
+                            role="img"
+                            aria-label="Best selling product performance">
+                    </canvas>
+
+                </div>
+
+            </section>
+
+
+            <!-- BEST SELLING PRODUCTS TABLE -->
+
+            <section class="report-panel">
+
+                <div class="report-panel-heading">
+
+                    <div>
+
+                        <h3>Best-Selling Products</h3>
+
+                        <p>
+
+                            Top products ranked by original units sold.
+                            Revenue values exclude tax.
+
+                        </p>
+
+                    </div>
+
+                </div>
+
+                <div class="report-table-wrapper">
+
+                    <table class="report-table">
+
+                        <thead>
+
+                            <tr>
+
+                                <th>Rank</th>
+
+                                <th>SKU</th>
+
+                                <th>Product</th>
+
+                                <th>Sold</th>
+
+                                <th>Returned</th>
+
+                                <th>Net Units</th>
+
+                                <th>Gross Revenue</th>
+
+                                <th>Discounts</th>
+
+                                <th>Refunds</th>
+
+                                <th>Net Revenue</th>
+
+                            </tr>
+
+                        </thead>
+
+                        <tbody>
+
+                            <% if (bestSellingProducts.length === 0) { %>
+
+                                <tr>
+
+                                    <td colspan="10"
+                                        class="report-empty-cell">
+
+                                        No product activity found
+                                        for this reporting period.
+
+                                    </td>
+
+                                </tr>
+
+                            <% } else { %>
+
+                                <% bestSellingProducts.forEach((product, index) => { %>
+
+                                    <tr>
+
+                                        <td><%= index + 1 %></td>
+
+                                        <td><%= product.sku %></td>
+
+                                        <td>
+
+                                            <strong>
+
+                                                <%= product.productName %>
+
+                                            </strong>
+
+                                        </td>
+
+                                        <td><%= product.quantitySold %></td>
+
+                                        <td><%= product.quantityReturned %></td>
+
+                                        <td><%= product.netQuantity %></td>
+
+                                        <td>
+
+                                            <%= formatCurrency(product.grossRevenue) %>
+
+                                        </td>
+
+                                        <td>
+
+                                            <%= formatCurrency(product.discounts) %>
+
+                                        </td>
+
+                                        <td>
+
+                                            <%= formatCurrency(product.refundAmount) %>
+
+                                        </td>
+
+                                        <td>
+
+                                            <strong>
+
+                                                <%= formatCurrency(product.netRevenue) %>
+
+                                            </strong>
+
+                                        </td>
+
+                                    </tr>
+
+                                <% }); %>
+
+                            <% } %>
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </section>
+
+
+            <!-- SALES TRANSACTION HISTORY -->
+
+            <section class="report-panel">
+
+                <div class="report-panel-heading">
+
+                    <div>
+
+                        <h3>Sales Transaction History</h3>
+
+                        <p>
+
+                            All original sales recorded during
+                            the selected reporting period.
+
+                        </p>
+
+                    </div>
+
+                    <span class="report-record-count">
+
+                        <%= transactions.length %> records
+
+                    </span>
+
+                </div>
+
+                <div class="report-table-wrapper">
+
+                    <table class="report-table">
+
+                        <thead>
+
+                            <tr>
+
+                                <th>Sale ID</th>
+
+                                <th>Date</th>
+
+                                <th>Cashier</th>
+
+                                <th>Customer</th>
+
+                                <th>Items</th>
+
+                                <th>Subtotal</th>
+
+                                <th>Discount</th>
+
+                                <th>Tax</th>
+
+                                <th>Total</th>
+
+                                <th>Payment</th>
+
+                                <th>Status</th>
+
+                                <th>Action</th>
+
+                            </tr>
+
+                        </thead>
+
+                        <tbody>
+
+                            <% if (transactions.length === 0) { %>
+
+                                <tr>
+
+                                    <td colspan="12"
+                                        class="report-empty-cell">
+
+                                        No sales transactions found
+                                        for this reporting period.
+
+                                    </td>
+
+                                </tr>
+
+                            <% } else { %>
+
+                                <% transactions.forEach(sale => { %>
+
+                                    <tr>
+
+                                        <td class="report-id-cell">
+
+                                            <%= sale.saleId %>
+
+                                        </td>
+
+                                        <td>
+
+                                            <%= formatSaleDate(sale.date) %>
+
+                                        </td>
+
+                                        <td><%= sale.cashier %></td>
+
+                                        <td><%= sale.customer %></td>
+
+                                        <td><%= sale.items %></td>
+
+                                        <td>
+
+                                            <%= formatCurrency(sale.subtotal) %>
+
+                                        </td>
+
+                                        <td>
+
+                                            <%= formatCurrency(sale.discount) %>
+
+                                        </td>
+
+                                        <td>
+
+                                            <%= formatCurrency(sale.tax) %>
+
+                                        </td>
+
+                                        <td>
+
+                                            <strong>
+
+                                                <%= formatCurrency(sale.total) %>
+
+                                            </strong>
+
+                                        </td>
+
+                                        <td class="report-capitalize">
+
+                                            <%= sale.paymentMethod %>
+
+                                        </td>
+
+                                        <td>
+
+                                            <span class="report-status report-status-<%= sale.status %>">
+
+                                                <%= statusLabels[sale.status] || sale.status %>
+
+                                            </span>
+
+                                        </td>
+
+                                        <td>
+
+                                            <a href="/sales/<%= sale.id %>"
+                                               class="report-table-link">
+
+                                                View
+
+                                            </a>
+
+                                        </td>
+
+                                    </tr>
+
+                                <% }); %>
+
+                            <% } %>
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+                <p class="report-note">
+
+                    Original transaction totals are preserved
+                    even when a sale is partially or fully returned.
+                    Refunds are accounted for separately.
+
+                </p>
+
+            </section>
+
+
+            <!-- REPORT FOOTER -->
+
+            <div class="report-footer">
+
+                <p>
+
+                    Generated: <%= formatSaleDate(generatedAt) %>
+
+                </p>
+
+                <p>
+
+                    Currency: <%= currency %> |
+
+                    Time zone: <%= timeZone %>
+
+                </p>
+
+            </div>
+
+        </div>
+
+    </main>
+
+</div>
+
+
+<!-- CHART DATA -->
+
+<script type="application/json"
+        id="reportChartData"><%- JSON.stringify(chartData).replace(/</g, "\\u003c") %></script>
+
+<script src="/js/vendor/chart.umd.js"></script>
+
+<script src="/js/reports.js"></script>
+
+</body>
+
+</html>

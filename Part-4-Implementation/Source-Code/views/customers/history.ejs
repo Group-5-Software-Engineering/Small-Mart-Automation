@@ -1,0 +1,257 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Loyalty History | Small Mart Automation</title>
+
+    <link rel="stylesheet" href="/css/dashboard.css">
+    <link rel="stylesheet" href="/css/products.css">
+    <link rel="stylesheet" href="/css/customers.css">
+
+</head>
+
+<body>
+
+<div class="app-layout">
+
+    <%- include("../partials/sidebar") %>
+
+    <main class="main-area">
+
+        <%- include("../partials/header") %>
+
+        <div class="page-content">
+
+            <div class="page-heading">
+
+                <div>
+
+                    <h1>Loyalty Transaction History</h1>
+
+                    <p>
+
+                        View all loyalty activity for
+                        <%= customer.name %>.
+
+                    </p>
+
+                </div>
+
+                <a href="/customers/<%= customer._id %>"
+                   class="btn-secondary">
+
+                    Back to Profile
+
+                </a>
+
+            </div>
+
+
+            <%
+                const earnedPoints = transactions
+                    .filter(t => t.transactionType === "EARN")
+                    .reduce((sum, t) => sum + t.pointsChange, 0);
+
+                const redeemedPoints = transactions
+                    .filter(t => t.transactionType === "REDEEM")
+                    .reduce((sum, t) => sum + Math.abs(t.pointsChange), 0);
+            %>
+
+
+            <div class="customer-stats">
+
+                <div class="customer-stat">
+
+                    <span>Available Points</span>
+
+                    <h2 class="customer-green">
+                        <%= customer.loyaltyPoints %>
+                    </h2>
+
+                </div>
+
+                <div class="customer-stat">
+
+                    <span>Total Earned</span>
+
+                    <h2><%= earnedPoints %></h2>
+
+                </div>
+
+                <div class="customer-stat">
+
+                    <span>Total Redeemed</span>
+
+                    <h2><%= redeemedPoints %></h2>
+
+                </div>
+
+                <div class="customer-stat">
+
+                    <span>Total Transactions</span>
+
+                    <h2><%= transactions.length %></h2>
+
+                </div>
+
+            </div>
+
+
+            <section class="customer-section">
+
+                <div class="customer-section-heading">
+
+                    <h2>Transaction Records</h2>
+
+                    <span><%= customer.name %></span>
+
+                </div>
+
+
+                <div class="customer-table-wrapper">
+
+                    <table class="customer-table">
+
+                        <thead>
+
+                            <tr>
+
+                                <th>Date and Time</th>
+                                <th>Type</th>
+                                <th>Previous Points</th>
+                                <th>Change</th>
+                                <th>New Balance</th>
+                                <th>Discount Value</th>
+                                <th>Reference</th>
+                                <th>Employee</th>
+                                <th>Description</th>
+
+                            </tr>
+
+                        </thead>
+
+                        <tbody>
+
+                        <% if (transactions.length === 0) { %>
+
+                            <tr>
+
+                                <td colspan="9"
+                                    class="customer-empty">
+
+                                    No loyalty transactions have
+                                    been recorded for this customer.
+
+                                </td>
+
+                            </tr>
+
+                        <% } %>
+
+
+                        <% transactions.forEach(transaction => { %>
+
+                            <tr>
+
+                                <td>
+
+                                    <%= new Date(transaction.createdAt)
+                                        .toLocaleString("en-CA", {
+                                            timeZone: "America/Toronto"
+                                        }) %>
+
+                                </td>
+
+                                <td>
+
+                                    <span class="customer-transaction-type">
+
+                                        <%= transaction.transactionType
+                                            .replace(/_/g, " ") %>
+
+                                    </span>
+
+                                </td>
+
+                                <td>
+                                    <%= transaction.previousBalance %>
+                                </td>
+
+                                <td>
+
+                                    <strong class="<%= transaction.pointsChange > 0 ? 'customer-green' : 'customer-red' %>">
+
+                                        <%= transaction.pointsChange > 0
+                                            ? "+"
+                                            : "" %><%= transaction.pointsChange %>
+
+                                    </strong>
+
+                                </td>
+
+                                <td>
+                                    <%= transaction.newBalance %>
+                                </td>
+
+                                <td>
+                                    $<%= transaction.discountAmount.toFixed(2) %>
+                                </td>
+
+                                <td class="break-text">
+
+                                    <% if (transaction.returnRecord) { %>
+
+                                        <%= transaction.returnRecord.returnId %>
+
+                                    <% } else if (transaction.sale) { %>
+
+                                        <%= transaction.sale.saleId %>
+
+                                    <% } else { %>
+
+                                        —
+
+                                    <% } %>
+
+                                </td>
+
+                                <td>
+
+                                    <%= transaction.performedBy
+                                        ? transaction.performedBy.name
+                                        : "Unknown" %>
+
+                                </td>
+
+                                <td>
+                                    <%= transaction.description %>
+                                </td>
+
+                            </tr>
+
+                        <% }); %>
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </section>
+
+        </div>
+
+    </main>
+
+</div>
+
+</body>
+
+</html>

@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Employee Management | Small Mart Automation</title>
+
+    <link rel="stylesheet" href="/css/dashboard.css">
+
+    <link rel="stylesheet" href="/css/products.css">
+
+    <link rel="stylesheet" href="/css/employees.css">
+
+</head>
+
+<body>
+
+<div class="app-layout">
+
+    <%- include("../partials/sidebar") %>
+
+    <main class="main-area">
+
+        <%- include("../partials/header") %>
+
+        <div class="page-content">
+
+            <!-- =====================================
+                 PAGE HEADING
+            ====================================== -->
+
+            <div class="employee-page-heading">
+
+                <div>
+
+                    <h2>Employee Management</h2>
+
+                    <p>
+                        Manage employee accounts, roles,
+                        and access permissions.
+                    </p>
+
+                </div>
+
+                <a href="/employees/new"
+                   class="emp-btn emp-btn-primary">
+
+                    + Register Employee
+
+                </a>
+
+            </div>
+
+            <!-- =====================================
+                 SUCCESS AND ERROR MESSAGES
+            ====================================== -->
+
+            <% if (success) { %>
+
+                <div class="emp-alert emp-alert-success">
+
+                    <%= success %>
+
+                </div>
+
+            <% } %>
+
+            <% if (error) { %>
+
+                <div class="emp-alert emp-alert-error">
+
+                    <%= error %>
+
+                </div>
+
+            <% } %>
+
+            <!-- =====================================
+                 EMPLOYEE STATISTICS
+            ====================================== -->
+
+            <div class="employee-stats-grid">
+
+                <div class="employee-stat-card stat-blue">
+
+                    <span class="employee-stat-label">
+                        Total Employees
+                    </span>
+
+                    <strong class="employee-stat-value">
+                        <%= stats.totalEmployees %>
+                    </strong>
+
+                    <small>
+                        All registered employees
+                    </small>
+
+                </div>
+
+                <div class="employee-stat-card stat-green">
+
+                    <span class="employee-stat-label">
+                        Active Employees
+                    </span>
+
+                    <strong class="employee-stat-value">
+                        <%= stats.activeEmployees %>
+                    </strong>
+
+                    <small>
+                        Accounts with system access
+                    </small>
+
+                </div>
+
+                <div class="employee-stat-card stat-red">
+
+                    <span class="employee-stat-label">
+                        Inactive Employees
+                    </span>
+
+                    <strong class="employee-stat-value">
+                        <%= stats.inactiveEmployees %>
+                    </strong>
+
+                    <small>
+                        Accounts with restricted access
+                    </small>
+
+                </div>
+
+                <div class="employee-stat-card stat-purple">
+
+                    <span class="employee-stat-label">
+                        Managers
+                    </span>
+
+                    <strong class="employee-stat-value">
+                        <%= stats.managers %>
+                    </strong>
+
+                    <small>
+                        <%= stats.activeManagers %>
+                        active manager(s)
+                    </small>
+
+                </div>
+
+                <div class="employee-stat-card stat-orange">
+
+                    <span class="employee-stat-label">
+                        Cashiers
+                    </span>
+
+                    <strong class="employee-stat-value">
+                        <%= stats.cashiers %>
+                    </strong>
+
+                    <small>
+                        Sales and customer services
+                    </small>
+
+                </div>
+
+                <div class="employee-stat-card stat-cyan">
+
+                    <span class="employee-stat-label">
+                        Inventory Clerks
+                    </span>
+
+                    <strong class="employee-stat-value">
+                        <%= stats.inventoryClerks %>
+                    </strong>
+
+                    <small>
+                        Inventory and shipment operations
+                    </small>
+
+                </div>
+
+            </div>
+
+            <!-- =====================================
+                 SEARCH AND FILTERS
+            ====================================== -->
+
+            <section class="employee-panel">
+
+                <div class="employee-panel-heading">
+
+                    <h3>Search and Filter Employees</h3>
+
+                </div>
+
+                <form action="/employees"
+                      method="GET"
+                      class="employee-filter-form">
+
+                    <div class="employee-filter-group
+                                employee-search-group">
+
+                        <label for="search">
+                            Search Employees
+                        </label>
+
+                        <input type="search"
+                               id="search"
+                               name="search"
+                               maxlength="200"
+                               value="<%= search %>"
+                               placeholder="Search name, email or phone">
+
+                    </div>
+
+                    <div class="employee-filter-group">
+
+                        <label for="role">
+                            Employee Role
+                        </label>
+
+                        <select id="role" name="role">
+
+                            <option value="">
+                                All Roles
+                            </option>
+
+                            <% roles.forEach(item => { %>
+
+                                <option
+                                    value="<%= item.name %>"
+                                    <%= role === item.name
+                                        ? "selected"
+                                        : "" %>>
+
+                                    <%= roleLabels[item.name]
+                                        || item.name %>
+
+                                </option>
+
+                            <% }) %>
+
+                        </select>
+
+                    </div>
+
+                    <div class="employee-filter-group">
+
+                        <label for="status">
+                            Account Status
+                        </label>
+
+                        <select id="status" name="status">
+
+                            <option value="">
+                                All Statuses
+                            </option>
+
+                            <option value="active"
+                                <%= status === "active"
+                                    ? "selected"
+                                    : "" %>>
+
+                                Active
+
+                            </option>
+
+                            <option value="inactive"
+                                <%= status === "inactive"
+                                    ? "selected"
+                                    : "" %>>
+
+                                Inactive
+
+                            </option>
+
+                        </select>
+
+                    </div>
+
+                    <div class="employee-filter-actions">
+
+                        <button type="submit"
+                                class="emp-btn emp-btn-primary">
+
+                            Search
+
+                        </button>
+
+                        <a href="/employees"
+                           class="emp-btn emp-btn-secondary">
+
+                            Reset
+
+                        </a>
+
+                    </div>
+
+                </form>
+
+            </section>
+
+            <!-- =====================================
+                 EMPLOYEE DIRECTORY
+            ====================================== -->
+
+            <section class="employee-panel">
+
+                <div class="employee-panel-heading
+                            employee-directory-heading">
+
+                    <div>
+
+                        <h3>Employee Directory</h3>
+
+                        <p>
+                            View and manage registered employees.
+                        </p>
+
+                    </div>
+
+                    <span class="employee-result-count">
+
+                        <%= employees.length %>
+                        employee(s)
+
+                    </span>
+
+                </div>
+
+                <% if (employees.length === 0) { %>
+
+                    <div class="employee-empty-state">
+
+                        <h3>No employees found</h3>
+
+                        <p>
+                            Try changing your search
+                            or filter options.
+                        </p>
+
+                        <a href="/employees"
+                           class="emp-btn emp-btn-secondary">
+
+                            Clear Filters
+
+                        </a>
+
+                    </div>
+
+                <% } else { %>
+
+                    <div class="employee-table-wrapper">
+
+                        <table class="employee-table">
+
+                            <thead>
+
+                                <tr>
+
+                                    <th>Employee</th>
+
+                                    <th>Role</th>
+
+                                    <th>Phone</th>
+
+                                    <th>Status</th>
+
+                                    <th>Registered On</th>
+
+                                    <th>Actions</th>
+
+                                </tr>
+
+                            </thead>
+
+                            <tbody>
+
+                                <% employees.forEach(employee => {
+
+                                    const employeeRole =
+                                        employee.role?.name
+                                        || "unknown";
+
+                                    const isSelf =
+                                        String(employee._id) ===
+                                        String(user._id);
+
+                                    const isLastActiveManager =
+                                        employeeRole === "manager" &&
+                                        employee.status === "active" &&
+                                        stats.activeManagers <= 1;
+
+                                    const initials =
+                                        employee.name
+                                            .trim()
+                                            .split(/\s+/)
+                                            .slice(0, 2)
+                                            .map(part =>
+                                                part.charAt(0)
+                                                    .toUpperCase()
+                                            )
+                                            .join("");
+
+                                %>
+
+                                    <tr>
+
+                                        <!-- Employee Profile -->
+
+                                        <td>
+
+                                            <div class="employee-profile">
+
+                                                <div class="employee-avatar
+                                                    avatar-<%= employeeRole %>">
+
+                                                    <%= initials %>
+
+                                                </div>
+
+                                                <div class="employee-profile-info">
+
+                                                    <strong>
+
+                                                        <%= employee.name %>
+
+                                                        <% if (isSelf) { %>
+
+                                                            <span class="employee-you-label">
+                                                                You
+                                                            </span>
+
+                                                        <% } %>
+
+                                                    </strong>
+
+                                                    <small>
+                                                        <%= employee.email %>
+                                                    </small>
+
+                                                </div>
+
+                                            </div>
+
+                                        </td>
+
+                                        <!-- Employee Role -->
+
+                                        <td>
+
+                                            <span class="employee-role-badge
+                                                role-<%= employeeRole %>">
+
+                                                <%= roleLabels[employeeRole]
+                                                    || "Unknown" %>
+
+                                            </span>
+
+                                        </td>
+
+                                        <!-- Phone -->
+
+                                        <td>
+
+                                            <%= employee.phone
+                                                || "Not provided" %>
+
+                                        </td>
+
+                                        <!-- Account Status -->
+
+                                        <td>
+
+                                            <span class="employee-status-badge
+                                                employee-status-<%= employee.status %>">
+
+                                                <%= employee.status === "active"
+                                                    ? "Active"
+                                                    : "Inactive" %>
+
+                                            </span>
+
+                                        </td>
+
+                                        <!-- Registration Date -->
+
+                                        <td>
+
+                                            <%= employee.createdAt
+                                                ? new Date(employee.createdAt)
+                                                    .toLocaleDateString(
+                                                        "en-CA",
+                                                        {
+                                                            timeZone:
+                                                                "America/Toronto"
+                                                        }
+                                                    )
+                                                : "N/A" %>
+
+                                        </td>
+
+                                        <!-- Employee Actions -->
+
+                                        <td>
+
+                                            <div class="employee-table-actions">
+
+                                                <a href="/employees/<%= employee._id %>"
+                                                   class="emp-action emp-action-view">
+
+                                                    View
+
+                                                </a>
+
+                                                <a href="/employees/<%= employee._id %>/edit"
+                                                   class="emp-action emp-action-edit">
+
+                                                    Edit
+
+                                                </a>
+
+                                                <% if (!isSelf) { %>
+
+                                                    <a href="/employees/<%= employee._id %>/password"
+                                                       class="emp-action emp-action-password">
+
+                                                        Reset Password
+
+                                                    </a>
+
+                                                <% } %>
+
+                                                <% if (!isSelf &&
+                                                       !isLastActiveManager) { %>
+
+                                                    <form
+                                                        action="/employees/<%= employee._id %>/status"
+                                                        method="POST"
+                                                        class="employee-status-form"
+                                                        onsubmit="return confirm('Are you sure you want to change this employee account status?');">
+
+                                                        <button
+                                                            type="submit"
+                                                            class="emp-action <%= employee.status === 'active'
+                                                                ? 'emp-action-deactivate'
+                                                                : 'emp-action-activate' %>">
+
+                                                            <%= employee.status === "active"
+                                                                ? "Deactivate"
+                                                                : "Activate" %>
+
+                                                        </button>
+
+                                                    </form>
+
+                                                <% } else { %>
+
+                                                    <span class="employee-protected-label">
+
+                                                        Protected Account
+
+                                                    </span>
+
+                                                <% } %>
+
+                                            </div>
+
+                                        </td>
+
+                                    </tr>
+
+                                <% }) %>
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                    <div class="employee-table-footer">
+
+                        Showing <%= employees.length %>
+                        of <%= stats.totalEmployees %>
+                        registered employees.
+
+                    </div>
+
+                <% } %>
+
+            </section>
+
+            <!-- =====================================
+                 ROLE RESPONSIBILITIES
+            ====================================== -->
+
+            <section class="employee-panel">
+
+                <div class="employee-panel-heading">
+
+                    <h3>Employee Roles and Responsibilities</h3>
+
+                    <p>
+                        Access permissions are determined
+                        by the assigned employee role.
+                    </p>
+
+                </div>
+
+                <div class="employee-role-grid">
+
+                    <div class="employee-role-card">
+
+                        <span class="employee-role-badge role-manager">
+                            Manager
+                        </span>
+
+                        <ul>
+
+                            <li>Manage products and employees</li>
+
+                            <li>Monitor inventory and stock alerts</li>
+
+                            <li>Manage suppliers and purchase orders</li>
+
+                            <li>Review sales and returns</li>
+
+                            <li>Manage customer loyalty accounts</li>
+
+                        </ul>
+
+                    </div>
+
+                    <div class="employee-role-card">
+
+                        <span class="employee-role-badge role-cashier">
+                            Cashier
+                        </span>
+
+                        <ul>
+
+                            <li>Process POS sales</li>
+
+                            <li>View authorized sales history</li>
+
+                            <li>Process returns and refunds</li>
+
+                            <li>Manage customer loyalty accounts</li>
+
+                        </ul>
+
+                    </div>
+
+                    <div class="employee-role-card">
+
+                        <span class="employee-role-badge role-inventoryClerk">
+                            Inventory Clerk
+                        </span>
+
+                        <ul>
+
+                            <li>View inventory records</li>
+
+                            <li>Receive stock and shipments</li>
+
+                            <li>Monitor stock movements</li>
+
+                            <li>Monitor low stock and expiry alerts</li>
+
+                            <li>View suppliers and purchase orders</li>
+
+                        </ul>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+            <!-- =====================================
+                 ACCOUNT SECURITY NOTICE
+            ====================================== -->
+
+            <div class="employee-security-notice">
+
+                <h4>Account Security</h4>
+
+                <p>
+                    Only authorized managers can manage
+                    employee accounts. Passwords are stored
+                    securely using bcrypt hashing.
+                    Managers cannot deactivate their own
+                    accounts or change their own roles.
+                    Employee records are retained to preserve
+                    transaction history.
+                </p>
+
+            </div>
+
+        </div>
+
+    </main>
+
+</div>
+
+</body>
+
+</html>

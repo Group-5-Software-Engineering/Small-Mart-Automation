@@ -1,0 +1,1683 @@
+<%
+    // ==========================================
+    // SUPPLIERS AND PURCHASES REPORT
+    // ==========================================
+
+    const purchaseSummary = report.summary;
+    const supplierSummary = report.supplierSummary;
+    const delivery = report.delivery;
+    const range = report.dateRange;
+
+    const money = value =>
+        new Intl.NumberFormat("en-CA", {
+            style: "currency",
+            currency: "CAD"
+        }).format(Number(value) || 0);
+
+    const number = value =>
+        new Intl.NumberFormat("en-CA")
+            .format(Number(value) || 0);
+
+    const percent = value =>
+        value === null || value === undefined
+            ? "N/A"
+            : `${Number(value).toFixed(1)}%`;
+
+    const displayDate = value => {
+
+        if (!value) return "â€”";
+
+        return new Intl.DateTimeFormat("en-CA", {
+            timeZone: "America/Toronto",
+            year: "numeric",
+            month: "short",
+            day: "numeric"
+        }).format(new Date(value));
+
+    };
+
+    const calendarDate = value =>
+        value
+            ? new Date(value).toISOString().slice(0, 10)
+            : "â€”";
+
+    const statusLabels = {
+        draft: "Draft",
+        approved: "Approved",
+        ordered: "Ordered",
+        partiallyReceived: "Partially Received",
+        received: "Received",
+        cancelled: "Cancelled"
+    };
+
+    const query = new URLSearchParams({
+        period: range.period
+    });
+
+    if (range.period === "custom") {
+
+        query.set("startDate", range.displayStart);
+        query.set("endDate", range.displayEnd);
+
+    }
+
+    const queryString = query.toString();
+
+
+    const cards = [
+
+        {
+            label: "Total Suppliers",
+            value: number(supplierSummary.totalSuppliers),
+            icon: "TS",
+            color: "blue",
+            description: "Registered suppliers"
+        },
+        {
+            label: "Active Suppliers",
+            value: number(supplierSummary.activeSuppliers),
+            icon: "AS",
+            color: "green",
+            description: "Available supplier accounts"
+        },
+        {
+            label: "Supplied Products",
+            value: number(supplierSummary.suppliedProducts),
+            icon: "SP",
+            color: "purple",
+            description: "Distinct active supplied products"
+        },
+        {
+            label: "Purchase Orders",
+            value: number(purchaseSummary.totalOrders),
+            icon: "PO",
+            color: "blue",
+            description: "Orders created in selected period"
+        },
+        {
+            label: "Completed Orders",
+            value: number(purchaseSummary.receivedOrders),
+            icon: "CO",
+            color: "green",
+            description: "Fully received purchase orders"
+        },
+        {
+            label: "Open Orders",
+            value: number(purchaseSummary.openOrders),
+            icon: "OO",
+            color: "orange",
+            description: "Orders awaiting completion"
+        },
+        {
+            label: "Completed Purchase Cost",
+            value: money(purchaseSummary.completedPurchaseCost),
+            icon: "PC",
+            color: "green",
+            description: "Cost of fully received orders"
+        },
+        {
+            label: "Open Order Value",
+            value: money(purchaseSummary.openOrderValue),
+            icon: "OV",
+            color: "orange",
+            description: "Full value of open orders"
+        },
+        {
+            label: "Overdue Orders",
+            value: number(purchaseSummary.overdueOrders),
+            icon: "OD",
+            color: "red",
+            description: "Orders past expected delivery"
+        },
+        {
+            label: "Ordered Units",
+            value: number(purchaseSummary.totalOrderedUnits),
+            icon: "OU",
+            color: "blue",
+            description: "Non-cancelled ordered units"
+        },
+        {
+            label: "Received Units",
+            value: number(purchaseSummary.totalReceivedUnits),
+            icon: "RU",
+            color: "green",
+            description: "Successfully received units"
+        },
+        {
+            label: "Fulfillment Rate",
+            value: purchaseSummary.totalOrderedUnits > 0
+                ? percent(purchaseSummary.fulfillmentRate)
+                : "N/A",
+            icon: "FR",
+            color: "green",
+            description: "Received units divided by ordered units"
+        }
+
+    ];
+
+    // ==========================================
+    // CHART DATA
+    // ==========================================
+
+    const chartData = {
+
+        purchaseStatuses: {
+
+            labels: report.statuses.map(item => item.label),
+
+            values: report.statuses.map(item => item.orders)
+
+        },
+
+        purchaseCosts: {
+
+            labels: [
+                "Merchandise",
+                "Tax",
+                "Shipping"
+            ],
+
+            values: [
+
+                Math.round(
+                    (
+                        purchaseSummary.completedPurchaseCost -
+                        purchaseSummary.completedOrderTax -
+                        purchaseSummary.completedShippingCost
+                    ) * 100
+                ) / 100,
+
+                purchaseSummary.completedOrderTax,
+
+                purchaseSummary.completedShippingCost
+
+            ]
+
+        },
+
+        purchaseTrend: {
+
+            labels: report.purchaseTrend.data.map(item => item.label),
+
+            orders: report.purchaseTrend.data.map(item => item.totalOrders),
+
+            completed: report.purchaseTrend.data.map(item => item.completedOrders),
+
+            orderValues: report.purchaseTrend.data.map(item => item.orderValue),
+
+            completedCosts: report.purchaseTrend.data.map(item => item.completedPurchaseCost)
+
+        },
+
+        supplierPerformance: {
+
+            labels: report.supplierPerformance.map(item => item.supplierName),
+
+            completedCosts: report.supplierPerformance.map(item => item.completedPurchaseCost),
+
+            openValues: report.supplierPerformance.map(item => item.openOrderValue)
+
+        },
+
+        purchasedProducts: {
+
+            labels: report.purchasedProducts.map(item => item.productName),
+
+            ordered: report.purchasedProducts.map(item => item.orderedUnits),
+
+            received: report.purchasedProducts.map(item => item.receivedUnits),
+
+            outstanding: report.purchasedProducts.map(item => item.outstandingUnits)
+
+        },
+
+        purchaseDelivery: {
+
+            labels: [
+                "On Time",
+                "Late",
+                "Unmeasurable"
+            ],
+
+            values: [
+                delivery.onTimeDeliveries,
+                delivery.lateDeliveries,
+                delivery.unmeasurableDeliveries
+            ]
+
+        }
+
+    };
+%>
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Suppliers & Purchases Report | Small Mart</title>
+
+    <link rel="stylesheet" href="/css/dashboard.css">
+    <link rel="stylesheet" href="/css/products.css">
+    <link rel="stylesheet" href="/css/reports.css">
+
+</head>
+
+<body>
+
+<div class="app-layout">
+
+    <%- include("../partials/sidebar") %>
+
+    <main class="main-area">
+
+        <%- include("../partials/header") %>
+
+        <div class="page-content">
+
+            <!-- =====================================
+                 REPORT HEADING
+            ====================================== -->
+
+            <div class="page-heading">
+
+                <div>
+
+                    <h2>Suppliers &amp; Purchases Report</h2>
+
+                    <p>
+                        Analyze supplier performance, procurement
+                        costs, order fulfillment and delivery performance.
+                    </p>
+
+                </div>
+
+                <a href="/reports?<%= queryString %>"
+                   class="btn-secondary">
+
+                    &larr; Back to Overview
+
+                </a>
+
+            </div>
+
+
+            <!-- Navigation is provided by filters.ejs -->
+
+
+            <!-- =====================================
+                 REPORT DATE FILTERS
+            ====================================== -->
+
+            <%- include("filters", {
+                dateRange: range,
+                reportPath: "/reports/purchases",
+                filterAction: "/reports/purchases",
+                action: "/reports/purchases"
+            }) %>
+
+
+            <!-- =====================================
+                 REPORT INFORMATION
+            ====================================== -->
+
+            <section class="report-panel">
+
+                <div class="report-panel-heading">
+
+                    <div>
+
+                        <h3>Purchase Reporting Information</h3>
+
+                    </div>
+
+                </div>
+
+                <div class="report-note">
+
+                    Supplier statistics represent the current
+                    supplier directory. Purchase orders are
+                    filtered by their creation dates and display
+                    their current fulfillment status.
+
+                    Completed purchase costs represent fully
+                    received orders, not confirmed supplier payments.
+
+                </div>
+
+            </section>
+
+
+            <!-- =====================================
+                 KPI CARDS
+            ====================================== -->
+
+            <div class="report-kpi-grid">
+
+                <% cards.forEach(card => { %>
+
+                    <div class="report-kpi-card">
+
+                        <div class="report-kpi-top">
+
+                            <span class="report-kpi-label">
+                                <%= card.label %>
+                            </span>
+
+                            <span class="report-kpi-icon report-icon-<%= card.color %> <%= card.color %>">
+
+                                <%= card.icon %>
+
+                            </span>
+
+                        </div>
+
+                        <h3 class="report-kpi-value">
+
+                            <%= card.value %>
+
+                        </h3>
+
+                        <p class="report-kpi-description">
+
+                            <%= card.description %>
+
+                        </p>
+
+                    </div>
+
+                <% }); %>
+
+            </div>
+
+
+            <!-- =====================================
+                 PURCHASE STATUS AND COST CHARTS
+            ====================================== -->
+
+            <div class="report-two-column">
+
+                <section class="report-panel">
+
+                    <div class="report-panel-heading">
+
+                        <div>
+
+                            <h3>Purchase Order Status</h3>
+
+                            <p>
+                                Distribution of purchase order statuses.
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                    <div class="report-chart-container">
+
+                        <canvas id="purchaseStatusesChart"></canvas>
+
+                    </div>
+
+                    <div class="report-stat-list">
+
+                        <% report.statuses.forEach(item => { %>
+
+                            <div>
+
+                                <span><%= item.label %></span>
+
+                                <strong>
+                                    <%= number(item.orders) %>
+                                </strong>
+
+                            </div>
+
+                        <% }); %>
+
+                    </div>
+
+                </section>
+
+
+                <section class="report-panel">
+
+                    <div class="report-panel-heading">
+
+                        <div>
+
+                            <h3>Completed Purchase Cost Breakdown</h3>
+
+                            <p>
+                                Merchandise, tax and shipping costs.
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                    <div class="report-chart-container">
+
+                        <canvas id="purchaseCostsChart"></canvas>
+
+                    </div>
+
+                    <div class="report-stat-list">
+
+                        <div>
+
+                            <span>Merchandise Cost</span>
+
+                            <strong>
+                                <%= money(chartData.purchaseCosts.values[0]) %>
+                            </strong>
+
+                        </div>
+
+                        <div>
+
+                            <span>Purchase Tax</span>
+
+                            <strong>
+                                <%= money(purchaseSummary.completedOrderTax) %>
+                            </strong>
+
+                        </div>
+
+                        <div>
+
+                            <span>Shipping Cost</span>
+
+                            <strong>
+                                <%= money(purchaseSummary.completedShippingCost) %>
+                            </strong>
+
+                        </div>
+
+                        <div>
+
+                            <span>Total Completed Cost</span>
+
+                            <strong>
+                                <%= money(purchaseSummary.completedPurchaseCost) %>
+                            </strong>
+
+                        </div>
+
+                    </div>
+
+                </section>
+
+            </div>
+
+
+            <!-- =====================================
+                 PURCHASE PERFORMANCE TREND
+            ====================================== -->
+
+            <section class="report-panel">
+
+                <div class="report-panel-heading">
+
+                    <div>
+
+                        <h3>Purchase Performance Trend</h3>
+
+                        <p>
+                            Order values and completed purchase costs
+                            grouped by order creation date.
+                        </p>
+
+                    </div>
+
+                </div>
+
+                <div class="report-chart-container"
+                     style="height: 340px;">
+
+                    <canvas id="purchaseTrendChart"></canvas>
+
+                </div>
+
+            </section>
+
+
+            <!-- =====================================
+                 PROCUREMENT FINANCIAL SUMMARY
+            ====================================== -->
+
+            <section class="report-panel">
+
+                <div class="report-panel-heading">
+
+                    <div>
+
+                        <h3>Procurement Financial Summary</h3>
+
+                        <p>
+                            Purchase order commitments and received costs.
+                        </p>
+
+                    </div>
+
+                </div>
+
+                <div class="report-two-column">
+
+                    <div class="report-stat-list">
+
+                        <div>
+
+                            <span>Total Purchase Order Value</span>
+
+                            <strong>
+                                <%= money(purchaseSummary.totalPurchaseOrderValue) %>
+                            </strong>
+
+                        </div>
+
+                        <div>
+
+                            <span>Completed Purchase Cost</span>
+
+                            <strong>
+                                <%= money(purchaseSummary.completedPurchaseCost) %>
+                            </strong>
+
+                        </div>
+
+                        <div>
+
+                            <span>Open Order Value</span>
+
+                            <strong>
+                                <%= money(purchaseSummary.openOrderValue) %>
+                            </strong>
+
+                        </div>
+
+                    </div>
+
+                    <div class="report-stat-list">
+
+                        <div>
+
+                            <span>Received Merchandise Value</span>
+
+                            <strong>
+                                <%= money(purchaseSummary.receivedMerchandiseValue) %>
+                            </strong>
+
+                        </div>
+
+                        <div>
+
+                            <span>Average Completed Order Cost</span>
+
+                            <strong>
+                                <%= money(purchaseSummary.averageCompletedOrderCost) %>
+                            </strong>
+
+                        </div>
+
+                        <div>
+
+                            <span>Completed Shipping Cost</span>
+
+                            <strong>
+                                <%= money(purchaseSummary.completedShippingCost) %>
+                            </strong>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <!-- =====================================
+                 SUPPLIER PERFORMANCE CHART
+            ====================================== -->
+
+            <section class="report-panel">
+
+                <div class="report-panel-heading">
+
+                    <div>
+
+                        <h3>Supplier Purchase Performance</h3>
+
+                        <p>
+                            Compare completed purchase costs
+                            and open order values by supplier.
+                        </p>
+
+                    </div>
+
+                </div>
+
+                <div class="report-chart-container"
+                     style="height: 320px;">
+
+                    <canvas id="supplierPerformanceChart"></canvas>
+
+                </div>
+
+            </section>
+
+
+            <!-- =====================================
+                 SUPPLIER PERFORMANCE TABLE
+            ====================================== -->
+
+            <section class="report-panel">
+
+                <div class="report-panel-heading">
+
+                    <div>
+
+                        <h3>Supplier Performance Details</h3>
+
+                        <p>
+                            Supplier activity, order costs and fulfillment.
+                        </p>
+
+                    </div>
+
+                    <span class="report-record-count">
+
+                        <%= report.supplierPerformance.length %> suppliers
+
+                    </span>
+
+                </div>
+
+                <div class="report-table-wrapper">
+
+                    <table class="report-table">
+
+                        <thead>
+
+                            <tr>
+
+                                <th>Supplier</th>
+                                <th>Status</th>
+                                <th>Lead Time</th>
+                                <th>Orders</th>
+                                <th>Completed</th>
+                                <th>Open</th>
+                                <th>Received Units</th>
+                                <th>Fulfillment</th>
+                                <th>Completed Cost</th>
+                                <th>On-Time Rate</th>
+
+                            </tr>
+
+                        </thead>
+
+                        <tbody>
+
+                            <% if (report.supplierPerformance.length === 0) { %>
+
+                                <tr>
+
+                                    <td colspan="10"
+                                        class="report-empty">
+
+                                        No suppliers available.
+
+                                    </td>
+
+                                </tr>
+
+                            <% } %>
+
+                            <% report.supplierPerformance.forEach(item => { %>
+
+                                <tr>
+
+                                    <td>
+
+                                        <a href="/suppliers/<%= item.id %>">
+
+                                            <strong>
+                                                <%= item.supplierName %>
+                                            </strong>
+
+                                        </a>
+
+                                        <br>
+
+                                        <small>
+                                            <%= item.supplierId %>
+                                        </small>
+
+                                    </td>
+
+                                    <td>
+
+                                        <span class="report-status report-supplier-<%= item.status %>">
+
+                                            <%= item.status === "active"
+                                                ? "Active"
+                                                : "Inactive" %>
+
+                                        </span>
+
+                                    </td>
+
+                                    <td>
+                                        <%= item.leadTimeDays %> days
+                                    </td>
+
+                                    <td><%= number(item.totalOrders) %></td>
+
+                                    <td><%= number(item.completedOrders) %></td>
+
+                                    <td><%= number(item.openOrders) %></td>
+
+                                    <td><%= number(item.receivedUnits) %></td>
+
+                                    <td>
+
+                                        <%= item.orderedUnits > 0
+                                            ? percent(item.fulfillmentRate)
+                                            : "N/A" %>
+
+                                    </td>
+
+                                    <td>
+                                        <%= money(item.completedPurchaseCost) %>
+                                    </td>
+
+                                    <td>
+                                        <%= percent(item.onTimeDeliveryRate) %>
+                                    </td>
+
+                                </tr>
+
+                            <% }); %>
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+                <div class="report-stat-list">
+
+                    <div>
+
+                        <span>Average Supplier Lead Time</span>
+
+                        <strong>
+
+                            <%= supplierSummary.averageLeadTimeDays %> days
+
+                        </strong>
+
+                    </div>
+
+                    <div>
+
+                        <span>Inactive Suppliers</span>
+
+                        <strong>
+
+                            <%= number(supplierSummary.inactiveSuppliers) %>
+
+                        </strong>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <!-- =====================================
+                 PRODUCT FULFILLMENT CHART
+            ====================================== -->
+
+            <section class="report-panel">
+
+                <div class="report-panel-heading">
+
+                    <div>
+
+                        <h3>Purchased Product Fulfillment</h3>
+
+                        <p>
+                            Ordered, received and outstanding product units.
+                        </p>
+
+                    </div>
+
+                </div>
+
+                <div class="report-chart-container"
+                     style="height: 340px;">
+
+                    <canvas id="purchasedProductsChart"></canvas>
+
+                </div>
+
+                <div class="report-stat-list">
+
+                    <div>
+
+                        <span>Total Ordered Units</span>
+
+                        <strong>
+                            <%= number(purchaseSummary.totalOrderedUnits) %>
+                        </strong>
+
+                    </div>
+
+                    <div>
+
+                        <span>Total Received Units</span>
+
+                        <strong>
+                            <%= number(purchaseSummary.totalReceivedUnits) %>
+                        </strong>
+
+                    </div>
+
+                    <div>
+
+                        <span>Outstanding Units</span>
+
+                        <strong>
+                            <%= number(purchaseSummary.totalOutstandingUnits) %>
+                        </strong>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <!-- =====================================
+                 PURCHASED PRODUCTS TABLE
+            ====================================== -->
+
+            <section class="report-panel">
+
+                <div class="report-panel-heading">
+
+                    <div>
+
+                        <h3>Purchased Product Details</h3>
+
+                        <p>
+                            Product procurement quantities and unit costs.
+                        </p>
+
+                    </div>
+
+                    <span class="report-record-count">
+
+                        <%= report.purchasedProducts.length %> products
+
+                    </span>
+
+                </div>
+
+                <div class="report-table-wrapper">
+
+                    <table class="report-table">
+
+                        <thead>
+
+                            <tr>
+
+                                <th>SKU</th>
+                                <th>Product</th>
+                                <th>Ordered</th>
+                                <th>Received</th>
+                                <th>Outstanding</th>
+                                <th>Average Unit Cost</th>
+                                <th>Received Value</th>
+                                <th>Fulfillment</th>
+
+                            </tr>
+
+                        </thead>
+
+                        <tbody>
+
+                            <% if (report.purchasedProducts.length === 0) { %>
+
+                                <tr>
+
+                                    <td colspan="8"
+                                        class="report-empty">
+
+                                        No purchased products for this period.
+
+                                    </td>
+
+                                </tr>
+
+                            <% } %>
+
+                            <% report.purchasedProducts.forEach(item => { %>
+
+                                <tr>
+
+                                    <td><%= item.sku %></td>
+
+                                    <td>
+
+                                        <strong>
+                                            <%= item.productName %>
+                                        </strong>
+
+                                    </td>
+
+                                    <td>
+                                        <%= number(item.orderedUnits) %>
+                                    </td>
+
+                                    <td class="report-positive">
+
+                                        <%= number(item.receivedUnits) %>
+
+                                    </td>
+
+                                    <td class="<%= item.outstandingUnits > 0 ? 'report-warning' : '' %>">
+
+                                        <%= number(item.outstandingUnits) %>
+
+                                    </td>
+
+                                    <td>
+
+                                        <%= money(item.averageReceivedUnitCost) %>
+
+                                    </td>
+
+                                    <td>
+
+                                        <%= money(item.receivedMerchandiseValue) %>
+
+                                    </td>
+
+                                    <td>
+
+                                        <div class="report-fulfillment-cell">
+
+                                            <div class="report-progress-track">
+
+                                                <div class="report-progress-fill"
+                                                     style="width: <%= Math.max(0, Math.min(100, Number(item.fulfillmentRate) || 0)) %>%;">
+
+                                                </div>
+
+                                            </div>
+
+                                            <strong>
+
+                                                <%= item.orderedUnits > 0
+                                                    ? percent(item.fulfillmentRate)
+                                                    : "N/A" %>
+
+                                            </strong>
+
+                                        </div>
+
+                                    </td>
+
+                                </tr>
+
+                            <% }); %>
+
+                        </tbody>
+
+                        <tfoot>
+
+                            <tr>
+
+                                <th colspan="2">Total</th>
+
+                                <th>
+                                    <%= number(purchaseSummary.totalOrderedUnits) %>
+                                </th>
+
+                                <th>
+                                    <%= number(purchaseSummary.totalReceivedUnits) %>
+                                </th>
+
+                                <th>
+                                    <%= number(purchaseSummary.totalOutstandingUnits) %>
+                                </th>
+
+                                <th>â€”</th>
+
+                                <th>
+                                    <%= money(purchaseSummary.receivedMerchandiseValue) %>
+                                </th>
+
+                                <th>
+
+                                    <%= purchaseSummary.totalOrderedUnits > 0
+                                        ? percent(purchaseSummary.fulfillmentRate)
+                                        : "N/A" %>
+
+                                </th>
+
+                            </tr>
+
+                        </tfoot>
+
+                    </table>
+
+                </div>
+
+            </section>
+
+
+            <!-- =====================================
+                 DELIVERY PERFORMANCE
+            ====================================== -->
+
+            <div class="report-two-column">
+
+                <section class="report-panel">
+
+                    <div class="report-panel-heading">
+
+                        <div>
+
+                            <h3>Delivery Performance</h3>
+
+                            <p>
+                                Completed deliveries by timeliness.
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                    <div class="report-chart-container">
+
+                        <canvas id="purchaseDeliveryChart"></canvas>
+
+                    </div>
+
+                </section>
+
+
+                <section class="report-panel">
+
+                    <div class="report-panel-heading">
+
+                        <div>
+
+                            <h3>Delivery Statistics</h3>
+
+                            <p>
+                                Supplier delivery reliability.
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                    <div class="report-stat-list">
+
+                        <div>
+
+                            <span>Completed Deliveries</span>
+
+                            <strong>
+                                <%= number(delivery.completedDeliveries) %>
+                            </strong>
+
+                        </div>
+
+                        <div>
+
+                            <span>Measured Deliveries</span>
+
+                            <strong>
+                                <%= number(delivery.measuredDeliveries) %>
+                            </strong>
+
+                        </div>
+
+                        <div>
+
+                            <span>On-Time Deliveries</span>
+
+                            <strong class="report-positive">
+
+                                <%= number(delivery.onTimeDeliveries) %>
+
+                            </strong>
+
+                        </div>
+
+                        <div>
+
+                            <span>Late Deliveries</span>
+
+                            <strong class="report-negative">
+
+                                <%= number(delivery.lateDeliveries) %>
+
+                            </strong>
+
+                        </div>
+
+                        <div>
+
+                            <span>Unmeasurable Deliveries</span>
+
+                            <strong>
+
+                                <%= number(delivery.unmeasurableDeliveries) %>
+
+                            </strong>
+
+                        </div>
+
+                        <div>
+
+                            <span>On-Time Delivery Rate</span>
+
+                            <strong>
+
+                                <%= percent(delivery.onTimeDeliveryRate) %>
+
+                            </strong>
+
+                        </div>
+
+                        <div>
+
+                            <span>Overdue Orders</span>
+
+                            <strong>
+
+                                <%= number(delivery.overdueOrders) %>
+
+                            </strong>
+
+                        </div>
+
+                    </div>
+
+                    <div class="report-note">
+
+                        The on-time delivery rate is calculated
+                        using completed orders with measurable
+                        expected and actual delivery dates.
+
+                    </div>
+
+                </section>
+
+            </div>
+
+
+            <!-- =====================================
+                 OUTSTANDING PURCHASE ORDERS
+            ====================================== -->
+
+            <%
+                const outstandingOrders =
+                    report.transactions.filter(item =>
+                        ["draft", "approved", "ordered", "partiallyReceived"]
+                            .includes(item.status)
+                    );
+            %>
+
+            <section class="report-panel">
+
+                <div class="report-panel-heading">
+
+                    <div>
+
+                        <h3>Outstanding Purchase Orders</h3>
+
+                        <p>
+                            Purchase orders awaiting approval,
+                            placement or complete receipt.
+                        </p>
+
+                    </div>
+
+                    <span class="report-record-count">
+
+                        <%= outstandingOrders.length %> open orders
+
+                    </span>
+
+                </div>
+
+                <% if (outstandingOrders.length === 0) { %>
+
+                    <div class="report-inventory-success">
+
+                        <strong>No outstanding purchase orders.</strong>
+
+                        <p>
+                            No open purchase orders were found
+                            for the selected reporting period.
+                        </p>
+
+                    </div>
+
+                <% } else { %>
+
+                    <div class="report-table-wrapper">
+
+                        <table class="report-table">
+
+                            <thead>
+
+                                <tr>
+
+                                    <th>Purchase Order</th>
+                                    <th>Supplier</th>
+                                    <th>Expected Delivery</th>
+                                    <th>Outstanding Units</th>
+                                    <th>Order Value</th>
+                                    <th>Status</th>
+
+                                </tr>
+
+                            </thead>
+
+                            <tbody>
+
+                                <% outstandingOrders.forEach(item => { %>
+
+                                    <tr>
+
+                                        <td class="report-id-cell">
+
+                                            <a href="/purchases/<%= item.id %>">
+
+                                                <%= item.purchaseOrderId %>
+
+                                            </a>
+
+                                        </td>
+
+                                        <td><%= item.supplierName %></td>
+
+                                        <td>
+                                            <%= calendarDate(item.expectedDeliveryDate) %>
+                                        </td>
+
+                                        <td>
+                                            <%= number(item.outstandingUnits) %>
+                                        </td>
+
+                                        <td>
+                                            <%= money(item.totalCost) %>
+                                        </td>
+
+                                        <td>
+
+                                            <span class="report-status report-purchase-<%= item.status %>">
+
+                                                <%= statusLabels[item.status] || item.status %>
+
+                                            </span>
+
+                                        </td>
+
+                                    </tr>
+
+                                <% }); %>
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                <% } %>
+
+            </section>
+
+
+            <!-- =====================================
+                 OVERDUE PURCHASE ORDERS
+            ====================================== -->
+
+            <section class="report-panel">
+
+                <div class="report-panel-heading">
+
+                    <div>
+
+                        <h3>Overdue Purchase Orders</h3>
+
+                        <p>
+                            Ordered shipments that have passed
+                            their expected delivery date.
+                        </p>
+
+                    </div>
+
+                    <span class="report-record-count">
+
+                        <%= report.overdueOrders.length %> overdue
+
+                    </span>
+
+                </div>
+
+                <% if (report.overdueOrders.length === 0) { %>
+
+                    <div class="report-inventory-success">
+
+                        <strong>No overdue purchase orders.</strong>
+
+                        <p>
+                            No overdue shipments were found
+                            for the selected reporting period.
+                        </p>
+
+                    </div>
+
+                <% } else { %>
+
+                    <div class="report-inventory-danger">
+
+                        <strong>Overdue shipments require attention.</strong>
+
+                        <p>
+                            Contact the relevant suppliers to
+                            confirm updated delivery schedules.
+                        </p>
+
+                    </div>
+
+                    <div class="report-table-wrapper">
+
+                        <table class="report-table">
+
+                            <thead>
+
+                                <tr>
+
+                                    <th>Purchase Order</th>
+                                    <th>Supplier</th>
+                                    <th>Expected Delivery</th>
+                                    <th>Outstanding Units</th>
+                                    <th>Status</th>
+
+                                </tr>
+
+                            </thead>
+
+                            <tbody>
+
+                                <% report.overdueOrders.forEach(item => { %>
+
+                                    <tr>
+
+                                        <td class="report-id-cell">
+
+                                            <a href="/purchases/<%= item.id %>">
+
+                                                <%= item.purchaseOrderId %>
+
+                                            </a>
+
+                                        </td>
+
+                                        <td>
+                                            <%= item.supplierName %>
+                                        </td>
+
+                                        <td class="report-negative">
+
+                                            <%= calendarDate(item.expectedDeliveryDate) %>
+
+                                        </td>
+
+                                        <td>
+                                            <%= number(item.outstandingUnits) %>
+                                        </td>
+
+                                        <td>
+
+                                            <span class="report-status report-purchase-overdue">
+
+                                                Overdue
+
+                                            </span>
+
+                                        </td>
+
+                                    </tr>
+
+                                <% }); %>
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                <% } %>
+
+            </section>
+
+
+            <!-- =====================================
+                 PURCHASE ORDER HISTORY
+            ====================================== -->
+
+            <section class="report-panel">
+
+                <div class="report-panel-heading">
+
+                    <div>
+
+                        <h3>Purchase Order History</h3>
+
+                        <p>
+                            Detailed purchase orders created
+                            during the selected reporting period.
+                        </p>
+
+                    </div>
+
+                    <span class="report-record-count">
+
+                        <%= report.transactions.length %> records
+
+                    </span>
+
+                </div>
+
+                <div class="report-table-wrapper">
+
+                    <table class="report-table">
+
+                        <thead>
+
+                            <tr>
+
+                                <th>Purchase Order</th>
+                                <th>Date</th>
+                                <th>Supplier</th>
+                                <th>Created By</th>
+                                <th>Ordered</th>
+                                <th>Received</th>
+                                <th>Expected Delivery</th>
+                                <th>Received Date</th>
+                                <th>Total Cost</th>
+                                <th>Status</th>
+                                <th>Action</th>
+
+                            </tr>
+
+                        </thead>
+
+                        <tbody>
+
+                            <% if (report.transactions.length === 0) { %>
+
+                                <tr>
+
+                                    <td colspan="11"
+                                        class="report-empty">
+
+                                        No purchase orders found
+                                        for the selected period.
+
+                                    </td>
+
+                                </tr>
+
+                            <% } %>
+
+                            <% report.transactions.forEach(item => { %>
+
+                                <tr>
+
+                                    <td class="report-id-cell">
+
+                                        <%= item.purchaseOrderId %>
+
+                                    </td>
+
+                                    <td>
+                                        <%= displayDate(item.date) %>
+                                    </td>
+
+                                    <td>
+                                        <%= item.supplierName %>
+                                    </td>
+
+                                    <td>
+                                        <%= item.createdBy || "â€”" %>
+                                    </td>
+
+                                    <td>
+                                        <%= number(item.orderedUnits) %>
+                                    </td>
+
+                                    <td>
+                                        <%= number(item.receivedUnits) %>
+                                    </td>
+
+                                    <td>
+
+                                        <%= calendarDate(item.expectedDeliveryDate) %>
+
+                                    </td>
+
+                                    <td>
+
+                                        <%= displayDate(item.receivedAt) %>
+
+                                    </td>
+
+                                    <td>
+
+                                        <strong>
+                                            <%= money(item.totalCost) %>
+                                        </strong>
+
+                                    </td>
+
+                                    <td>
+
+                                        <span class="report-status report-purchase-<%= item.status %>">
+
+                                            <%= statusLabels[item.status] || item.status %>
+
+                                        </span>
+
+                                    </td>
+
+                                    <td>
+
+                                        <a href="/purchases/<%= item.id %>"
+                                           class="btn-secondary">
+
+                                            View
+
+                                        </a>
+
+                                    </td>
+
+                                </tr>
+
+                            <% }); %>
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </section>
+
+
+            <!-- =====================================
+                 REPORT FOOTER
+            ====================================== -->
+
+            <div class="report-footer">
+
+                <p>
+                    Small Mart Automation â€” Suppliers &amp; Purchases Report
+                </p>
+
+                <small>
+
+                    Generated:
+                    <%= displayDate(report.generatedAt) %>
+
+                    | Currency: CAD
+
+                    | Time zone: America/Toronto
+
+                </small>
+
+            </div>
+
+        </div>
+
+    </main>
+
+</div>
+
+
+<!-- =====================================
+     SAFE CHART DATA
+====================================== -->
+
+<script type="application/json" id="reportChartData"><%- JSON.stringify(chartData).replace(/</g, "\\u003c").replace(/>/g, "\\u003e").replace(/&/g, "\\u0026") %></script>
+
+
+<!-- =====================================
+     JAVASCRIPT LIBRARIES
+====================================== -->
+
+<script src="/js/vendor/chart.umd.js"></script>
+
+<script src="/js/reports.js"></script>
+
+</body>
+
+</html>

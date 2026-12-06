@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Employee Details | Small Mart Automation</title>
+
+    <link rel="stylesheet" href="/css/dashboard.css">
+
+    <link rel="stylesheet" href="/css/products.css">
+
+    <link rel="stylesheet" href="/css/employees.css">
+
+</head>
+
+<body>
+
+<%
+    const employeeRole =
+        employee.role?.name || "unknown";
+
+    const initials =
+        employee.name
+            .trim()
+            .split(/\s+/)
+            .slice(0, 2)
+            .map(part =>
+                part.charAt(0).toUpperCase()
+            )
+            .join("");
+
+    const permissions =
+        employee.role?.permissions || [];
+
+    function formatDate(value) {
+
+        if (!value) return "N/A";
+
+        return new Date(value).toLocaleString(
+            "en-CA",
+            {
+                timeZone: "America/Toronto",
+                year: "numeric",
+                month: "short",
+                day: "numeric",
+                hour: "numeric",
+                minute: "2-digit"
+            }
+        );
+    }
+
+    function formatPermission(value) {
+
+        return value
+            .replace(/_/g, " ")
+            .replace(/\b\w/g, character =>
+                character.toUpperCase()
+            );
+    }
+%>
+
+<div class="app-layout">
+
+    <%- include("../partials/sidebar") %>
+
+    <main class="main-area">
+
+        <%- include("../partials/header") %>
+
+        <div class="page-content">
+
+            <!-- =====================================
+                 PAGE HEADING
+            ====================================== -->
+
+            <div class="employee-page-heading">
+
+                <div>
+
+                    <h2>Employee Details</h2>
+
+                    <p>
+                        View employee information,
+                        assigned roles and account access.
+                    </p>
+
+                </div>
+
+                <a href="/employees"
+                   class="emp-btn emp-btn-secondary">
+
+                    &larr; Back to Employees
+
+                </a>
+
+            </div>
+
+            <!-- =====================================
+                 SUCCESS MESSAGE
+            ====================================== -->
+
+            <% if (success) { %>
+
+                <div class="emp-alert emp-alert-success"
+                     role="status">
+
+                    <%= success %>
+
+                </div>
+
+            <% } %>
+
+            <!-- =====================================
+                 ERROR MESSAGE
+            ====================================== -->
+
+            <% if (error) { %>
+
+                <div class="emp-alert emp-alert-error"
+                     role="alert">
+
+                    <%= error %>
+
+                </div>
+
+            <% } %>
+
+            <!-- =====================================
+                 EMPLOYEE PROFILE SUMMARY
+            ====================================== -->
+
+            <section class="employee-panel">
+
+                <div class="employee-edit-summary">
+
+                    <div class="employee-avatar
+                                employee-avatar-large
+                                avatar-<%= employeeRole %>">
+
+                        <%= initials %>
+
+                    </div>
+
+                    <div class="employee-edit-profile">
+
+                        <h3>
+
+                            <%= employee.name %>
+
+                            <% if (isSelf) { %>
+
+                                <span class="employee-you-label">
+                                    You
+                                </span>
+
+                            <% } %>
+
+                        </h3>
+
+                        <p><%= employee.email %></p>
+
+                        <div class="employee-edit-badges">
+
+                            <span class="employee-role-badge
+                                         role-<%= employeeRole %>">
+
+                                <%= roleLabels[employeeRole]
+                                    || "Unknown" %>
+
+                            </span>
+
+                            <span class="employee-status-badge
+                                         employee-status-<%= employee.status %>">
+
+                                <%= employee.status === "active"
+                                    ? "Active"
+                                    : "Inactive" %>
+
+                            </span>
+
+                        </div>
+
+                    </div>
+
+                    <% if (canEdit) { %>
+
+                        <a href="/employees/<%= employee._id %>/edit"
+                           class="emp-btn emp-btn-primary">
+
+                            Edit Employee
+
+                        </a>
+
+                    <% } %>
+
+                </div>
+
+            </section>
+
+            <!-- =====================================
+                 PROTECTED ACCOUNT NOTICE
+            ====================================== -->
+
+            <% if (isSelf || isLastActiveManager) { %>
+
+                <div class="employee-security-notice">
+
+                    <h4>Protected Manager Account</h4>
+
+                    <p>
+
+                        <% if (isSelf) { %>
+
+                            This is your own account.
+                            You cannot deactivate your
+                            account or change your own role.
+
+                        <% } %>
+
+                        <% if (isLastActiveManager) { %>
+
+                            The system must retain at least
+                            one active manager account.
+
+                        <% } %>
+
+                    </p>
+
+                </div>
+
+            <% } %>
+
+            <!-- =====================================
+                 PERSONAL INFORMATION
+            ====================================== -->
+
+            <section class="employee-panel">
+
+                <div class="employee-panel-heading">
+
+                    <h3>Personal Information</h3>
+
+                    <p>
+                        Employee profile and contact details.
+                    </p>
+
+                </div>
+
+                <div class="employee-details-grid">
+
+                    <div class="employee-detail-item">
+
+                        <span>Full Name</span>
+
+                        <strong>
+                            <%= employee.name %>
+                        </strong>
+
+                    </div>
+
+                    <div class="employee-detail-item">
+
+                        <span>Email Address</span>
+
+                        <strong>
+                            <%= employee.email %>
+                        </strong>
+
+                    </div>
+
+                    <div class="employee-detail-item">
+
+                        <span>Phone Number</span>
+
+                        <strong>
+                            <%= employee.phone
+                                || "Not provided" %>
+                        </strong>
+
+                    </div>
+
+                    <div class="employee-detail-item">
+
+                        <span>Assigned Role</span>
+
+                        <strong>
+                            <%= roleLabels[employeeRole]
+                                || "Unknown" %>
+                        </strong>
+
+                    </div>
+
+                    <div class="employee-detail-item">
+
+                        <span>Account Status</span>
+
+                        <div>
+
+                            <span class="employee-status-badge
+                                         employee-status-<%= employee.status %>">
+
+                                <%= employee.status === "active"
+                                    ? "Active"
+                                    : "Inactive" %>
+
+                            </span>
+
+                        </div>
+
+                    </div>
+
+                    <div class="employee-detail-item">
+
+                        <span>Employee Record ID</span>
+
+                        <strong class="employee-record-id">
+
+                            <%= employee._id %>
+
+                        </strong>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+            <!-- =====================================
+                 ROLE AND PERMISSIONS
+            ====================================== -->
+
+            <section class="employee-panel">
+
+                <div class="employee-panel-heading">
+
+                    <h3>Role and Assigned Permissions</h3>
+
+                    <p>
+                        Permission records associated
+                        with this employee's assigned role.
+                    </p>
+
+                </div>
+
+                <div class="employee-permission-content">
+
+                    <div class="employee-permission-heading">
+
+                        <span class="employee-role-badge
+                                     role-<%= employeeRole %>">
+
+                            <%= roleLabels[employeeRole]
+                                || "Unknown" %>
+
+                        </span>
+
+                        <span class="employee-result-count">
+
+                            <%= permissions.length %>
+                            assigned permission(s)
+
+                        </span>
+
+                    </div>
+
+                    <% if (permissions.length > 0) { %>
+
+                        <div class="employee-permission-grid">
+
+                            <% permissions.forEach(permission => { %>
+
+                                <div class="employee-permission-item">
+
+                                    <span class="employee-permission-check">
+
+                                        &#10003;
+
+                                    </span>
+
+                                    <span>
+
+                                        <%= formatPermission(permission) %>
+
+                                    </span>
+
+                                </div>
+
+                            <% }) %>
+
+                        </div>
+
+                    <% } else { %>
+
+                        <p class="employee-muted-text">
+
+                            No permission records are
+                            assigned to this role.
+
+                        </p>
+
+                    <% } %>
+
+                    <div class="employee-permission-note">
+
+                        Actual module access is enforced
+                        by the application's authentication
+                        and role authorization middleware.
+
+                    </div>
+
+                </div>
+
+            </section>
+
+            <!-- =====================================
+                 ACCOUNT INFORMATION
+            ====================================== -->
+
+            <section class="employee-panel">
+
+                <div class="employee-panel-heading">
+
+                    <h3>Account Information</h3>
+
+                    <p>
+                        Account registration and update records.
+                    </p>
+
+                </div>
+
+                <div class="employee-details-grid">
+
+                    <div class="employee-detail-item">
+
+                        <span>Registered On</span>
+
+                        <strong>
+                            <%= formatDate(employee.createdAt) %>
+                        </strong>
+
+                    </div>
+
+                    <div class="employee-detail-item">
+
+                        <span>Last Updated</span>
+
+                        <strong>
+                            <%= formatDate(employee.updatedAt) %>
+                        </strong>
+
+                    </div>
+
+                    <div class="employee-detail-item">
+
+                        <span>Login Access</span>
+
+                        <strong class="<%= employee.status === 'active'
+                            ? 'employee-text-success'
+                            : 'employee-text-danger' %>">
+
+                            <%= employee.status === "active"
+                                ? "Enabled"
+                                : "Disabled" %>
+
+                        </strong>
+
+                    </div>
+
+                    <div class="employee-detail-item">
+
+                        <span>Password Storage</span>
+
+                        <strong>
+
+                            Protected with bcrypt hashing
+
+                        </strong>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+            <!-- =====================================
+                 ACCOUNT MANAGEMENT
+            ====================================== -->
+
+            <section class="employee-panel">
+
+                <div class="employee-panel-heading">
+
+                    <h3>Account Management</h3>
+
+                    <p>
+                        Update employee information,
+                        reset passwords and manage access.
+                    </p>
+
+                </div>
+
+                <div class="employee-management-actions">
+
+                    <!-- Edit Employee -->
+
+                    <div class="employee-management-item">
+
+                        <div>
+
+                            <h4>Edit Employee Information</h4>
+
+                            <p>
+
+                                Update the employee's name,
+                                email address, phone number
+                                and permitted role assignment.
+
+                            </p>
+
+                        </div>
+
+                        <% if (canEdit) { %>
+
+                            <a href="/employees/<%= employee._id %>/edit"
+                               class="emp-btn emp-btn-primary">
+
+                                Edit Employee
+
+                            </a>
+
+                        <% } %>
+
+                    </div>
+
+                    <!-- Reset Password -->
+
+                    <div class="employee-management-item">
+
+                        <div>
+
+                            <h4>Reset Employee Password</h4>
+
+                            <p>
+
+                                Assign a new password without
+                                displaying the existing password.
+
+                            </p>
+
+                        </div>
+
+                        <% if (canResetPassword) { %>
+
+                            <a href="/employees/<%= employee._id %>/password"
+                               class="emp-btn emp-btn-warning">
+
+                                Reset Password
+
+                            </a>
+
+                        <% } else { %>
+
+                            <span class="employee-protected-label">
+
+                                Protected Account
+
+                            </span>
+
+                        <% } %>
+
+                    </div>
+
+                    <!-- Account Status -->
+
+                    <div class="employee-management-item">
+
+                        <div>
+
+                            <h4>
+
+                                <%= employee.status === "active"
+                                    ? "Deactivate Employee Account"
+                                    : "Activate Employee Account" %>
+
+                            </h4>
+
+                            <p>
+
+                                <% if (employee.status === "active") { %>
+
+                                    Disable system access while
+                                    retaining existing employee
+                                    and transaction records.
+
+                                <% } else { %>
+
+                                    Restore the employee's
+                                    ability to log in using
+                                    their assigned role.
+
+                                <% } %>
+
+                            </p>
+
+                        </div>
+
+                        <% if (canToggleStatus) { %>
+
+                            <form
+                                action="/employees/<%= employee._id %>/status"
+                                method="POST"
+                                class="employee-status-form"
+                                onsubmit="return confirm('Are you sure you want to change this employee account status?');">
+
+                                <button
+                                    type="submit"
+                                    class="emp-btn <%= employee.status === 'active'
+                                        ? 'emp-btn-danger'
+                                        : 'emp-btn-primary' %>">
+
+                                    <%= employee.status === "active"
+                                        ? "Deactivate Account"
+                                        : "Activate Account" %>
+
+                                </button>
+
+                            </form>
+
+                        <% } else { %>
+
+                            <span class="employee-protected-label">
+
+                                Protected Account
+
+                            </span>
+
+                        <% } %>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+            <!-- =====================================
+                 DATA PROTECTION NOTICE
+            ====================================== -->
+
+            <div class="employee-security-notice">
+
+                <h4>Employee Record Protection</h4>
+
+                <p>
+
+                    Employee accounts are deactivated
+                    rather than permanently deleted.
+
+                    This preserves existing sales,
+                    returns, inventory movements,
+                    purchase orders and other
+                    associated transaction records.
+
+                    Passwords and password hashes are
+                    never displayed in this interface.
+
+                </p>
+
+            </div>
+
+        </div>
+
+    </main>
+
+</div>
+
+</body>
+
+</html>

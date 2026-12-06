@@ -1,0 +1,1748 @@
+<%
+    // ==========================================
+    // CUSTOMERS AND LOYALTY REPORT
+    // ==========================================
+
+    const summary = report.summary;
+    const loyalty = report.loyaltySummary;
+    const consistency = report.consistency;
+    const range = report.dateRange;
+
+    const money = value =>
+        new Intl.NumberFormat("en-CA", {
+            style: "currency",
+            currency: "CAD"
+        }).format(Number(value) || 0);
+
+    const number = value =>
+        new Intl.NumberFormat("en-CA")
+            .format(Number(value) || 0);
+
+    const percent = value =>
+        `${(Number(value) || 0).toFixed(1)}%`;
+
+    const signedNumber = value =>
+        Number(value) > 0
+            ? `+${number(value)}`
+            : number(value);
+
+    const displayDate = value => {
+        if (!value) return "—";
+
+        const date = new Date(value);
+
+        if (Number.isNaN(date.getTime())) return "—";
+
+        return new Intl.DateTimeFormat("en-CA", {
+            timeZone: "America/Toronto",
+            year: "numeric",
+            month: "short",
+            day: "numeric"
+        }).format(date);
+    };
+
+    const displayDateTime = value => {
+        if (!value) return "—";
+
+        const date = new Date(value);
+
+        if (Number.isNaN(date.getTime())) return "—";
+
+        return new Intl.DateTimeFormat("en-CA", {
+            timeZone: "America/Toronto",
+            year: "numeric",
+            month: "short",
+            day: "numeric",
+            hour: "2-digit",
+            minute: "2-digit"
+        }).format(date);
+    };
+
+    const loyaltyLabels = {
+        EARN: "Points Earned",
+        REDEEM: "Points Redeemed",
+        RETURN_REVERSAL: "Points Reversed",
+        REDEMPTION_RESTORE: "Points Restored",
+        ADJUSTMENT: "Adjustment"
+    };
+
+    const memberSales =
+        report.customerSales.find(item =>
+            item.type === "member"
+        ) || {};
+
+    const guestSales =
+        report.customerSales.find(item =>
+            item.type === "guest"
+        ) || {};
+
+    const query = new URLSearchParams({
+        period: range.period
+    });
+
+    if (range.period === "custom") {
+        query.set("startDate", range.displayStart);
+        query.set("endDate", range.displayEnd);
+    }
+
+    const queryString = query.toString();
+
+
+    // ==========================================
+    // KPI CARDS
+    // ==========================================
+
+    const cards = [
+        {
+            label: "Total Customers",
+            value: number(summary.totalCustomers),
+            icon: "TC",
+            color: "blue",
+            description: "Current registered customers"
+        },
+        {
+            label: "Active Customers",
+            value: number(summary.activeCustomers),
+            icon: "AC",
+            color: "green",
+            description: "Active customer memberships"
+        },
+        {
+            label: "New Customers",
+            value: number(summary.newCustomers),
+            icon: "NC",
+            color: "purple",
+            description: "Registered during selected period"
+        },
+        {
+            label: "Member Transactions",
+            value: number(memberSales.transactions),
+            icon: "MT",
+            color: "green",
+            description: "Member sales in selected period"
+        },
+        {
+            label: "Guest Transactions",
+            value: number(guestSales.transactions),
+            icon: "GT",
+            color: "blue",
+            description: "Guest sales in selected period"
+        },
+        {
+            label: "Lifetime Customer Spending",
+            value: money(summary.totalCustomerSpending),
+            icon: "CS",
+            color: "green",
+            description: "Net member spending before tax"
+        },
+        {
+            label: "Lifetime Points Earned",
+            value: number(summary.totalLifetimePoints),
+            icon: "LP",
+            color: "purple",
+            description: "Total lifetime earned points"
+        },
+        {
+            label: "Current Loyalty Points",
+            value: number(summary.totalLoyaltyPoints),
+            icon: "CP",
+            color: "green",
+            description: "Current combined loyalty balance"
+        },
+        {
+            label: "Redeemed Points",
+            value: number(loyalty.redeemedPoints),
+            icon: "RP",
+            color: "orange",
+            description: "Points redeemed in selected period"
+        },
+        {
+            label: "Available Rewards",
+            value: money(summary.totalAvailableRewards),
+            icon: "AR",
+            color: "green",
+            description: "Current redeemable reward value"
+        },
+        {
+            label: "Loyalty Discounts",
+            value: money(loyalty.totalRedemptionDiscounts),
+            icon: "LD",
+            color: "orange",
+            description: "Redemption discounts in selected period"
+        },
+        {
+            label: "Loyalty Transactions",
+            value: number(loyalty.totalLoyaltyTransactions),
+            icon: "LT",
+            color: "blue",
+            description: "Ledger activity in selected period"
+        }
+    ];
+
+
+    // ==========================================
+    // CHART DATA
+    // ==========================================
+
+    const chartData = {
+
+        customerTransactions: {
+            labels: ["Members", "Guests"],
+            values: [
+                memberSales.transactions || 0,
+                guestSales.transactions || 0
+            ]
+        },
+
+        customerSpending: {
+            labels: ["Members", "Guests"],
+
+            salesAmounts: [
+                memberSales.salesAmount || 0,
+                guestSales.salesAmount || 0
+            ],
+
+            refunds: [
+                memberSales.refunds || 0,
+                guestSales.refunds || 0
+            ],
+
+            netSpending: [
+                memberSales.netSpending || 0,
+                guestSales.netSpending || 0
+            ]
+        },
+
+        customerRegistrations: {
+            labels: report.customerTrend.data.map(
+                item => item.label
+            ),
+
+            values: report.customerTrend.data.map(
+                item => item.registrations
+            )
+        },
+
+        loyaltyActivity: {
+            labels: [
+                "Earned",
+                "Redeemed",
+                "Reversed",
+                "Restored",
+                "Adjusted"
+            ],
+
+            values: [
+                loyalty.earnedPoints,
+                loyalty.redeemedPoints,
+                loyalty.reversedPoints,
+                loyalty.restoredPoints,
+                loyalty.adjustedPoints
+            ]
+        },
+
+        loyaltyTrend: {
+            labels: report.customerTrend.data.map(
+                item => item.label
+            ),
+
+            earned: report.customerTrend.data.map(
+                item => item.earnedPoints
+            ),
+
+            redeemed: report.customerTrend.data.map(
+                item => item.redeemedPoints
+            ),
+
+            reversed: report.customerTrend.data.map(
+                item => item.reversedPoints
+            ),
+
+            restored: report.customerTrend.data.map(
+                item => item.restoredPoints
+            ),
+
+            netPoints: report.customerTrend.data.map(
+                item => item.netPointsChange
+            )
+        },
+
+        topCustomers: {
+            labels: report.topCustomers.map(
+                item => item.customerName
+            ),
+
+            values: report.topCustomers.map(
+                item => item.netSpending
+            )
+        }
+
+    };
+%>
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Customers & Loyalty Report | Small Mart</title>
+
+    <link rel="stylesheet" href="/css/dashboard.css">
+    <link rel="stylesheet" href="/css/products.css">
+    <link rel="stylesheet" href="/css/reports.css">
+
+</head>
+
+<body>
+
+<div class="app-layout">
+
+    <%- include("../partials/sidebar") %>
+
+    <main class="main-area">
+
+        <%- include("../partials/header") %>
+
+        <div class="page-content">
+
+
+            <!-- =====================================
+                 REPORT HEADING
+            ====================================== -->
+
+            <div class="page-heading">
+
+                <div>
+
+                    <h2>Customers &amp; Loyalty Report</h2>
+
+                    <p>
+                        Analyze customer spending, membership
+                        activity and loyalty program performance.
+                    </p>
+
+                </div>
+
+                <a href="/reports?<%= queryString %>"
+                   class="btn-secondary">
+
+                    &larr; Back to Overview
+
+                </a>
+
+            </div>
+
+
+            <!-- =====================================
+                 SHARED REPORT NAVIGATION AND FILTERS
+
+                 Navigation is already included in
+                 filters.ejs. Do not add another nav.
+            ====================================== -->
+
+            <%- include("filters", {
+                dateRange: range,
+                reportPath: "/reports/customers",
+                filterAction: "/reports/customers",
+                action: "/reports/customers"
+            }) %>
+
+
+            <!-- =====================================
+                 REPORT INFORMATION
+            ====================================== -->
+
+            <section class="report-panel">
+
+                <div class="report-panel-heading">
+
+                    <div>
+                        <h3>Customer Reporting Information</h3>
+                    </div>
+
+                </div>
+
+                <div class="report-note">
+
+                    Customer directory information, lifetime spending,
+                    available rewards and current loyalty balances
+                    represent the current database snapshot.
+
+                    Sales, customer registrations and loyalty
+                    transaction activity are filtered according
+                    to the selected reporting period.
+
+                </div>
+
+            </section>
+
+
+            <!-- =====================================
+                 KPI CARDS
+            ====================================== -->
+
+            <div class="report-kpi-grid">
+
+                <% cards.forEach(card => { %>
+
+                    <div class="report-kpi-card">
+
+                        <div class="report-kpi-top">
+
+                            <span class="report-kpi-label">
+                                <%= card.label %>
+                            </span>
+
+                            <span class="report-kpi-icon report-icon-<%= card.color %> <%= card.color %>">
+                                <%= card.icon %>
+                            </span>
+
+                        </div>
+
+                        <h3 class="report-kpi-value">
+                            <%= card.value %>
+                        </h3>
+
+                        <p class="report-kpi-description">
+                            <%= card.description %>
+                        </p>
+
+                    </div>
+
+                <% }); %>
+
+            </div>
+
+
+            <!-- =====================================
+                 MEMBER AND GUEST SALES CHARTS
+            ====================================== -->
+
+            <div class="report-two-column">
+
+                <section class="report-panel">
+
+                    <div class="report-panel-heading">
+
+                        <div>
+
+                            <h3>Member vs Guest Transactions</h3>
+
+                            <p>
+                                Distribution of customer sales transactions.
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                    <div class="report-chart-container">
+
+                        <canvas id="customerTransactionsChart"></canvas>
+
+                    </div>
+
+                    <div class="report-stat-list">
+
+                        <div>
+                            <span>Member Transactions</span>
+                            <strong>
+                                <%= number(memberSales.transactions) %>
+                            </strong>
+                        </div>
+
+                        <div>
+                            <span>Guest Transactions</span>
+                            <strong>
+                                <%= number(guestSales.transactions) %>
+                            </strong>
+                        </div>
+
+                        <div>
+                            <span>Member Transaction Share</span>
+                            <strong>
+                                <%= percent(memberSales.transactionPercentage) %>
+                            </strong>
+                        </div>
+
+                    </div>
+
+                </section>
+
+
+                <section class="report-panel">
+
+                    <div class="report-panel-heading">
+
+                        <div>
+
+                            <h3>Member vs Guest Spending</h3>
+
+                            <p>
+                                Sales amounts, refunds and net spending
+                                including tax.
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                    <div class="report-chart-container">
+
+                        <canvas id="customerSpendingChart"></canvas>
+
+                    </div>
+
+                    <div class="report-stat-list">
+
+                        <div>
+                            <span>Member Net Spending</span>
+                            <strong>
+                                <%= money(memberSales.netSpending) %>
+                            </strong>
+                        </div>
+
+                        <div>
+                            <span>Guest Net Spending</span>
+                            <strong>
+                                <%= money(guestSales.netSpending) %>
+                            </strong>
+                        </div>
+
+                    </div>
+
+                </section>
+
+            </div>
+
+
+            <!-- =====================================
+                 CUSTOMER SALES COMPARISON
+            ====================================== -->
+
+            <section class="report-panel">
+
+                <div class="report-panel-heading">
+
+                    <div>
+
+                        <h3>Customer Sales Comparison</h3>
+
+                        <p>
+                            Compare member and guest purchasing activity.
+                        </p>
+
+                    </div>
+
+                </div>
+
+                <div class="report-table-wrapper">
+
+                    <table class="report-table">
+
+                        <thead>
+
+                            <tr>
+                                <th>Customer Type</th>
+                                <th>Transactions</th>
+                                <th>Gross Sales</th>
+                                <th>Discounts</th>
+                                <th>Sales Amount</th>
+                                <th>Refunds</th>
+                                <th>Net Sales Before Tax</th>
+                                <th>Net Spending</th>
+                                <th>Average Transaction</th>
+                            </tr>
+
+                        </thead>
+
+                        <tbody>
+
+                            <% report.customerSales.forEach(item => { %>
+
+                                <tr>
+
+                                    <td>
+                                        <span class="report-status report-customer-<%= item.type %>">
+                                            <%= item.label %>
+                                        </span>
+                                    </td>
+
+                                    <td>
+                                        <%= number(item.transactions) %>
+                                    </td>
+
+                                    <td>
+                                        <%= money(item.grossSales) %>
+                                    </td>
+
+                                    <td>
+                                        <%= money(item.discounts) %>
+                                    </td>
+
+                                    <td>
+                                        <%= money(item.salesAmount) %>
+                                    </td>
+
+                                    <td>
+                                        <%= money(item.refunds) %>
+                                    </td>
+
+                                    <td>
+                                        <%= money(item.netSales) %>
+                                    </td>
+
+                                    <td>
+                                        <strong>
+                                            <%= money(item.netSpending) %>
+                                        </strong>
+                                    </td>
+
+                                    <td>
+                                        <%= money(item.averageTransactionValue) %>
+                                    </td>
+
+                                </tr>
+
+                            <% }); %>
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </section>
+
+
+            <!-- =====================================
+                 CUSTOMER REGISTRATION TREND
+            ====================================== -->
+
+            <section class="report-panel">
+
+                <div class="report-panel-heading">
+
+                    <div>
+
+                        <h3>Customer Registration Trend</h3>
+
+                        <p>
+                            New customer memberships during the
+                            selected reporting period.
+                        </p>
+
+                    </div>
+
+                </div>
+
+                <div class="report-chart-container"
+                     style="height: 320px;">
+
+                    <canvas id="customerRegistrationsChart"></canvas>
+
+                </div>
+
+            </section>
+
+
+            <!-- =====================================
+                 CUSTOMER MEMBERSHIP STATISTICS
+            ====================================== -->
+
+            <section class="report-panel">
+
+                <div class="report-panel-heading">
+
+                    <div>
+
+                        <h3>Customer Membership Statistics</h3>
+
+                        <p>
+                            Current customer directory and membership activity.
+                        </p>
+
+                    </div>
+
+                </div>
+
+                <div class="report-two-column">
+
+                    <div class="report-stat-list">
+
+                        <div>
+                            <span>Total Customers</span>
+                            <strong>
+                                <%= number(summary.totalCustomers) %>
+                            </strong>
+                        </div>
+
+                        <div>
+                            <span>Active Customers</span>
+                            <strong>
+                                <%= number(summary.activeCustomers) %>
+                            </strong>
+                        </div>
+
+                        <div>
+                            <span>Inactive Customers</span>
+                            <strong>
+                                <%= number(summary.inactiveCustomers) %>
+                            </strong>
+                        </div>
+
+                        <div>
+                            <span>Customers With Purchases</span>
+                            <strong>
+                                <%= number(summary.customersWithPurchases) %>
+                            </strong>
+                        </div>
+
+                    </div>
+
+                    <div class="report-stat-list">
+
+                        <div>
+                            <span>Customers With Available Rewards</span>
+                            <strong>
+                                <%= number(summary.customersWithRewards) %>
+                            </strong>
+                        </div>
+
+                        <div>
+                            <span>Lifetime Member Purchases</span>
+                            <strong>
+                                <%= number(summary.totalCustomerPurchases) %>
+                            </strong>
+                        </div>
+
+                        <div>
+                            <span>Average Lifetime Customer Spending</span>
+                            <strong>
+                                <%= money(summary.averageCustomerSpending) %>
+                            </strong>
+                        </div>
+
+                        <div>
+                            <span>New Customers in Selected Period</span>
+                            <strong>
+                                <%= number(summary.newCustomers) %>
+                            </strong>
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <!-- =====================================
+                 LOYALTY POINTS ACTIVITY
+            ====================================== -->
+
+            <div class="report-two-column">
+
+                <section class="report-panel">
+
+                    <div class="report-panel-heading">
+
+                        <div>
+
+                            <h3>Loyalty Points Activity</h3>
+
+                            <p>
+                                Points earned, redeemed, reversed
+                                and restored.
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                    <div class="report-chart-container">
+
+                        <canvas id="loyaltyActivityChart"></canvas>
+
+                    </div>
+
+                </section>
+
+
+                <section class="report-panel">
+
+                    <div class="report-panel-heading">
+
+                        <div>
+
+                            <h3>Loyalty Transaction Summary</h3>
+
+                            <p>
+                                Points movement during the selected period.
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                    <div class="report-stat-list">
+
+                        <div>
+                            <span>Points Earned</span>
+                            <strong class="report-positive">
+                                <%= signedNumber(loyalty.earnedPoints) %>
+                            </strong>
+                        </div>
+
+                        <div>
+                            <span>Points Redeemed</span>
+                            <strong class="report-negative">
+                                <%= signedNumber(-loyalty.redeemedPoints) %>
+                            </strong>
+                        </div>
+
+                        <div>
+                            <span>Points Reversed</span>
+                            <strong class="report-negative">
+                                <%= signedNumber(-loyalty.reversedPoints) %>
+                            </strong>
+                        </div>
+
+                        <div>
+                            <span>Points Restored</span>
+                            <strong class="report-positive">
+                                <%= signedNumber(loyalty.restoredPoints) %>
+                            </strong>
+                        </div>
+
+                        <div>
+                            <span>Point Adjustments</span>
+                            <strong>
+                                <%= signedNumber(loyalty.adjustedPoints) %>
+                            </strong>
+                        </div>
+
+                        <div>
+                            <span>Net Points Change</span>
+                            <strong class="<%= loyalty.netPointsChange < 0 ? 'report-negative' : 'report-positive' %>">
+                                <%= signedNumber(loyalty.netPointsChange) %>
+                            </strong>
+                        </div>
+
+                        <div>
+                            <span>Participating Customers</span>
+                            <strong>
+                                <%= number(loyalty.participatingCustomers) %>
+                            </strong>
+                        </div>
+
+                    </div>
+
+                </section>
+
+            </div>
+
+
+            <!-- =====================================
+                 LOYALTY POINTS TREND
+            ====================================== -->
+
+            <section class="report-panel">
+
+                <div class="report-panel-heading">
+
+                    <div>
+
+                        <h3>Loyalty Points Trend</h3>
+
+                        <p>
+                            Historical loyalty points activity and net
+                            points movement.
+                        </p>
+
+                    </div>
+
+                </div>
+
+                <div class="report-chart-container"
+                     style="height: 340px;">
+
+                    <canvas id="loyaltyTrendChart"></canvas>
+
+                </div>
+
+            </section>
+
+
+            <!-- =====================================
+                 CURRENT LOYALTY BALANCE SUMMARY
+            ====================================== -->
+
+            <section class="report-panel">
+
+                <div class="report-panel-heading">
+
+                    <div>
+
+                        <h3>Current Loyalty Balance Summary</h3>
+
+                        <p>
+                            Available points, rewards and negative balances.
+                        </p>
+
+                    </div>
+
+                </div>
+
+                <div class="report-two-column">
+
+                    <div class="report-stat-list">
+
+                        <div>
+                            <span>Lifetime Points Earned</span>
+                            <strong>
+                                <%= number(summary.totalLifetimePoints) %>
+                            </strong>
+                        </div>
+
+                        <div>
+                            <span>Positive Loyalty Points</span>
+                            <strong class="report-positive">
+                                <%= number(summary.positiveLoyaltyPoints) %>
+                            </strong>
+                        </div>
+
+                        <div>
+                            <span>Loyalty Point Debt</span>
+                            <strong class="report-negative">
+                                <%= number(summary.loyaltyPointDebt) %>
+                            </strong>
+                        </div>
+
+                        <div>
+                            <span>Net Current Loyalty Balance</span>
+                            <strong>
+                                <%= number(summary.totalLoyaltyPoints) %>
+                            </strong>
+                        </div>
+
+                    </div>
+
+                    <div class="report-stat-list">
+
+                        <div>
+                            <span>Available Reward Value</span>
+                            <strong>
+                                <%= money(summary.totalAvailableRewards) %>
+                            </strong>
+                        </div>
+
+                        <div>
+                            <span>Customers With Rewards</span>
+                            <strong>
+                                <%= number(summary.customersWithRewards) %>
+                            </strong>
+                        </div>
+
+                        <div>
+                            <span>Customers With Negative Balance</span>
+                            <strong>
+                                <%= number(summary.customersWithNegativeBalance) %>
+                            </strong>
+                        </div>
+
+                        <div>
+                            <span>Period Redemption Discounts</span>
+                            <strong>
+                                <%= money(loyalty.totalRedemptionDiscounts) %>
+                            </strong>
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <div class="report-note">
+
+                    Customers earn one point for every eligible
+                    dollar spent before tax. Every 100 redeemable
+                    points provide a $5 reward.
+
+                    Negative balances may occur when previously
+                    earned points are reversed following a return.
+
+                </div>
+
+            </section>
+
+
+            <!-- =====================================
+                 LOYALTY TRANSACTION TYPES
+            ====================================== -->
+
+            <section class="report-panel">
+
+                <div class="report-panel-heading">
+
+                    <div>
+
+                        <h3>Loyalty Transaction Breakdown</h3>
+
+                        <p>
+                            Transaction counts and signed points movement.
+                        </p>
+
+                    </div>
+
+                </div>
+
+                <div class="report-table-wrapper">
+
+                    <table class="report-table">
+
+                        <thead>
+
+                            <tr>
+                                <th>Transaction Type</th>
+                                <th>Transactions</th>
+                                <th>Points Change</th>
+                                <th>Discount Amount</th>
+                            </tr>
+
+                        </thead>
+
+                        <tbody>
+
+                            <% report.loyaltyTypes.forEach(item => { %>
+
+                                <tr>
+
+                                    <td>
+                                        <span class="report-status report-loyalty-<%= item.type %>">
+                                            <%= loyaltyLabels[item.type] || item.label %>
+                                        </span>
+                                    </td>
+
+                                    <td>
+                                        <%= number(item.transactions) %>
+                                    </td>
+
+                                    <td class="<%= item.pointsChange < 0 ? 'report-negative' : item.pointsChange > 0 ? 'report-positive' : '' %>">
+                                        <%= signedNumber(item.pointsChange) %>
+                                    </td>
+
+                                    <td>
+                                        <%= money(item.discountAmount) %>
+                                    </td>
+
+                                </tr>
+
+                            <% }); %>
+
+                        </tbody>
+
+                        <tfoot>
+
+                            <tr>
+
+                                <th>Total</th>
+
+                                <th>
+                                    <%= number(loyalty.totalLoyaltyTransactions) %>
+                                </th>
+
+                                <th>
+                                    <%= signedNumber(loyalty.netPointsChange) %>
+                                </th>
+
+                                <th>—</th>
+
+                            </tr>
+
+                        </tfoot>
+
+                    </table>
+
+                </div>
+
+            </section>
+
+
+            <!-- =====================================
+                 TOP CUSTOMER SPENDING CHART
+            ====================================== -->
+
+            <section class="report-panel">
+
+                <div class="report-panel-heading">
+
+                    <div>
+
+                        <h3>Top Customer Spending</h3>
+
+                        <p>
+                            Customers ranked by net spending before
+                            tax during the selected period.
+                        </p>
+
+                    </div>
+
+                </div>
+
+                <div class="report-chart-container"
+                     style="height: 340px;">
+
+                    <canvas id="topCustomersChart"></canvas>
+
+                </div>
+
+            </section>
+
+
+            <!-- =====================================
+                 CUSTOMER RANKINGS
+            ====================================== -->
+
+            <section class="report-panel">
+
+                <div class="report-panel-heading">
+
+                    <div>
+
+                        <h3>Customer Rankings</h3>
+
+                        <p>
+                            Customer purchasing activity and loyalty balances.
+                        </p>
+
+                    </div>
+
+                    <span class="report-record-count">
+                        <%= report.topCustomers.length %> customers
+                    </span>
+
+                </div>
+
+                <div class="report-table-wrapper">
+
+                    <table class="report-table">
+
+                        <thead>
+
+                            <tr>
+                                <th>Rank</th>
+                                <th>Customer</th>
+                                <th>Purchases</th>
+                                <th>Returns</th>
+                                <th>Net Spending Before Tax</th>
+                                <th>Lifetime Spending</th>
+                                <th>Current Points</th>
+                                <th>Available Rewards</th>
+                            </tr>
+
+                        </thead>
+
+                        <tbody>
+
+                            <% if (report.topCustomers.length === 0) { %>
+
+                                <tr>
+
+                                    <td colspan="8"
+                                        class="report-empty">
+
+                                        No customer records available.
+
+                                    </td>
+
+                                </tr>
+
+                            <% } %>
+
+                            <% report.topCustomers.forEach((item, index) => { %>
+
+                                <tr>
+
+                                    <td>
+
+                                        <span class="report-customer-rank <%= index === 0 && item.netSpending > 0 ? 'report-rank-first' : '' %>">
+                                            <%= index + 1 %>
+                                        </span>
+
+                                    </td>
+
+                                    <td>
+
+                                        <a href="/customers/<%= item.id %>">
+
+                                            <strong>
+                                                <%= item.customerName %>
+                                            </strong>
+
+                                        </a>
+
+                                        <br>
+
+                                        <small>
+                                            <%= item.customerId %>
+                                        </small>
+
+                                    </td>
+
+                                    <td>
+                                        <%= number(item.transactions) %>
+                                    </td>
+
+                                    <td>
+                                        <%= number(item.returnTransactions) %>
+                                    </td>
+
+                                    <td>
+                                        <strong>
+                                            <%= money(item.netSpending) %>
+                                        </strong>
+                                    </td>
+
+                                    <td>
+                                        <%= money(item.lifetimeSpending) %>
+                                    </td>
+
+                                    <td class="<%= item.loyaltyPoints < 0 ? 'report-negative' : 'report-positive' %>">
+                                        <%= number(item.loyaltyPoints) %>
+                                    </td>
+
+                                    <td>
+                                        <%= money(item.availableRewardValue) %>
+                                    </td>
+
+                                </tr>
+
+                            <% }); %>
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </section>
+
+
+            <!-- =====================================
+                 CUSTOMER DIRECTORY
+            ====================================== -->
+
+            <section class="report-panel">
+
+                <div class="report-panel-heading">
+
+                    <div>
+
+                        <h3>Customer Membership Details</h3>
+
+                        <p>
+                            Current customer information and loyalty status.
+                        </p>
+
+                    </div>
+
+                    <span class="report-record-count">
+                        <%= report.customers.length %> customers
+                    </span>
+
+                </div>
+
+                <div class="report-table-wrapper">
+
+                    <table class="report-table">
+
+                        <thead>
+
+                            <tr>
+                                <th>Membership ID</th>
+                                <th>Customer</th>
+                                <th>Registration Date</th>
+                                <th>Lifetime Purchases</th>
+                                <th>Lifetime Spending</th>
+                                <th>Lifetime Points</th>
+                                <th>Current Points</th>
+                                <th>Rewards</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+
+                        </thead>
+
+                        <tbody>
+
+                            <% if (report.customers.length === 0) { %>
+
+                                <tr>
+
+                                    <td colspan="10"
+                                        class="report-empty">
+
+                                        No registered customers found.
+
+                                    </td>
+
+                                </tr>
+
+                            <% } %>
+
+                            <% report.customers.forEach(item => { %>
+
+                                <tr>
+
+                                    <td>
+                                        <%= item.customerId %>
+                                    </td>
+
+                                    <td>
+                                        <strong>
+                                            <%= item.customerName || item.name %>
+                                        </strong>
+                                    </td>
+
+                                    <td>
+                                        <%= displayDate(item.registeredAt || item.createdAt) %>
+                                    </td>
+
+                                    <td>
+                                        <%= number(item.lifetimePurchases ?? item.totalPurchases) %>
+                                    </td>
+
+                                    <td>
+                                        <%= money(item.lifetimeSpending ?? item.totalSpent) %>
+                                    </td>
+
+                                    <td>
+                                        <%= number(item.lifetimePoints) %>
+                                    </td>
+
+                                    <td class="<%= item.loyaltyPoints < 0 ? 'report-negative' : 'report-positive' %>">
+                                        <%= number(item.loyaltyPoints) %>
+                                    </td>
+
+                                    <td>
+                                        <%= money(
+                                            item.availableRewardValue ??
+                                            Math.floor(
+                                                Math.max(
+                                                    0,
+                                                    item.loyaltyPoints || 0
+                                                ) / 100
+                                            ) * 5
+                                        ) %>
+                                    </td>
+
+                                    <td>
+
+                                        <span class="report-status report-customer-<%= item.status %>">
+
+                                            <%= item.status === "active"
+                                                ? "Active"
+                                                : "Inactive" %>
+
+                                        </span>
+
+                                    </td>
+
+                                    <td>
+
+                                        <a href="/customers/<%= item.id || item._id %>"
+                                           class="btn-secondary">
+
+                                            View
+
+                                        </a>
+
+                                    </td>
+
+                                </tr>
+
+                            <% }); %>
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </section>
+
+
+            <!-- =====================================
+                 LOYALTY BALANCE CONSISTENCY
+            ====================================== -->
+
+            <section class="report-panel">
+
+                <div class="report-panel-heading">
+
+                    <div>
+
+                        <h3>Loyalty Balance Consistency</h3>
+
+                        <p>
+                            Verify current customer balances against
+                            the complete loyalty transaction ledger.
+                        </p>
+
+                    </div>
+
+                </div>
+
+                <% if (consistency.isConsistent) { %>
+
+                    <div class="report-inventory-success">
+
+                        <strong>
+                            All customer loyalty balances are consistent.
+                        </strong>
+
+                        <p>
+                            Customer balances match the recorded
+                            loyalty transaction history.
+                        </p>
+
+                    </div>
+
+                <% } else { %>
+
+                    <div class="report-inventory-danger">
+
+                        <strong>
+                            Loyalty balance discrepancies detected.
+                        </strong>
+
+                        <p>
+                            Review the affected customer balances
+                            and transaction records.
+                        </p>
+
+                    </div>
+
+                <% } %>
+
+                <div class="report-stat-list">
+
+                    <div>
+                        <span>Customers Checked</span>
+                        <strong>
+                            <%= number(consistency.totalCustomers) %>
+                        </strong>
+                    </div>
+
+                    <div>
+                        <span>Consistent Customers</span>
+                        <strong class="report-positive">
+                            <%= number(consistency.consistentCustomers) %>
+                        </strong>
+                    </div>
+
+                    <div>
+                        <span>Inconsistent Customers</span>
+                        <strong class="report-negative">
+                            <%= number(consistency.inconsistentCustomers) %>
+                        </strong>
+                    </div>
+
+                    <div>
+                        <span>Orphan Loyalty Transactions</span>
+                        <strong>
+                            <%= number(consistency.orphanTransactions) %>
+                        </strong>
+                    </div>
+
+                </div>
+
+                <div class="report-table-wrapper">
+
+                    <table class="report-table">
+
+                        <thead>
+
+                            <tr>
+                                <th>Customer</th>
+                                <th>Actual Balance</th>
+                                <th>Ledger Balance</th>
+                                <th>Difference</th>
+                                <th>Transactions</th>
+                                <th>Invalid Transactions</th>
+                                <th>Status</th>
+                            </tr>
+
+                        </thead>
+
+                        <tbody>
+
+                            <% if (consistency.results.length === 0) { %>
+
+                                <tr>
+
+                                    <td colspan="7"
+                                        class="report-empty">
+
+                                        No customer balances to verify.
+
+                                    </td>
+
+                                </tr>
+
+                            <% } %>
+
+                            <% consistency.results.forEach(item => { %>
+
+                                <tr>
+
+                                    <td>
+                                        <strong>
+                                            <%= item.customerName %>
+                                        </strong>
+                                    </td>
+
+                                    <td>
+                                        <%= number(item.actualBalance) %>
+                                    </td>
+
+                                    <td>
+                                        <%= number(item.ledgerBalance) %>
+                                    </td>
+
+                                    <td>
+                                        <%= signedNumber(item.difference) %>
+                                    </td>
+
+                                    <td>
+                                        <%= number(item.transactions) %>
+                                    </td>
+
+                                    <td>
+                                        <%= number(item.invalidTransactions) %>
+                                    </td>
+
+                                    <td>
+
+                                        <span class="report-status <%= item.consistent ? 'report-loyalty-consistent' : 'report-loyalty-inconsistent' %>">
+
+                                            <%= item.consistent
+                                                ? "Consistent"
+                                                : "Discrepancy" %>
+
+                                        </span>
+
+                                    </td>
+
+                                </tr>
+
+                            <% }); %>
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </section>
+
+
+            <!-- =====================================
+                 LOYALTY TRANSACTION HISTORY
+            ====================================== -->
+
+            <section class="report-panel">
+
+                <div class="report-panel-heading">
+
+                    <div>
+
+                        <h3>Loyalty Transaction History</h3>
+
+                        <p>
+                            Detailed loyalty ledger activity during
+                            the selected reporting period.
+                        </p>
+
+                    </div>
+
+                    <span class="report-record-count">
+                        <%= report.loyaltyHistory.length %> records
+                    </span>
+
+                </div>
+
+                <div class="report-table-wrapper">
+
+                    <table class="report-table">
+
+                        <thead>
+
+                            <tr>
+                                <th>Transaction ID</th>
+                                <th>Date &amp; Time</th>
+                                <th>Customer</th>
+                                <th>Type</th>
+                                <th>Previous Balance</th>
+                                <th>Points Change</th>
+                                <th>New Balance</th>
+                                <th>Discount</th>
+                                <th>Reference</th>
+                                <th>Processed By</th>
+                                <th>Description</th>
+                            </tr>
+
+                        </thead>
+
+                        <tbody>
+
+                            <% if (report.loyaltyHistory.length === 0) { %>
+
+                                <tr>
+
+                                    <td colspan="11"
+                                        class="report-empty">
+
+                                        No loyalty transactions found
+                                        for the selected period.
+
+                                    </td>
+
+                                </tr>
+
+                            <% } %>
+
+                            <% report.loyaltyHistory.forEach(item => { %>
+
+                                <tr>
+
+                                    <td class="report-id-cell">
+                                        <%= item.transactionId %>
+                                    </td>
+
+                                    <td>
+                                        <%= displayDateTime(item.date) %>
+                                    </td>
+
+                                    <td>
+
+                                        <strong>
+                                            <%= item.customerName %>
+                                        </strong>
+
+                                        <br>
+
+                                        <small>
+                                            <%= item.customerId %>
+                                        </small>
+
+                                    </td>
+
+                                    <td>
+
+                                        <span class="report-status report-loyalty-<%= item.transactionType %>">
+
+                                            <%= loyaltyLabels[item.transactionType] || item.transactionType %>
+
+                                        </span>
+
+                                    </td>
+
+                                    <td>
+                                        <%= number(item.previousBalance) %>
+                                    </td>
+
+                                    <td class="<%= item.pointsChange < 0 ? 'report-negative' : item.pointsChange > 0 ? 'report-positive' : '' %>">
+
+                                        <%= signedNumber(item.pointsChange) %>
+
+                                    </td>
+
+                                    <td>
+                                        <strong>
+                                            <%= number(item.newBalance) %>
+                                        </strong>
+                                    </td>
+
+                                    <td>
+                                        <%= money(item.discountAmount) %>
+                                    </td>
+
+                                    <td class="report-id-cell">
+                                        <%= item.returnId || item.saleId || "—" %>
+                                    </td>
+
+                                    <td>
+                                        <%= item.performedBy || "—" %>
+                                    </td>
+
+                                    <td>
+                                        <%= item.description || "—" %>
+                                    </td>
+
+                                </tr>
+
+                            <% }); %>
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </section>
+
+
+            <!-- =====================================
+                 REPORT FOOTER
+            ====================================== -->
+
+            <div class="report-footer">
+
+                <p>
+                    Small Mart Automation — Customers &amp; Loyalty Report
+                </p>
+
+                <small>
+
+                    Generated:
+                    <%= displayDateTime(report.generatedAt) %>
+
+                    | Currency: CAD
+
+                    | Time zone: America/Toronto
+
+                </small>
+
+            </div>
+
+        </div>
+
+    </main>
+
+</div>
+
+
+<!-- =====================================
+     SAFE CHART DATA
+====================================== -->
+
+<script type="application/json" id="reportChartData"><%- JSON.stringify(chartData).replace(/</g, "\\u003c").replace(/>/g, "\\u003e").replace(/&/g, "\\u0026") %></script>
+
+
+<!-- =====================================
+     JAVASCRIPT LIBRARIES
+====================================== -->
+
+<script src="/js/vendor/chart.umd.js"></script>
+
+<script src="/js/reports.js"></script>
+
+</body>
+
+</html>

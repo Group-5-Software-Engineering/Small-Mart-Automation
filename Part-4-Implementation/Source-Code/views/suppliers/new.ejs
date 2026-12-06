@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Add Supplier | Small Mart</title>
+
+    <link rel="stylesheet" href="/css/dashboard.css">
+    <link rel="stylesheet" href="/css/products.css">
+    <link rel="stylesheet" href="/css/suppliers.css">
+</head>
+
+<body>
+
+<div class="app-layout">
+
+    <%- include("../partials/sidebar") %>
+
+    <main class="main-area">
+
+        <%- include("../partials/header") %>
+
+        <div class="page-content">
+
+            <div class="supplier-heading">
+
+                <div>
+                    <h1>Register New Supplier</h1>
+
+                    <p>
+                        Add supplier details and associate
+                        products for future purchase orders.
+                    </p>
+                </div>
+
+                <a href="/suppliers"
+                   class="supplier-btn supplier-secondary">
+                    Back to Suppliers
+                </a>
+
+            </div>
+
+            <%- include("form", {
+                formAction: "/suppliers",
+                submitLabel: "Register Supplier"
+            }) %>
+
+        </div>
+
+    </main>
+
+</div>
+
+</body>
+</html>

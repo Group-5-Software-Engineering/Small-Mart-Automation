@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Receive Shipment | Small Mart Automation</title>
+
+    <link rel="stylesheet" href="/css/dashboard.css">
+    <link rel="stylesheet" href="/css/products.css">
+    <link rel="stylesheet" href="/css/purchases.css">
+</head>
+
+<body>
+
+<%
+    const today = new Date().toISOString().slice(0, 10);
+
+    const previousItems = Array.isArray(formData?.items)
+        ? formData.items
+        : [];
+
+    const money = value =>
+        Number(value || 0).toLocaleString("en-CA", {
+            style: "currency",
+            currency: "CAD"
+        });
+
+    const formatDate = value =>
+        value
+            ? new Date(value).toLocaleDateString("en-CA", {
+                timeZone: "UTC"
+            })
+            : "Not specified";
+%>
+
+<div class="app-layout">
+
+    <%- include("../partials/sidebar") %>
+
+    <main class="main-area">
+
+        <%- include("../partials/header") %>
+
+        <div class="page-content">
+
+            <!-- PAGE HEADING -->
+
+            <div class="purchase-heading">
+
+                <div>
+                    <h1>Receive Purchase Order Shipment</h1>
+
+                    <p>
+                        Receive supplier products and update
+                        store inventory.
+                    </p>
+                </div>
+
+                <a href="/purchases/<%= order._id %>"
+                   class="purchase-btn purchase-btn-secondary">
+
+                    Back to Order Details
+
+                </a>
+
+            </div>
+
+            <!-- SERVER ERROR -->
+
+            <% if (error) { %>
+
+                <div class="purchase-alert purchase-alert-error">
+                    <%= error %>
+                </div>
+
+            <% } %>
+
+            <!-- CLIENT ERROR -->
+
+            <div id="shipmentFormError"
+                 class="purchase-alert purchase-alert-error"
+                 hidden>
+            </div>
+
+            <!-- PURCHASE ORDER INFORMATION -->
+
+            <section class="purchase-panel">
+
+                <div class="purchase-section-heading">
+
+                    <div class="purchase-panel-heading">
+
+                        <h2>Purchase Order Information</h2>
+
+                        <p>
+                            Verify the supplier and order
+                            before receiving products.
+                        </p>
+
+                    </div>
+
+                    <span class="purchase-badge <%= order.status %>">
+                        <%= statusLabels[order.status] %>
+                    </span>
+
+                </div>
+
+                <div class="purchase-detail-grid">
+
+                    <div class="purchase-detail-field">
+                        <span>Purchase Order ID</span>
+                        <strong><%= order.purchaseOrderId %></strong>
+                    </div>
+
+                    <div class="purchase-detail-field">
+                        <span>Supplier</span>
+                        <strong><%= order.supplierName %></strong>
+                    </div>
+
+                    <div class="purchase-detail-field">
+                        <span>Expected Delivery</span>
+                        <strong>
+                            <%= formatDate(order.expectedDeliveryDate) %>
+                        </strong>
+                    </div>
+
+                    <div class="purchase-detail-field">
+                        <span>Receiving Employee</span>
+                        <strong><%= user.name %></strong>
+                    </div>
+
+                    <div class="purchase-detail-field">
+                        <span>Current Status</span>
+                        <strong>
+                            <%= statusLabels[order.status] %>
+                        </strong>
+                    </div>
+
+                    <div class="purchase-detail-field">
+                        <span>Total Purchase Cost</span>
+                        <strong><%= money(order.totalCost) %></strong>
+                    </div>
+
+                </div>
+
+            </section>
+
+            <!-- SHIPMENT STATISTICS -->
+
+            <div class="purchase-stats">
+
+                <div class="purchase-stat stat-blue">
+
+                    <span class="stat-label">
+                        Total Ordered Units
+                    </span>
+
+                    <h2><%= totalOrdered %></h2>
+
+                    <p>Original order quantity</p>
+
+                </div>
+
+                <div class="purchase-stat stat-green">
+
+                    <span class="stat-label">
+                        Previously Received
+                    </span>
+
+                    <h2><%= totalReceived %></h2>
+
+                    <p>Units already delivered</p>
+
+                </div>
+
+                <div class="purchase-stat stat-orange">
+
+                    <span class="stat-label">
+                        Outstanding Units
+                    </span>
+
+                    <h2><%= outstanding %></h2>
+
+                    <p>Units awaiting delivery</p>
+
+                </div>
+
+                <div class="purchase-stat stat-purple">
+
+                    <span class="stat-label">
+                        Remaining Products
+                    </span>
+
+                    <h2><%= remainingItems.length %></h2>
+
+                    <p>Products awaiting delivery</p>
+
+                </div>
+
+            </div>
+
+            <!-- RECEIVING FORM -->
+
+            <form
+                action="/purchases/<%= order._id %>/receive"
+                method="POST"
+                id="shipmentReceiveForm"
+                data-total-ordered="<%= totalOrdered %>"
+                data-total-received="<%= totalReceived %>"
+                data-outstanding="<%= outstanding %>">
+
+                <section class="purchase-panel">
+
+                    <div class="purchase-panel-heading">
+
+                        <h2>Products to Receive</h2>
+
+                        <p>
+                            Select the products included in
+                            the current supplier shipment.
+                        </p>
+
+                    </div>
+
+                    <div class="purchase-information">
+
+                        <strong>Receiving Instructions:</strong>
+
+                        Select only the products physically received.
+                        Enter the delivered quantity, a unique batch ID,
+                        and an expiry date where applicable.
+
+                        Partial shipments are supported.
+
+                    </div>
+
+                    <!-- QUICK SELECTION BUTTONS -->
+
+                    <div class="shipment-selection-actions">
+
+                        <button
+                            type="button"
+                            id="selectAllShipmentItems"
+                            class="purchase-btn purchase-btn-secondary">
+
+                            Select All Products
+
+                        </button>
+
+                        <button
+                            type="button"
+                            id="clearShipmentItems"
+                            class="purchase-btn purchase-btn-secondary">
+
+                            Clear Selection
+
+                        </button>
+
+                        <button
+                            type="button"
+                            id="fillRemainingQuantities"
+                            class="purchase-btn purchase-btn-primary">
+
+                            Fill Remaining Quantities
+
+                        </button>
+
+                    </div>
+
+                    <!-- REMAINING PRODUCT TABLE -->
+
+                    <div class="purchase-table-wrapper">
+
+                        <table class="purchase-table shipment-table">
+
+                            <thead>
+
+                                <tr>
+                                    <th>Select</th>
+                                    <th>Product</th>
+                                    <th>Ordered</th>
+                                    <th>Received</th>
+                                    <th>Remaining</th>
+                                    <th>Receive Now</th>
+                                    <th>Batch ID</th>
+                                    <th>Expiry Date</th>
+                                </tr>
+
+                            </thead>
+
+                            <tbody>
+
+                                <% remainingItems.forEach((item, index) => {
+
+                                    const previous = previousItems.find(
+                                        record =>
+                                            String(record.orderItemId) ===
+                                            String(item._id)
+                                    );
+
+                                    const selected = Boolean(previous);
+                                %>
+
+                                    <tr
+                                        class="shipment-item-row"
+                                        data-remaining="<%= item.remainingQuantity %>"
+                                        data-product-name="<%= item.productName %>">
+
+                                        <!-- SELECT PRODUCT -->
+
+                                        <td>
+
+                                            <input
+                                                type="checkbox"
+                                                class="shipment-checkbox"
+                                                name="items[<%= index %>][selected]"
+                                                value="on"
+                                                aria-label="Receive <%= item.productName %>"
+                                                <%= selected ? 'checked' : '' %>>
+
+                                            <input
+                                                type="hidden"
+                                                name="items[<%= index %>][orderItemId]"
+                                                value="<%= item._id %>">
+
+                                        </td>
+
+                                        <!-- PRODUCT INFORMATION -->
+
+                                        <td>
+
+                                            <div class="purchase-product-cell">
+
+                                                <% if (item.product?.image) { %>
+
+                                                    <img
+                                                        src="<%= item.product.image %>"
+                                                        alt="<%= item.productName %>"
+                                                        class="purchase-product-thumbnail"
+                                                        onerror="this.hidden=true">
+
+                                                <% } %>
+
+                                                <div>
+
+                                                    <strong>
+                                                        <%= item.productName %>
+                                                    </strong>
+
+                                                    <small class="shipment-sku">
+                                                        <%= item.sku %>
+                                                    </small>
+
+                                                    <small class="shipment-sku">
+                                                        Current stock:
+                                                        <%= item.product?.quantity ?? "Unavailable" %>
+                                                    </small>
+
+                                                </div>
+
+                                            </div>
+
+                                        </td>
+
+                                        <!-- ORDER QUANTITIES -->
+
+                                        <td>
+                                            <%= item.orderedQuantity %>
+                                        </td>
+
+                                        <td class="purchase-received-text">
+                                            <%= item.receivedQuantity %>
+                                        </td>
+
+                                        <td class="purchase-outstanding-text">
+                                            <%= item.remainingQuantity %>
+                                        </td>
+
+                                        <!-- RECEIVE QUANTITY -->
+
+                                        <td>
+
+                                            <input
+                                                type="number"
+                                                class="shipment-quantity"
+                                                name="items[<%= index %>][quantity]"
+                                                min="1"
+                                                max="<%= item.remainingQuantity %>"
+                                                step="1"
+                                                value="<%= previous?.quantity ?? '' %>"
+                                                placeholder="Quantity"
+                                                aria-label="Received quantity"
+                                                <%= selected ? 'required' : 'disabled' %>>
+
+                                        </td>
+
+                                        <!-- BATCH ID -->
+
+                                        <td>
+
+                                            <input
+                                                type="text"
+                                                class="shipment-batch-id"
+                                                name="items[<%= index %>][batchId]"
+                                                maxlength="100"
+                                                value="<%= previous?.batchId || '' %>"
+                                                placeholder="Unique batch ID"
+                                                aria-label="Batch ID"
+                                                <%= selected ? 'required' : 'disabled' %>>
+
+                                        </td>
+
+                                        <!-- EXPIRY DATE -->
+
+                                        <td>
+
+                                            <input
+                                                type="date"
+                                                class="shipment-expiry-date"
+                                                name="items[<%= index %>][expiryDate]"
+                                                min="<%= today %>"
+                                                value="<%= previous?.expiryDate || '' %>"
+                                                aria-label="Expiry date"
+                                                <%= selected ? '' : 'disabled' %>>
+
+                                            <small class="purchase-help-text">
+                                                Optional
+                                            </small>
+
+                                        </td>
+
+                                    </tr>
+
+                                <% }); %>
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                </section>
+
+                <!-- RECEIVING SUMMARY -->
+
+                <section class="purchase-panel">
+
+                    <div class="purchase-panel-heading">
+
+                        <h2>Shipment Summary</h2>
+
+                        <p>
+                            Review the inventory changes
+                            before confirming the shipment.
+                        </p>
+
+                    </div>
+
+                    <div class="purchase-summary">
+
+                        <div class="purchase-summary-row">
+
+                            <span>Selected Products</span>
+
+                            <strong id="shipmentSelectedProducts">
+                                0
+                            </strong>
+
+                        </div>
+
+                        <div class="purchase-summary-row">
+
+                            <span>Units Previously Received</span>
+
+                            <strong>
+                                <%= totalReceived %>
+                            </strong>
+
+                        </div>
+
+                        <div class="purchase-summary-row">
+
+                            <span>Units in Current Shipment</span>
+
+                            <strong id="shipmentCurrentUnits">
+                                0
+                            </strong>
+
+                        </div>
+
+                        <div class="purchase-summary-row">
+
+                            <span>Total Received After Shipment</span>
+
+                            <strong id="shipmentProjectedReceived">
+                                <%= totalReceived %>
+                            </strong>
+
+                        </div>
+
+                        <div class="purchase-summary-row">
+
+                            <span>Remaining After Shipment</span>
+
+                            <strong id="shipmentProjectedRemaining">
+                                <%= outstanding %>
+                            </strong>
+
+                        </div>
+
+                        <div class="purchase-summary-total">
+
+                            <span>Expected Order Status</span>
+
+                            <strong
+                                id="shipmentProjectedStatus"
+                                class="shipment-status-text">
+
+                                <%= statusLabels[order.status] %>
+
+                            </strong>
+
+                        </div>
+
+                    </div>
+
+                    <!-- PROJECTED PROGRESS -->
+
+                    <div class="purchase-detail-progress">
+
+                        <div class="purchase-detail-progress-label">
+
+                            <span>Projected Delivery Progress</span>
+
+                            <strong id="shipmentProgressText">
+
+                                <%= totalOrdered > 0
+                                    ? Math.round(
+                                        totalReceived /
+                                        totalOrdered * 100
+                                    )
+                                    : 0 %>%
+
+                            </strong>
+
+                        </div>
+
+                        <progress
+                            id="shipmentProgressBar"
+                            class="purchase-progress-native purchase-large-progress"
+                            value="<%= totalReceived %>"
+                            max="<%= totalOrdered || 1 %>"
+                            aria-label="Projected delivery progress">
+                        </progress>
+
+                    </div>
+
+                    <div class="purchase-alert purchase-alert-warning">
+
+                        <strong>Important:</strong>
+
+                        Confirming this shipment will update product
+                        quantities, create stock batches, record stock
+                        movements and update the purchase order status.
+
+                        Verify the delivered quantities before submitting.
+
+                    </div>
+
+                    <!-- FORM ACTIONS -->
+
+                    <div class="purchase-form-actions">
+
+                        <a href="/purchases/<%= order._id %>"
+                           class="purchase-btn purchase-btn-secondary">
+
+                            Cancel
+
+                        </a>
+
+                        <button
+                            type="submit"
+                            id="confirmShipmentButton"
+                            class="purchase-btn purchase-btn-primary"
+                            disabled>
+
+                            Confirm Shipment
+
+                        </button>
+
+                    </div>
+
+                </section>
+
+            </form>
+
+        </div>
+
+    </main>
+
+</div>
+
+<script src="/js/purchases.js" defer></script>
+
+</body>
+</html>

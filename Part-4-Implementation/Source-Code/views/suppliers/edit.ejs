@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Edit Supplier | Small Mart</title>
+
+    <link rel="stylesheet" href="/css/dashboard.css">
+    <link rel="stylesheet" href="/css/products.css">
+    <link rel="stylesheet" href="/css/suppliers.css">
+</head>
+
+<body>
+
+<div class="app-layout">
+
+    <%- include("../partials/sidebar") %>
+
+    <main class="main-area">
+
+        <%- include("../partials/header") %>
+
+        <div class="page-content">
+
+            <div class="supplier-heading">
+
+                <div>
+                    <h1>Edit Supplier</h1>
+
+                    <p>
+                        Update information for
+                        <%= supplier.name %>.
+                    </p>
+                </div>
+
+                <a href="/suppliers"
+                   class="supplier-btn supplier-secondary">
+                    Back to Suppliers
+                </a>
+
+            </div>
+
+            <div class="supplier-panel">
+
+                <div class="supplier-detail-grid">
+
+                    <div>
+                        <span>Supplier ID</span>
+                        <strong>
+                            <%= supplier.supplierId %>
+                        </strong>
+                    </div>
+
+                    <div>
+                        <span>Current Status</span>
+
+                        <strong>
+                            <%= supplier.status === "active"
+                                ? "Active"
+                                : "Inactive" %>
+                        </strong>
+                    </div>
+
+                </div>
+
+            </div>
+
+            <%- include("form", {
+                formAction: "/suppliers/" +
+                    supplier._id +
+                    "?_method=PUT",
+
+                submitLabel: "Save Changes"
+            }) %>
+
+        </div>
+
+    </main>
+
+</div>
+
+</body>
+</html>

@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Edit Employee | Small Mart Automation</title>
+
+    <link rel="stylesheet" href="/css/dashboard.css">
+
+    <link rel="stylesheet" href="/css/products.css">
+
+    <link rel="stylesheet" href="/css/employees.css">
+
+</head>
+
+<body>
+
+<%
+    const employeeRole =
+        employee.role?.name || "unknown";
+
+    const initials =
+        employee.name
+            .trim()
+            .split(/\s+/)
+            .slice(0, 2)
+            .map(part =>
+                part.charAt(0).toUpperCase()
+            )
+            .join("");
+
+    // Always preserve the actual role when
+    // the manager edits their own account.
+
+    const editFormData = {
+        ...formData,
+
+        roleId: isSelf
+            ? String(employee.role._id)
+            : formData.roleId
+    };
+%>
+
+<div class="app-layout">
+
+    <%- include("../partials/sidebar") %>
+
+    <main class="main-area">
+
+        <%- include("../partials/header") %>
+
+        <div class="page-content">
+
+            <!-- =====================================
+                 PAGE HEADING
+            ====================================== -->
+
+            <div class="employee-page-heading">
+
+                <div>
+
+                    <h2>Edit Employee</h2>
+
+                    <p>
+
+                        Update employee information
+                        and access permissions.
+
+                    </p>
+
+                </div>
+
+                <a href="/employees"
+                   class="emp-btn emp-btn-secondary">
+
+                    &larr; Back to Employees
+
+                </a>
+
+            </div>
+
+            <!-- =====================================
+                 ERROR MESSAGE
+            ====================================== -->
+
+            <% if (error) { %>
+
+                <div class="emp-alert emp-alert-error"
+                     role="alert">
+
+                    <strong>
+                        Employee update unsuccessful.
+                    </strong>
+
+                    <p><%= error %></p>
+
+                </div>
+
+            <% } %>
+
+            <!-- =====================================
+                 EMPLOYEE PROFILE SUMMARY
+            ====================================== -->
+
+            <section class="employee-panel">
+
+                <div class="employee-edit-summary">
+
+                    <div class="employee-avatar
+                                employee-avatar-large
+                                avatar-<%= employeeRole %>">
+
+                        <%= initials %>
+
+                    </div>
+
+                    <div class="employee-edit-profile">
+
+                        <h3>
+
+                            <%= employee.name %>
+
+                            <% if (isSelf) { %>
+
+                                <span class="employee-you-label">
+                                    You
+                                </span>
+
+                            <% } %>
+
+                        </h3>
+
+                        <p><%= employee.email %></p>
+
+                        <div class="employee-edit-badges">
+
+                            <span class="employee-role-badge
+                                         role-<%= employeeRole %>">
+
+                                <%= roleLabels[employeeRole]
+                                    || "Unknown" %>
+
+                            </span>
+
+                            <span class="employee-status-badge
+                                         employee-status-<%= employee.status %>">
+
+                                <%= employee.status === "active"
+                                    ? "Active"
+                                    : "Inactive" %>
+
+                            </span>
+
+                        </div>
+
+                    </div>
+
+                    <div class="employee-edit-date">
+
+                        <span>Registered On</span>
+
+                        <strong>
+
+                            <%= employee.createdAt
+                                ? new Date(employee.createdAt)
+                                    .toLocaleDateString(
+                                        "en-CA",
+                                        {
+                                            timeZone:
+                                                "America/Toronto"
+                                        }
+                                    )
+                                : "N/A" %>
+
+                        </strong>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+            <!-- =====================================
+                 OWN ACCOUNT PROTECTION
+            ====================================== -->
+
+            <% if (isSelf) { %>
+
+                <div class="employee-security-notice">
+
+                    <h4>Protected Manager Account</h4>
+
+                    <p>
+
+                        You are currently editing your
+                        own account.
+
+                        You may update your name, email
+                        address and phone number.
+
+                        However, you cannot change
+                        your own role.
+
+                    </p>
+
+                </div>
+
+            <% } %>
+
+            <!-- =====================================
+                 EDIT EMPLOYEE FORM
+            ====================================== -->
+
+            <section class="employee-panel">
+
+                <div class="employee-panel-heading">
+
+                    <h3>Update Employee Information</h3>
+
+                    <p>
+
+                        Modify the required information
+                        and click Save Changes.
+
+                    </p>
+
+                </div>
+
+                <%- include("form", {
+
+                    mode: "edit",
+
+                    formAction:
+                        "/employees/" +
+                        employee._id +
+                        "?_method=PUT",
+
+                    cancelUrl: "/employees",
+
+                    formData: editFormData,
+
+                    roles: roles,
+
+                    roleLabels: roleLabels,
+
+                    isSelf: isSelf
+
+                }) %>
+
+            </section>
+
+            <!-- =====================================
+                 PASSWORD INFORMATION
+            ====================================== -->
+
+            <section class="employee-panel">
+
+                <div class="employee-panel-heading">
+
+                    <h3>Account Password</h3>
+
+                    <p>
+
+                        Password management is handled
+                        separately from employee
+                        information updates.
+
+                    </p>
+
+                </div>
+
+                <div class="employee-password-section">
+
+                    <div>
+
+                        <h4>Existing Password</h4>
+
+                        <p>
+
+                            The employee's current password
+                            will remain unchanged when you
+                            save this form.
+
+                            Passwords cannot be viewed
+                            or retrieved from this page.
+
+                        </p>
+
+                    </div>
+
+                    <% if (!isSelf) { %>
+
+                        <a href="/employees/<%= employee._id %>/password"
+                           class="emp-btn emp-btn-warning">
+
+                            Reset Password
+
+                        </a>
+
+                    <% } else { %>
+
+                        <span class="employee-protected-label">
+
+                            Protected Account
+
+                        </span>
+
+                    <% } %>
+
+                </div>
+
+            </section>
+
+            <!-- =====================================
+                 IMPORTANT INFORMATION
+            ====================================== -->
+
+            <div class="employee-security-notice">
+
+                <h4>Important Information</h4>
+
+                <p>
+
+                    Updating employee information
+                    does not delete existing sales,
+                    returns, inventory movements,
+                    purchase orders or other records
+                    associated with the employee.
+
+                    Changing an employee's role
+                    changes their system permissions.
+
+                    Ensure the assigned role matches
+                    their responsibilities.
+
+                </p>
+
+            </div>
+
+        </div>
+
+    </main>
+
+</div>
+
+</body>
+
+</html>

@@ -1,0 +1,1206 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Returns Management | Small Mart Automation</title>
+
+    <link rel="stylesheet" href="/css/dashboard.css">
+    <link rel="stylesheet" href="/css/products.css">
+    <link rel="stylesheet" href="/css/returns.css">
+
+</head>
+
+<body>
+
+<%
+
+    // ==========================================
+    // FORMATTING HELPERS
+    // ==========================================
+
+    const formatMoney = amount =>
+
+        "$" + Number(amount ?? 0).toFixed(2);
+
+    const formatPoints = points =>
+
+        Number(points ?? 0).toLocaleString("en-CA");
+
+    const formatSignedPoints = points =>
+
+        points > 0
+
+            ? "+" + formatPoints(points)
+
+            : formatPoints(points);
+
+
+    // ==========================================
+    // LOYALTY STATISTICS
+    // ==========================================
+
+    const memberReturns =
+        stats.memberReturns ?? 0;
+
+    const guestReturns =
+        stats.guestReturns ?? 0;
+
+    const totalDiscountReturned =
+        stats.totalDiscountReturned ?? 0;
+
+    const totalPointsReversed =
+        stats.totalPointsReversed ?? 0;
+
+    const totalPointsRestored =
+        stats.totalPointsRestored ?? 0;
+
+    const netPointsAdjustment =
+        stats.netPointsAdjustment ?? 0;
+
+    const unconfirmedMemberReturns =
+        stats.unconfirmedMemberReturns ?? 0;
+
+%>
+
+<div class="app-layout">
+
+    <%- include("../partials/sidebar") %>
+
+    <main class="main-area">
+
+        <%- include("../partials/header") %>
+
+        <div class="page-content">
+
+
+            <!-- ==================================
+                 PAGE HEADING
+            =================================== -->
+
+            <div class="page-heading">
+
+                <div>
+
+                    <h1>Returns Management</h1>
+
+                    <p>
+
+                        Manage customer returns, refunds,
+                        inventory restoration and loyalty
+                        point adjustments.
+
+                    </p>
+
+                </div>
+
+                <a href="/returns/history"
+                   class="btn-secondary">
+
+                    Return History
+
+                </a>
+
+            </div>
+
+
+            <!-- ==================================
+                 RETURN STATISTICS
+            =================================== -->
+
+            <div class="return-stats">
+
+
+                <!-- TOTAL RETURNS -->
+
+                <div class="return-stat">
+
+                    <span>Total Returns</span>
+
+                    <h2>
+
+                        <%= stats.totalReturns %>
+
+                    </h2>
+
+                    <small>
+
+                        Completed transactions
+
+                    </small>
+
+                </div>
+
+
+                <!-- TOTAL REFUNDS -->
+
+                <div class="return-stat">
+
+                    <span>Total Refunds</span>
+
+                    <h2>
+
+                        <%= formatMoney(
+                            stats.totalRefunds
+                        ) %>
+
+                    </h2>
+
+                    <small>
+
+                        Including refunded tax
+
+                    </small>
+
+                </div>
+
+
+                <!-- RETURNED ITEMS -->
+
+                <div class="return-stat">
+
+                    <span>Returned Items</span>
+
+                    <h2>
+
+                        <%= stats.totalItems %>
+
+                    </h2>
+
+                    <small>
+
+                        Total returned units
+
+                    </small>
+
+                </div>
+
+
+                <!-- RESTOCKED ITEMS -->
+
+                <div class="return-stat">
+
+                    <span>Restocked Items</span>
+
+                    <h2 class="return-positive-points">
+
+                        <%= stats.restockedItems %>
+
+                    </h2>
+
+                    <small>
+
+                        Restored to sellable inventory
+
+                    </small>
+
+                </div>
+
+            </div>
+
+
+            <!-- ==================================
+                 ADDITIONAL REFUND STATISTICS
+            =================================== -->
+
+            <div class="return-dashboard-extra-stats">
+
+
+                <div class="return-dashboard-extra-card">
+
+                    <span>
+
+                        Refund Subtotal
+
+                    </span>
+
+                    <strong>
+
+                        <%= formatMoney(
+                            stats.totalRefundSubtotal
+                        ) %>
+
+                    </strong>
+
+                    <small>
+
+                        Net refunded amount before tax
+
+                    </small>
+
+                </div>
+
+
+                <div class="return-dashboard-extra-card">
+
+                    <span>
+
+                        Refunded Tax
+
+                    </span>
+
+                    <strong>
+
+                        <%= formatMoney(
+                            stats.totalRefundTax
+                        ) %>
+
+                    </strong>
+
+                    <small>
+
+                        Tax included in refunds
+
+                    </small>
+
+                </div>
+
+
+                <div class="return-dashboard-extra-card">
+
+                    <span>
+
+                        Non-Restocked Items
+
+                    </span>
+
+                    <strong class="return-negative-points">
+
+                        <%= stats.nonRestockedItems %>
+
+                    </strong>
+
+                    <small>
+
+                        Items not restored to sellable stock
+
+                    </small>
+
+                </div>
+
+            </div>
+
+
+            <!-- ==================================
+                 ERROR MESSAGE
+            =================================== -->
+
+            <% if (error) { %>
+
+                <div class="return-error" role="alert">
+
+                    <%= error %>
+
+                </div>
+
+            <% } %>
+
+
+            <!-- ==================================
+                 ORIGINAL SALE SEARCH
+            =================================== -->
+
+            <section class="return-section">
+
+                <h2>Find Original Sale</h2>
+
+                <p>
+
+                    Enter the original sale ID printed
+                    on the customer's purchase receipt.
+
+                </p>
+
+                <form action="/returns/search"
+                      method="GET"
+                      class="return-search-form">
+
+                    <div class="form-group">
+
+                        <label for="saleId">
+
+                            Original Sale ID
+
+                        </label>
+
+                        <input type="text"
+                               id="saleId"
+                               name="saleId"
+                               value="<%= saleId %>"
+                               placeholder="Enter original sale ID"
+                               maxlength="200"
+                               required>
+
+                    </div>
+
+                    <button type="submit"
+                            class="btn-primary">
+
+                        Search Sale
+
+                    </button>
+
+                </form>
+
+                <div class="return-dashboard-search-help">
+
+                    <strong>
+
+                        Cannot find the sale ID?
+
+                    </strong>
+
+                    <p>
+
+                        Open Sales History to locate the
+                        original purchase transaction.
+
+                    </p>
+
+                    <a href="/sales"
+                       class="return-link">
+
+                        Open Sales History
+
+                    </a>
+
+                </div>
+
+            </section>
+
+
+            <!-- ==================================
+                 CUSTOMER AND LOYALTY OVERVIEW
+            =================================== -->
+
+            <section class="return-section">
+
+                <div class="return-section-heading">
+
+                    <h2>
+
+                        Customer and Loyalty Overview
+
+                    </h2>
+
+                    <a href="/customers">
+
+                        Customer Management
+
+                    </a>
+
+                </div>
+
+                <p class="return-history-note">
+
+                    Review customer return transactions
+                    and historical loyalty adjustments.
+
+                </p>
+
+                <div class="return-history-loyalty-stats">
+
+
+                    <!-- REGISTERED CUSTOMER RETURNS -->
+
+                    <div class="return-history-loyalty-card">
+
+                        <span>
+
+                            Registered Customer Returns
+
+                        </span>
+
+                        <strong>
+
+                            <%= memberReturns %>
+
+                        </strong>
+
+                        <small>
+
+                            Returns linked to loyalty members
+
+                        </small>
+
+                        <a href="/returns/history?customerType=member"
+                           class="return-link">
+
+                            View Member Returns
+
+                        </a>
+
+                    </div>
+
+
+                    <!-- GUEST CUSTOMER RETURNS -->
+
+                    <div class="return-history-loyalty-card">
+
+                        <span>
+
+                            Guest Customer Returns
+
+                        </span>
+
+                        <strong>
+
+                            <%= guestReturns %>
+
+                        </strong>
+
+                        <small>
+
+                            Returns without loyalty membership
+
+                        </small>
+
+                        <a href="/returns/history?customerType=guest"
+                           class="return-link">
+
+                            View Guest Returns
+
+                        </a>
+
+                    </div>
+
+
+                    <!-- ORIGINAL DISCOUNT PORTIONS -->
+
+                    <div class="return-history-loyalty-card">
+
+                        <span>
+
+                            Original Discount Portions
+
+                        </span>
+
+                        <strong class="return-history-discount">
+
+                            <%= formatMoney(
+                                totalDiscountReturned
+                            ) %>
+
+                        </strong>
+
+                        <small>
+
+                            Original discounts excluded
+                            from monetary refunds
+
+                        </small>
+
+                    </div>
+
+
+                    <!-- EARNED POINTS REVERSED -->
+
+                    <div class="return-history-loyalty-card">
+
+                        <span>
+
+                            Earned Points Reversed
+
+                        </span>
+
+                        <strong class="return-negative-points">
+
+                            <%= formatSignedPoints(
+                                -totalPointsReversed
+                            ) %>
+
+                        </strong>
+
+                        <small>
+
+                            Purchase points deducted
+                            following returns
+
+                        </small>
+
+                    </div>
+
+
+                    <!-- REDEEMED POINTS RESTORED -->
+
+                    <div class="return-history-loyalty-card">
+
+                        <span>
+
+                            Redeemed Points Restored
+
+                        </span>
+
+                        <strong class="return-positive-points">
+
+                            <%= formatSignedPoints(
+                                totalPointsRestored
+                            ) %>
+
+                        </strong>
+
+                        <small>
+
+                            Previously redeemed points
+                            credited back to customers
+
+                        </small>
+
+                    </div>
+
+
+                    <!-- NET POINTS ADJUSTMENT -->
+
+                    <div class="return-history-loyalty-card">
+
+                        <span>
+
+                            Net Points Adjustment
+
+                        </span>
+
+                        <strong class="<%= netPointsAdjustment < 0
+
+                            ? 'return-negative-points'
+
+                            : netPointsAdjustment > 0
+
+                                ? 'return-positive-points'
+
+                                : '' %>">
+
+                            <%= formatSignedPoints(
+                                netPointsAdjustment
+                            ) %>
+
+                        </strong>
+
+                        <small>
+
+                            Restored points minus
+                            reversed points
+
+                        </small>
+
+                    </div>
+
+                </div>
+
+
+                <!-- UNCONFIRMED LOYALTY WARNING -->
+
+                <% if (unconfirmedMemberReturns > 0) { %>
+
+                    <div class="return-history-warning">
+
+                        <strong>
+
+                            Loyalty Processing Notice
+
+                        </strong>
+
+                        <p>
+
+                            <%= unconfirmedMemberReturns %>
+                            registered customer return(s)
+                            have unconfirmed loyalty processing.
+
+                            These records are excluded from
+                            confirmed loyalty adjustment totals.
+
+                        </p>
+
+                    </div>
+
+                <% } %>
+
+                <p class="return-history-note">
+
+                    These statistics represent historical
+                    adjustments from completed returns.
+                    They do not represent customers'
+                    current loyalty balances.
+
+                </p>
+
+            </section>
+
+
+            <!-- ==================================
+                 RETURN PROCESSING INFORMATION
+            =================================== -->
+
+            <section class="return-section">
+
+                <h2>Return Processing Guidelines</h2>
+
+                <div class="return-dashboard-guidelines">
+
+
+                    <!-- REFUND CALCULATION -->
+
+                    <div class="return-dashboard-guide">
+
+                        <div class="return-guide-number">
+
+                            1
+
+                        </div>
+
+                        <div>
+
+                            <h3>
+
+                                Verify Original Purchase
+
+                            </h3>
+
+                            <p>
+
+                                Search for the original sale
+                                and verify the remaining
+                                returnable product quantities.
+
+                            </p>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- PRODUCT CONDITION -->
+
+                    <div class="return-dashboard-guide">
+
+                        <div class="return-guide-number">
+
+                            2
+
+                        </div>
+
+                        <div>
+
+                            <h3>
+
+                                Check Product Condition
+
+                            </h3>
+
+                            <p>
+
+                                Sellable products may be
+                                restored after inventory and
+                                batch verification. Damaged
+                                or expired products are not
+                                restored to sellable stock.
+
+                            </p>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- LOYALTY ADJUSTMENTS -->
+
+                    <div class="return-dashboard-guide">
+
+                        <div class="return-guide-number">
+
+                            3
+
+                        </div>
+
+                        <div>
+
+                            <h3>
+
+                                Adjust Loyalty Points
+
+                            </h3>
+
+                            <p>
+
+                                For registered customers,
+                                applicable earned points
+                                are reversed and eligible
+                                redeemed points are restored.
+
+                            </p>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- COMPLETE RETURN -->
+
+                    <div class="return-dashboard-guide">
+
+                        <div class="return-guide-number">
+
+                            4
+
+                        </div>
+
+                        <div>
+
+                            <h3>
+
+                                Complete Refund
+
+                            </h3>
+
+                            <p>
+
+                                Confirm the calculated refund
+                                and save the transaction.
+                                Print the refund receipt
+                                for the customer.
+
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <div class="return-dashboard-policy-note">
+
+                    <strong>
+
+                        Important:
+
+                    </strong>
+
+                    Refunds are calculated using the
+                    original purchase price, applicable
+                    discounts and original tax information.
+
+                    Loyalty points are adjusted separately
+                    from the monetary refund.
+
+                </div>
+
+            </section>
+
+
+            <!-- ==================================
+                 RECENT RETURNS
+            =================================== -->
+
+            <section class="return-section">
+
+                <div class="return-section-heading">
+
+                    <h2>
+
+                        Recent Returns
+
+                    </h2>
+
+                    <a href="/returns/history">
+
+                        View All Returns
+
+                    </a>
+
+                </div>
+
+                <p class="return-history-note">
+
+                    Showing the latest
+                    <%= recentReturns.length %>
+                    return transaction(s).
+
+                </p>
+
+
+                <% if (recentReturns.length === 0) { %>
+
+                    <div class="return-empty">
+
+                        <h3>
+
+                            No Return Transactions
+
+                        </h3>
+
+                        <p>
+
+                            Completed return transactions
+                            will appear here.
+
+                        </p>
+
+                    </div>
+
+                <% } else { %>
+
+                    <div class="return-table-wrapper">
+
+                        <table class="return-table return-dashboard-table">
+
+                            <thead>
+
+                                <tr>
+
+                                    <th>Return ID</th>
+
+                                    <th>Customer</th>
+
+                                    <th>Product</th>
+
+                                    <th>Quantity</th>
+
+                                    <th>Restocked</th>
+
+                                    <th>Refund</th>
+
+                                    <th>Points Reversed</th>
+
+                                    <th>Points Restored</th>
+
+                                    <th>Processed By</th>
+
+                                    <th>Date</th>
+
+                                    <th>Actions</th>
+
+                                </tr>
+
+                            </thead>
+
+                            <tbody>
+
+                                <% recentReturns.forEach(record => {
+
+                                    const isMember =
+                                        Boolean(record.customer);
+
+                                    const loyaltyProcessed =
+                                        record.loyaltyProcessed === true;
+
+                                    const quantity =
+                                        record.items.reduce(
+
+                                            (sum, item) =>
+                                                sum + item.quantity,
+
+                                            0
+
+                                        );
+
+                                    const restocked =
+                                        record.items.reduce(
+
+                                            (sum, item) =>
+                                                sum + item.restockedQuantity,
+
+                                            0
+
+                                        );
+
+                                    const pointsReversed =
+                                        record.loyaltyPointsReversed ?? 0;
+
+                                    const pointsRestored =
+                                        record.loyaltyPointsRestored ?? 0;
+
+                                %>
+
+                                    <tr>
+
+
+                                        <!-- RETURN ID -->
+
+                                        <td class="return-reference">
+
+                                            <%= record.returnId %>
+
+                                        </td>
+
+
+                                        <!-- CUSTOMER -->
+
+                                        <td class="return-history-customer-cell">
+
+                                            <% if (isMember) { %>
+
+                                                <strong>
+
+                                                    <%= record.customerName ||
+                                                        "Registered Customer" %>
+
+                                                </strong>
+
+                                                <small class="return-history-membership">
+
+                                                    <%= record.customerMembershipId ||
+                                                        "Membership ID unavailable" %>
+
+                                                </small>
+
+                                                <span class="return-history-member-badge">
+
+                                                    Loyalty Member
+
+                                                </span>
+
+                                            <% } else { %>
+
+                                                <strong>
+
+                                                    Guest Customer
+
+                                                </strong>
+
+                                                <span class="return-history-guest-badge">
+
+                                                    Guest
+
+                                                </span>
+
+                                            <% } %>
+
+                                        </td>
+
+
+                                        <!-- PRODUCTS -->
+
+                                        <td class="return-history-products">
+
+                                            <% record.items.forEach(item => { %>
+
+                                                <div>
+
+                                                    <strong>
+
+                                                        <%= item.productName %>
+
+                                                    </strong>
+
+                                                    <small>
+
+                                                        <%= item.sku %>
+
+                                                        ·
+
+                                                        Qty: <%= item.quantity %>
+
+                                                    </small>
+
+                                                    <small class="capitalize">
+
+                                                        <%= item.condition %>
+
+                                                    </small>
+
+                                                </div>
+
+                                            <% }); %>
+
+                                        </td>
+
+
+                                        <!-- QUANTITY -->
+
+                                        <td>
+
+                                            <%= quantity %>
+
+                                        </td>
+
+
+                                        <!-- RESTOCKED QUANTITY -->
+
+                                        <td>
+
+                                            <strong class="<%= restocked > 0
+                                                ? 'return-positive-points'
+                                                : '' %>">
+
+                                                <%= restocked %>
+
+                                            </strong>
+
+                                            /
+
+                                            <%= quantity %>
+
+                                        </td>
+
+
+                                        <!-- REFUND TOTAL -->
+
+                                        <td class="refund-amount return-money-cell">
+
+                                            <%= formatMoney(
+                                                record.refundTotal
+                                            ) %>
+
+                                        </td>
+
+
+                                        <!-- REVERSED POINTS -->
+
+                                        <td class="return-history-points-cell">
+
+                                            <% if (!isMember) { %>
+
+                                                <span class="return-history-no-points">
+
+                                                    —
+
+                                                </span>
+
+                                            <% } else if (!loyaltyProcessed) { %>
+
+                                                <span class="return-history-unconfirmed">
+
+                                                    Unconfirmed
+
+                                                </span>
+
+                                            <% } else { %>
+
+                                                <strong class="<%= pointsReversed > 0
+                                                    ? 'return-negative-points'
+                                                    : '' %>">
+
+                                                    <%= formatSignedPoints(
+                                                        -pointsReversed
+                                                    ) %>
+
+                                                </strong>
+
+                                            <% } %>
+
+                                        </td>
+
+
+                                        <!-- RESTORED POINTS -->
+
+                                        <td class="return-history-points-cell">
+
+                                            <% if (!isMember) { %>
+
+                                                <span class="return-history-no-points">
+
+                                                    —
+
+                                                </span>
+
+                                            <% } else if (!loyaltyProcessed) { %>
+
+                                                <span class="return-history-unconfirmed">
+
+                                                    Unconfirmed
+
+                                                </span>
+
+                                            <% } else { %>
+
+                                                <strong class="<%= pointsRestored > 0
+                                                    ? 'return-positive-points'
+                                                    : '' %>">
+
+                                                    <%= formatSignedPoints(
+                                                        pointsRestored
+                                                    ) %>
+
+                                                </strong>
+
+                                            <% } %>
+
+                                        </td>
+
+
+                                        <!-- EMPLOYEE -->
+
+                                        <td>
+
+                                            <%= record.processedBy?.name ||
+                                                "Unknown" %>
+
+                                        </td>
+
+
+                                        <!-- DATE -->
+
+                                        <td class="return-history-date">
+
+                                            <%= new Date(
+                                                record.createdAt
+                                            ).toLocaleString("en-CA", {
+
+                                                timeZone:
+                                                    "America/Toronto"
+
+                                            }) %>
+
+                                        </td>
+
+
+                                        <!-- ACTIONS -->
+
+                                        <td>
+
+                                            <div class="return-history-actions">
+
+                                                <a class="return-link"
+                                                   href="/returns/<%= record._id %>">
+
+                                                    Details
+
+                                                </a>
+
+                                                <a class="return-link"
+                                                   href="/returns/<%= record._id %>/receipt">
+
+                                                    Receipt
+
+                                                </a>
+
+                                            </div>
+
+                                        </td>
+
+                                    </tr>
+
+                                <% }); %>
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                    <p class="return-history-note">
+
+                        A dash (—) indicates that loyalty
+                        adjustments are not applicable
+                        to the transaction.
+
+                    </p>
+
+                <% } %>
+
+            </section>
+
+        </div>
+
+    </main>
+
+</div>
+
+</body>
+
+</html>

@@ -1,0 +1,1064 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Offline Synchronization | Small Mart Automation</title>
+
+    <link rel="stylesheet" href="/css/dashboard.css">
+
+    <link rel="stylesheet" href="/css/products.css">
+
+    <link rel="stylesheet" href="/css/offline.css">
+
+</head>
+
+<body>
+
+<div class="app-layout">
+
+    <!-- ======================================
+         SIDEBAR
+    ======================================= -->
+
+    <%- include("../partials/sidebar") %>
+
+
+    <main class="main-area">
+
+        <!-- ==================================
+             HEADER
+        =================================== -->
+
+        <%- include("../partials/header") %>
+
+
+        <div class="page-content">
+
+            <div class="offline-page">
+
+
+                <!-- ==========================
+                     PAGE HEADING
+                =========================== -->
+
+                <div class="offline-page-heading">
+
+                    <div>
+
+                        <h1>Offline Synchronization</h1>
+
+                        <p>
+                            Prepare pending sales and synchronize
+                            them when the server connection is restored.
+                        </p>
+
+                    </div>
+
+                    <a href="/sales/pos"
+                       class="offline-btn offline-btn-primary">
+
+                        Back to POS
+
+                    </a>
+
+                </div>
+
+
+                <!-- ==========================
+                     CONNECTION STATUS
+                =========================== -->
+
+                <section class="offline-connection-panel">
+
+                    <div class="offline-connection-info">
+
+                        <span id="connectionIndicator"
+                              class="connection-indicator checking">
+                        </span>
+
+                        <div>
+
+                            <h3 id="connectionTitle">
+
+                                Checking connection...
+
+                            </h3>
+
+                            <p id="connectionMessage">
+
+                                Checking server and database availability.
+
+                            </p>
+
+                            <small id="lastConnectionCheck">
+
+                                Last checked: Not yet checked
+
+                            </small>
+
+                        </div>
+
+                    </div>
+
+                    <button type="button"
+                            id="checkConnectionBtn"
+                            class="offline-btn offline-btn-secondary">
+
+                        Check Connection
+
+                    </button>
+
+                </section>
+
+
+                <!-- ==========================
+                     IMPORTANT INFORMATION
+                =========================== -->
+
+                <div class="offline-notice">
+
+                    <strong>Offline transaction policy</strong>
+
+                    <p>
+
+                        Pending sales are stored on this browser.
+                        They are not completed sales until synchronization
+                        succeeds.
+
+                        Only guest cash sales are supported.
+
+                        Do not collect payment or release products
+                        while a sale is pending. Review current prices
+                        and stock after reconnecting.
+
+                        Keep this page open during a server outage.
+
+                    </p>
+
+                </div>
+
+
+                <!-- ==========================
+                     NOTIFICATION MESSAGE
+                =========================== -->
+
+                <div id="offlineMessage"
+                     class="offline-message"
+                     role="status"
+                     aria-live="polite"
+                     hidden>
+
+                </div>
+
+
+                <!-- ==========================
+                     STATISTICS CARDS
+                =========================== -->
+
+                <div class="offline-stats-grid">
+
+
+                    <div class="offline-stat-card">
+
+                        <div class="offline-stat-icon orange">
+
+                            <svg width="24" height="24"
+                                 viewBox="0 0 24 24"
+                                 fill="none"
+                                 stroke="currentColor"
+                                 stroke-width="2">
+
+                                <circle cx="12" cy="12" r="9"/>
+
+                                <path d="M12 7v5l3 2"/>
+
+                            </svg>
+
+                        </div>
+
+                        <span>Pending Transactions</span>
+
+                        <h2 id="pendingCount">0</h2>
+
+                        <p>Saved on this browser</p>
+
+                    </div>
+
+
+                    <div class="offline-stat-card">
+
+                        <div class="offline-stat-icon green">
+
+                            <svg width="24" height="24"
+                                 viewBox="0 0 24 24"
+                                 fill="none"
+                                 stroke="currentColor"
+                                 stroke-width="2">
+
+                                <circle cx="12" cy="12" r="9"/>
+
+                                <path d="m8 12 3 3 5-6"/>
+
+                            </svg>
+
+                        </div>
+
+                        <span>Synchronized Transactions</span>
+
+                        <h2 id="synchronizedCount">
+
+                            <%= stats.totalSynchronized || 0 %>
+
+                        </h2>
+
+                        <p>Successfully recorded in MongoDB</p>
+
+                    </div>
+
+
+                    <div class="offline-stat-card">
+
+                        <div class="offline-stat-icon red">
+
+                            <svg width="24" height="24"
+                                 viewBox="0 0 24 24"
+                                 fill="none"
+                                 stroke="currentColor"
+                                 stroke-width="2">
+
+                                <path d="M12 3 2 21h20L12 3z"/>
+
+                                <path d="M12 9v5"/>
+
+                                <path d="M12 17h.01"/>
+
+                            </svg>
+
+                        </div>
+
+                        <span>Needs Review</span>
+
+                        <h2 id="reviewCount">0</h2>
+
+                        <p>Transactions requiring attention</p>
+
+                    </div>
+
+
+                    <div class="offline-stat-card">
+
+                        <div class="offline-stat-icon blue">
+
+                            <svg width="24" height="24"
+                                 viewBox="0 0 24 24"
+                                 fill="none"
+                                 stroke="currentColor"
+                                 stroke-width="2">
+
+                                <path d="M12 2v20"/>
+
+                                <path d="M17 6H9a4 4 0 0 0 0 8h6a4 4 0 0 1 0 8H7"
+                                      transform="translate(0,-2)"/>
+
+                            </svg>
+
+                        </div>
+
+                        <span>Synchronized Sales Amount</span>
+
+                        <h2 id="synchronizedAmount">
+
+                            $<%= Number(stats.totalSalesAmount || 0).toFixed(2) %>
+
+                        </h2>
+
+                        <p>Recorded sales before refunds</p>
+
+                    </div>
+
+                </div>
+
+
+                <!-- ==========================
+                     PRODUCT AND CART SECTION
+                =========================== -->
+
+                <div class="offline-two-column">
+
+
+                    <!-- PRODUCT SELECTION -->
+
+                    <section class="offline-panel">
+
+                        <div class="offline-panel-heading">
+
+                            <div>
+
+                                <h2>Prepare Pending Sale</h2>
+
+                                <p>
+                                    Select products using the available
+                                    product information.
+                                </p>
+
+                            </div>
+
+                        </div>
+
+
+                        <div class="offline-form-group">
+
+                            <label for="offlineProductSearch">
+
+                                Search Products
+
+                            </label>
+
+                            <input type="search"
+                                   id="offlineProductSearch"
+                                   placeholder="Search by name, SKU or barcode">
+
+                        </div>
+
+
+                        <div class="offline-form-group">
+
+                            <label for="offlineProductSelect">
+
+                                Select Product
+
+                            </label>
+
+                            <select id="offlineProductSelect">
+
+                                <option value="">
+
+                                    Choose a product
+
+                                </option>
+
+                                <% products.forEach(product => { %>
+
+                                    <option value="<%= product._id %>">
+
+                                        <%= product.name %>
+                                        — $<%= Number(product.price).toFixed(2) %>
+                                        (Stock: <%= product.quantity %>)
+
+                                    </option>
+
+                                <% }); %>
+
+                            </select>
+
+                        </div>
+
+
+                        <div class="offline-product-information"
+                             id="selectedProductInfo"
+                             hidden>
+
+                            <div>
+
+                                <span>SKU</span>
+
+                                <strong id="selectedProductSku">—</strong>
+
+                            </div>
+
+                            <div>
+
+                                <span>Unit Price</span>
+
+                                <strong id="selectedProductPrice">$0.00</strong>
+
+                            </div>
+
+                            <div>
+
+                                <span>Available Stock</span>
+
+                                <strong id="selectedProductStock">0</strong>
+
+                            </div>
+
+                            <div>
+
+                                <span>Tax Rate</span>
+
+                                <strong id="selectedProductTax">0%</strong>
+
+                            </div>
+
+                        </div>
+
+
+                        <div class="offline-form-group">
+
+                            <label for="offlineQuantity">
+
+                                Quantity
+
+                            </label>
+
+                            <input type="number"
+                                   id="offlineQuantity"
+                                   min="1"
+                                   step="1"
+                                   value="1">
+
+                        </div>
+
+
+                        <button type="button"
+                                id="addOfflineProductBtn"
+                                class="offline-btn offline-btn-primary offline-full-width">
+
+                            Add Product to Cart
+
+                        </button>
+
+
+                        <button type="button"
+                                id="refreshProductsBtn"
+                                class="offline-btn offline-btn-secondary offline-full-width">
+
+                            Refresh Product Information
+
+                        </button>
+
+
+                        <p id="productCacheTime"
+                           class="offline-muted">
+
+                            Product information loaded when this page opened.
+
+                        </p>
+
+                    </section>
+
+
+                    <!-- SHOPPING CART -->
+
+                    <section class="offline-panel">
+
+                        <div class="offline-panel-heading">
+
+                            <div>
+
+                                <h2>Pending Sale Cart</h2>
+
+                                <p>Guest cash checkout</p>
+
+                            </div>
+
+                            <button type="button"
+                                    id="clearOfflineCartBtn"
+                                    class="offline-btn offline-btn-danger-outline">
+
+                                Clear Cart
+
+                            </button>
+
+                        </div>
+
+
+                        <div class="offline-table-wrapper">
+
+                            <table class="offline-table">
+
+                                <thead>
+
+                                    <tr>
+
+                                        <th>Product</th>
+
+                                        <th>Qty</th>
+
+                                        <th>Price</th>
+
+                                        <th>Total</th>
+
+                                        <th>Action</th>
+
+                                    </tr>
+
+                                </thead>
+
+                                <tbody id="offlineCartBody">
+
+                                    <tr>
+
+                                        <td colspan="5"
+                                            class="offline-empty">
+
+                                            Your cart is empty.
+
+                                        </td>
+
+                                    </tr>
+
+                                </tbody>
+
+                            </table>
+
+                        </div>
+
+
+                        <div class="offline-cart-summary">
+
+                            <div>
+
+                                <span>Subtotal</span>
+
+                                <strong id="offlineSubtotal">
+
+                                    $0.00
+
+                                </strong>
+
+                            </div>
+
+                            <div>
+
+                                <span>Tax</span>
+
+                                <strong id="offlineTax">
+
+                                    $0.00
+
+                                </strong>
+
+                            </div>
+
+                            <div class="offline-total">
+
+                                <span>Estimated Total</span>
+
+                                <strong id="offlineTotal">
+
+                                    $0.00
+
+                                </strong>
+
+                            </div>
+
+                        </div>
+
+
+                        <div class="offline-payment-information">
+
+                            <span>Payment Method</span>
+
+                            <strong>Cash</strong>
+
+                            <p>
+
+                                Payment must be confirmed during
+                                synchronization.
+
+                            </p>
+
+                        </div>
+
+
+                        <button type="button"
+                                id="savePendingSaleBtn"
+                                class="offline-btn offline-btn-primary offline-full-width"
+                                disabled>
+
+                            Save Pending Sale
+
+                        </button>
+
+                    </section>
+
+                </div>
+
+
+                <!-- ==========================
+                     PENDING TRANSACTIONS
+                =========================== -->
+
+                <section class="offline-panel">
+
+                    <div class="offline-panel-heading">
+
+                        <div>
+
+                            <h2>Pending Transactions</h2>
+
+                            <p>
+
+                                Review and synchronize locally saved
+                                transactions after reconnection.
+
+                            </p>
+
+                        </div>
+
+                        <button type="button"
+                                id="refreshPendingBtn"
+                                class="offline-btn offline-btn-secondary">
+
+                            Refresh Queue
+
+                        </button>
+
+                    </div>
+
+
+                    <div class="offline-table-wrapper">
+
+                        <table class="offline-table">
+
+                            <thead>
+
+                                <tr>
+
+                                    <th>Transaction ID</th>
+
+                                    <th>Created At</th>
+
+                                    <th>Products</th>
+
+                                    <th>Estimated Total</th>
+
+                                    <th>Status</th>
+
+                                    <th>Actions</th>
+
+                                </tr>
+
+                            </thead>
+
+                            <tbody id="pendingTransactionsBody">
+
+                                <tr>
+
+                                    <td colspan="6"
+                                        class="offline-empty">
+
+                                        No pending transactions.
+
+                                    </td>
+
+                                </tr>
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                </section>
+
+
+                <!-- ==========================
+                     SYNCHRONIZED SALES HISTORY
+                =========================== -->
+
+                <section class="offline-panel">
+
+                    <div class="offline-panel-heading">
+
+                        <div>
+
+                            <h2>Synchronized Sales History</h2>
+
+                            <p>
+
+                                Latest 100 offline transactions
+                                successfully recorded in the database.
+
+                            </p>
+
+                        </div>
+
+                        <button type="button"
+                                id="refreshHistoryBtn"
+                                class="offline-btn offline-btn-secondary">
+
+                            Refresh History
+
+                        </button>
+
+                    </div>
+
+
+                    <div class="offline-table-wrapper">
+
+                        <table class="offline-table">
+
+                            <thead>
+
+                                <tr>
+
+                                    <th>Sale ID</th>
+
+                                    <th>Transaction ID</th>
+
+                                    <th>Synchronized At</th>
+
+                                    <th>Items</th>
+
+                                    <th>Total</th>
+
+                                    <th>Status</th>
+
+                                    <th>Receipt</th>
+
+                                </tr>
+
+                            </thead>
+
+                            <tbody id="synchronizedHistoryBody">
+
+                                <% if (synchronizedSales.length === 0) { %>
+
+                                    <tr>
+
+                                        <td colspan="7"
+                                            class="offline-empty">
+
+                                            No synchronized transactions yet.
+
+                                        </td>
+
+                                    </tr>
+
+                                <% } else { %>
+
+                                    <% synchronizedSales.forEach(sale => { %>
+
+                                        <tr>
+
+                                            <td class="offline-id-cell">
+
+                                                <%= sale.saleId %>
+
+                                            </td>
+
+                                            <td class="offline-id-cell">
+
+                                                <%= sale.offlineTransactionId %>
+
+                                            </td>
+
+                                            <td>
+
+                                                <%= new Date(sale.createdAt)
+                                                    .toLocaleString("en-CA", {
+                                                        timeZone: "America/Toronto"
+                                                    }) %>
+
+                                            </td>
+
+                                            <td>
+
+                                                <%= sale.items.reduce(
+                                                    (sum, item) =>
+                                                        sum + item.quantity,
+                                                    0
+                                                ) %>
+
+                                            </td>
+
+                                            <td>
+
+                                                $<%= Number(sale.total).toFixed(2) %>
+
+                                            </td>
+
+                                            <td>
+
+                                                <span class="offline-status synchronized">
+
+                                                    Synchronized
+
+                                                </span>
+
+                                            </td>
+
+                                            <td>
+
+                                                <a href="/sales/<%= sale._id %>/receipt"
+                                                   class="offline-btn offline-btn-secondary">
+
+                                                    Receipt
+
+                                                </a>
+
+                                            </td>
+
+                                        </tr>
+
+                                    <% }); %>
+
+                                <% } %>
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                </section>
+
+
+                <!-- ==========================
+                     SYNCHRONIZATION DIALOG
+                =========================== -->
+
+                <dialog id="syncModal"
+                        class="offline-modal">
+
+                    <div class="offline-modal-content">
+
+                        <div class="offline-modal-heading">
+
+                            <h2>Review and Synchronize Sale</h2>
+
+                            <button type="button"
+                                    id="closeSyncModalBtn"
+                                    class="offline-close-btn"
+                                    aria-label="Close">
+
+                                &times;
+
+                            </button>
+
+                        </div>
+
+
+                        <p class="offline-muted">
+
+                            Verify current product prices, stock
+                            availability and cash payment before
+                            completing this transaction.
+
+                        </p>
+
+
+                        <div id="syncModalMessage"
+                             class="offline-message"
+                             role="status"
+                             aria-live="polite"
+                             hidden>
+
+                        </div>
+
+
+                        <div class="offline-table-wrapper">
+
+                            <table class="offline-table">
+
+                                <thead>
+
+                                    <tr>
+
+                                        <th>Product</th>
+
+                                        <th>Qty</th>
+
+                                        <th>Current Price</th>
+
+                                        <th>Total</th>
+
+                                    </tr>
+
+                                </thead>
+
+                                <tbody id="syncReviewItems">
+
+                                </tbody>
+
+                            </table>
+
+                        </div>
+
+
+                        <div class="offline-cart-summary">
+
+                            <div>
+
+                                <span>Original Estimated Total</span>
+
+                                <strong id="syncOriginalTotal">
+
+                                    $0.00
+
+                                </strong>
+
+                            </div>
+
+                            <div>
+
+                                <span>Current Subtotal</span>
+
+                                <strong id="syncCurrentSubtotal">
+
+                                    $0.00
+
+                                </strong>
+
+                            </div>
+
+                            <div>
+
+                                <span>Current Tax</span>
+
+                                <strong id="syncCurrentTax">
+
+                                    $0.00
+
+                                </strong>
+
+                            </div>
+
+                            <div class="offline-total">
+
+                                <span>Current Total</span>
+
+                                <strong id="syncCurrentTotal">
+
+                                    $0.00
+
+                                </strong>
+
+                            </div>
+
+                        </div>
+
+
+                        <div class="offline-form-group">
+
+                            <label for="syncAmountPaid">
+
+                                Cash Amount Paid
+
+                            </label>
+
+                            <input type="number"
+                                   id="syncAmountPaid"
+                                   min="0"
+                                   step="0.01"
+                                   placeholder="Enter cash amount">
+
+                        </div>
+
+
+                        <div class="offline-change-panel">
+
+                            <span>Change</span>
+
+                            <strong id="syncChange">
+
+                                $0.00
+
+                            </strong>
+
+                        </div>
+
+
+                        <label class="offline-confirmation">
+
+                            <input type="checkbox"
+                                   id="confirmSyncCheckbox">
+
+                            I have reviewed the current total and
+                            confirmed the cash payment.
+
+                        </label>
+
+
+                        <div class="offline-modal-actions">
+
+                            <button type="button"
+                                    id="cancelSyncBtn"
+                                    class="offline-btn offline-btn-secondary">
+
+                                Cancel
+
+                            </button>
+
+                            <button type="button"
+                                    id="confirmSyncBtn"
+                                    class="offline-btn offline-btn-primary"
+                                    disabled>
+
+                                Confirm and Synchronize
+
+                            </button>
+
+                        </div>
+
+                    </div>
+
+                </dialog>
+
+
+                <!-- ==========================
+                     FOOTER INFORMATION
+                =========================== -->
+
+                <div class="offline-footer">
+
+                    <p>
+
+                        Pending transactions are stored locally
+                        and are associated with the current cashier.
+                        Clearing browser storage may remove pending sales.
+
+                    </p>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </main>
+
+</div>
+
+
+<!-- ==========================================
+     SAFE INITIAL DATA FOR JAVASCRIPT
+=========================================== -->
+
+<script type="application/json" id="offlineInitialData"><%-
+    JSON.stringify({
+
+        employeeId: String(user._id),
+
+        products: products,
+
+        stats: stats,
+
+        synchronizedSales: synchronizedSales,
+
+        loadedAt: new Date().toISOString()
+
+    })
+    .replace(/</g, "\\u003c")
+    .replace(/>/g, "\\u003e")
+    .replace(/&/g, "\\u0026")
+%></script>
+
+
+<!-- ==========================================
+     OFFLINE JAVASCRIPT
+=========================================== -->
+
+<script src="/js/offline.js" defer></script>
+
+</body>
+
+</html>
