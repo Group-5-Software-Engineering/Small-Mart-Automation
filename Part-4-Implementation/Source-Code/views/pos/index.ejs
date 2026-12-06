@@ -1,0 +1,793 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Point of Sale | Small Mart Automation</title>
+
+    <link rel="stylesheet" href="/css/dashboard.css">
+    <link rel="stylesheet" href="/css/products.css">
+    <link rel="stylesheet" href="/css/pos.css">
+
+</head>
+
+<body>
+
+<div class="app-layout">
+
+    <%- include("../partials/sidebar") %>
+
+    <main class="main-area">
+
+        <%- include("../partials/header") %>
+
+        <div class="page-content">
+
+            <!-- PAGE HEADING -->
+
+            <div class="page-heading">
+
+                <div>
+
+                    <h1>Point of Sale</h1>
+
+                    <p>
+                        Select products, manage customer loyalty
+                        and process customer payments.
+                    </p>
+
+                </div>
+
+                <a href="/sales" class="btn-secondary">
+                    Sales History
+                </a>
+
+            </div>
+
+
+            <!-- POS NOTIFICATION -->
+
+            <div id="posMessage"
+                 class="pos-message"
+                 role="status"
+                 hidden>
+            </div>
+
+
+            <div class="pos-layout">
+
+                <!-- ============================ -->
+                <!-- AVAILABLE PRODUCTS           -->
+                <!-- ============================ -->
+
+                <section class="pos-panel">
+
+                    <div class="pos-panel-heading">
+
+                        <h2>Available Products</h2>
+
+                        <span>
+                            <%= products.length %> products
+                        </span>
+
+                    </div>
+
+                    <input
+                        type="search"
+                        id="productSearch"
+                        class="pos-search"
+                        placeholder="Search product name, SKU or barcode..."
+                        autocomplete="off"
+                    >
+
+                    <div class="pos-product-grid"
+                         id="productGrid">
+
+                        <% products.forEach(product => { %>
+
+                            <article
+                                class="pos-product-card"
+                                data-id="<%= product._id %>"
+                                data-name="<%= product.name %>"
+                                data-sku="<%= product.sku %>"
+                                data-barcode="<%= product.barcode %>"
+                                data-price="<%= product.price %>"
+                                data-stock="<%= product.quantity %>"
+                                data-tax="<%= product.taxRate %>"
+                                data-image="<%= product.image || '' %>"
+                            >
+
+                                <!-- PRODUCT IMAGE -->
+
+                                <div class="pos-product-image-wrapper">
+
+                                    <% if (product.image) { %>
+
+                                        <img
+                                            src="<%= product.image %>"
+                                            alt="<%= product.name %>"
+                                            class="pos-product-image"
+                                            loading="lazy"
+                                            onerror="this.hidden=true; this.nextElementSibling.hidden=false;"
+                                        >
+
+                                        <div
+                                            class="pos-image-placeholder"
+                                            hidden
+                                        >
+                                            No Image Available
+                                        </div>
+
+                                    <% } else { %>
+
+                                        <div class="pos-image-placeholder">
+                                            No Image Available
+                                        </div>
+
+                                    <% } %>
+
+                                </div>
+
+
+                                <!-- PRODUCT CATEGORY -->
+
+                                <span class="pos-category">
+                                    <%= product.category %>
+                                </span>
+
+
+                                <!-- PRODUCT NAME -->
+
+                                <h3><%= product.name %></h3>
+
+
+                                <!-- PRODUCT SKU -->
+
+                                <p class="pos-sku">
+                                    SKU: <%= product.sku %>
+                                </p>
+
+
+                                <!-- AVAILABLE STOCK -->
+
+                                <p class="pos-stock">
+
+                                    Available:
+
+                                    <span class="available-stock">
+                                        <%= product.quantity %>
+                                    </span>
+
+                                </p>
+
+
+                                <!-- PRODUCT PRICE -->
+
+                                <div class="pos-product-price">
+
+                                    $<%= product.price.toFixed(2) %>
+
+                                </div>
+
+
+                                <!-- PRODUCT TAX -->
+
+                                <p class="pos-tax-rate">
+
+                                    Tax:
+                                    <%= Math.round(product.taxRate * 100) %>%
+
+                                </p>
+
+
+                                <!-- ADD TO CART -->
+
+                                <button
+                                    type="button"
+                                    class="pos-add-btn"
+                                >
+                                    + Add to Cart
+                                </button>
+
+                            </article>
+
+                        <% }) %>
+
+                    </div>
+
+                    <p id="noProducts" hidden>
+
+                        No matching products found.
+
+                    </p>
+
+                </section>
+
+
+                <!-- ============================ -->
+                <!-- SHOPPING CART                -->
+                <!-- ============================ -->
+
+                <section class="pos-panel pos-cart-panel">
+
+                    <div class="pos-panel-heading">
+
+                        <h2>Shopping Cart</h2>
+
+                        <button
+                            type="button"
+                            id="clearCart"
+                            class="pos-clear-btn"
+                        >
+                            Clear Cart
+                        </button>
+
+                    </div>
+
+
+                    <!-- CART ITEMS -->
+
+                    <div id="cartItems">
+
+                        <p class="pos-empty-cart">
+
+                            Your shopping cart is empty.
+
+                        </p>
+
+                    </div>
+
+
+                    <!-- ======================== -->
+                    <!-- CUSTOMER LOYALTY SECTION -->
+                    <!-- ======================== -->
+
+                    <section
+                        class="pos-loyalty-section"
+                        id="loyaltySection"
+                        data-points-per-dollar="<%= loyaltyRules.POINTS_PER_DOLLAR %>"
+                        data-redemption-points="<%= loyaltyRules.REDEMPTION_POINTS %>"
+                        data-redemption-value="<%= loyaltyRules.REDEMPTION_VALUE %>"
+                        hidden
+                    >
+
+                        <div class="pos-loyalty-heading">
+
+                            <div>
+
+                                <h3>Customer Loyalty</h3>
+
+                                <p>
+                                    Earn points and redeem rewards.
+                                </p>
+
+                            </div>
+
+                            <a
+                                href="/customers/new"
+                                class="pos-register-customer"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                            >
+                                + New Customer
+                            </a>
+
+                        </div>
+
+
+                        <!-- CUSTOMER TYPE -->
+
+                        <div class="pos-customer-options">
+
+                            <label class="pos-customer-option">
+
+                                <input
+                                    type="radio"
+                                    name="customerType"
+                                    value="guest"
+                                    checked
+                                >
+
+                                Guest Checkout
+
+                            </label>
+
+                            <label class="pos-customer-option">
+
+                                <input
+                                    type="radio"
+                                    name="customerType"
+                                    value="member"
+                                >
+
+                                Registered Customer
+
+                            </label>
+
+                        </div>
+
+
+                        <!-- GUEST INFORMATION -->
+
+                        <div
+                            id="guestCustomerInfo"
+                            class="pos-guest-info"
+                        >
+
+                            Guest checkout does not earn
+                            or redeem loyalty points.
+
+                        </div>
+
+
+                        <!-- REGISTERED CUSTOMER LOOKUP -->
+
+                        <div id="memberCustomerSection" hidden>
+
+                            <label for="customerIdentifier">
+
+                                Find Customer
+
+                            </label>
+
+                            <div class="pos-customer-search">
+
+                                <input
+                                    type="search"
+                                    id="customerIdentifier"
+                                    placeholder="Phone number or membership ID"
+                                    autocomplete="off"
+                                    maxlength="100"
+                                >
+
+                                <button
+                                    type="button"
+                                    id="customerLookupButton"
+                                    class="pos-customer-search-btn"
+                                >
+                                    Search
+                                </button>
+
+                            </div>
+
+
+                            <!-- CUSTOMER LOOKUP MESSAGE -->
+
+                            <div
+                                id="customerLookupMessage"
+                                class="pos-customer-message"
+                                role="status"
+                                hidden
+                            >
+                            </div>
+
+
+                            <!-- SELECTED CUSTOMER CARD -->
+
+                            <div
+                                id="selectedCustomerCard"
+                                class="pos-selected-customer"
+                                hidden
+                            >
+
+                                <div class="pos-customer-profile">
+
+                                    <div
+                                        class="pos-customer-avatar"
+                                        id="selectedCustomerInitial"
+                                    >
+                                        C
+                                    </div>
+
+                                    <div class="pos-customer-details">
+
+                                        <strong
+                                            id="selectedCustomerName"
+                                        >
+                                        </strong>
+
+                                        <span
+                                            id="selectedCustomerPhone"
+                                        >
+                                        </span>
+
+                                        <span
+                                            id="selectedCustomerMembership"
+                                            class="pos-membership-id"
+                                        >
+                                        </span>
+
+                                        <span class="pos-member-status">
+
+                                            Active Member
+
+                                        </span>
+
+                                    </div>
+
+                                    <button
+                                        type="button"
+                                        id="removeCustomerButton"
+                                        class="pos-remove-customer"
+                                    >
+                                        Remove
+                                    </button>
+
+                                </div>
+
+
+                                <!-- CUSTOMER LOYALTY STATISTICS -->
+
+                                <div class="pos-customer-stats">
+
+                                    <div class="pos-customer-stat">
+
+                                        <span>
+                                            Available Points
+                                        </span>
+
+                                        <strong
+                                            id="customerAvailablePoints"
+                                        >
+                                            0 pts
+                                        </strong>
+
+                                    </div>
+
+                                    <div class="pos-customer-stat">
+
+                                        <span>
+                                            Reward Value
+                                        </span>
+
+                                        <strong
+                                            id="customerRewardValue"
+                                        >
+                                            $0.00
+                                        </strong>
+
+                                    </div>
+
+                                </div>
+
+
+                                <!-- NEGATIVE POINTS WARNING -->
+
+                                <div
+                                    id="customerDebtMessage"
+                                    class="pos-loyalty-warning"
+                                    role="status"
+                                    hidden
+                                >
+                                </div>
+
+
+                                <!-- LOYALTY REDEMPTION -->
+
+                                <div class="pos-redemption-section">
+
+                                    <label for="redeemPoints">
+
+                                        Redeem Loyalty Points
+
+                                    </label>
+
+                                    <select id="redeemPoints" disabled>
+
+                                        <option value="0">
+
+                                            Do not redeem points
+
+                                        </option>
+
+                                    </select>
+
+                                    <small>
+
+                                        <%= loyaltyRules.REDEMPTION_POINTS %>
+                                        points =
+                                        $<%= loyaltyRules.REDEMPTION_VALUE.toFixed(2) %>
+                                        discount.
+
+                                    </small>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </section>
+
+
+                    <!-- ======================== -->
+                    <!-- CART SUMMARY             -->
+                    <!-- ======================== -->
+
+                    <div class="pos-summary">
+
+                        <div class="pos-summary-row">
+
+                            <span>Total Items</span>
+
+                            <strong id="totalItems">0</strong>
+
+                        </div>
+
+                        <div class="pos-summary-row">
+
+                            <span>Subtotal</span>
+
+                            <strong id="subtotal">$0.00</strong>
+
+                        </div>
+
+
+                        <!-- LOYALTY DISCOUNT -->
+
+                        <div
+                            class="pos-summary-row pos-discount-row"
+                            id="loyaltyDiscountRow"
+                            hidden
+                        >
+
+                            <span>Loyalty Discount</span>
+
+                            <strong id="loyaltyDiscount">
+
+                                -$0.00
+
+                            </strong>
+
+                        </div>
+
+
+                        <!-- TAX -->
+
+                        <div class="pos-summary-row">
+
+                            <span>Tax</span>
+
+                            <strong id="tax">$0.00</strong>
+
+                        </div>
+
+
+                        <!-- FINAL TOTAL -->
+
+                        <div class="pos-summary-row pos-total">
+
+                            <span>Total</span>
+
+                            <strong id="total">$0.00</strong>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- ======================== -->
+                    <!-- LOYALTY PURCHASE SUMMARY -->
+                    <!-- ======================== -->
+
+                    <div
+                        class="pos-loyalty-summary"
+                        id="loyaltyPurchaseSummary"
+                        hidden
+                    >
+
+                        <h4>Loyalty Purchase Summary</h4>
+
+                        <div class="pos-summary-row">
+
+                            <span>Previous Balance</span>
+
+                            <strong id="loyaltyBalanceBefore">
+
+                                0 pts
+
+                            </strong>
+
+                        </div>
+
+                        <div class="pos-summary-row">
+
+                            <span>Points Redeemed</span>
+
+                            <strong id="loyaltyPointsRedeemed">
+
+                                0 pts
+
+                            </strong>
+
+                        </div>
+
+                        <div class="pos-summary-row">
+
+                            <span>Estimated Points Earned</span>
+
+                            <strong id="loyaltyPointsEarned">
+
+                                +0 pts
+
+                            </strong>
+
+                        </div>
+
+                        <div class="pos-summary-row pos-loyalty-total">
+
+                            <span>Estimated New Balance</span>
+
+                            <strong id="loyaltyBalanceAfter">
+
+                                0 pts
+
+                            </strong>
+
+                        </div>
+
+                        <small>
+
+                            Earn <%= loyaltyRules.POINTS_PER_DOLLAR %>
+                            point per $1 spent before tax,
+                            after discounts.
+
+                        </small>
+
+                    </div>
+
+
+                    <!-- ======================== -->
+                    <!-- PAYMENT SECTION          -->
+                    <!-- ======================== -->
+
+                    <div class="pos-payment">
+
+                        <h3>Payment Method</h3>
+
+                        <div class="pos-payment-options">
+
+                            <label class="pos-payment-option">
+
+                                <input
+                                    type="radio"
+                                    name="paymentMethod"
+                                    value="cash"
+                                    checked
+                                >
+
+                                Cash
+
+                            </label>
+
+                            <label class="pos-payment-option">
+
+                                <input
+                                    type="radio"
+                                    name="paymentMethod"
+                                    value="card"
+                                >
+
+                                Card
+
+                            </label>
+
+                        </div>
+
+
+                        <!-- CASH PAYMENT -->
+
+                        <div id="cashPayment">
+
+                            <label for="amountPaid">
+
+                                Amount Paid ($)
+
+                            </label>
+
+                            <input
+                                type="number"
+                                id="amountPaid"
+                                min="0"
+                                step="0.01"
+                                placeholder="0.00"
+                            >
+
+                            <div class="pos-quick-cash">
+
+                                <button
+                                    type="button"
+                                    data-cash="20"
+                                >
+                                    $20
+                                </button>
+
+                                <button
+                                    type="button"
+                                    data-cash="50"
+                                >
+                                    $50
+                                </button>
+
+                                <button
+                                    type="button"
+                                    data-cash="100"
+                                >
+                                    $100
+                                </button>
+
+                                <button
+                                    type="button"
+                                    id="exactCash"
+                                >
+                                    Exact
+                                </button>
+
+                            </div>
+
+                            <div class="pos-summary-row">
+
+                                <span id="changeLabel">
+
+                                    Change
+
+                                </span>
+
+                                <strong id="change">
+
+                                    $0.00
+
+                                </strong>
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- CARD PAYMENT -->
+
+                        <p id="cardPayment" hidden>
+
+                            Card payment will be recorded
+                            for the full transaction amount.
+                            No actual card charge is processed.
+
+                        </p>
+
+
+                        <!-- COMPLETE SALE -->
+
+                        <button
+                            type="button"
+                            id="checkoutButton"
+                            class="pos-checkout-btn"
+                            disabled
+                        >
+
+                            Complete Sale
+
+                        </button>
+
+                    </div>
+
+                </section>
+
+            </div>
+
+        </div>
+
+    </main>
+
+</div>
+
+<script src="/js/pos.js" defer></script>
+
+</body>
+
+</html>

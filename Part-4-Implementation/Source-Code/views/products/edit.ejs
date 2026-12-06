@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Edit Product | Small Mart</title>
+
+    <link rel="stylesheet" href="/css/dashboard.css">
+    <link rel="stylesheet" href="/css/products.css">
+</head>
+
+<body>
+
+<div class="app-layout">
+
+    <%- include("../partials/sidebar") %>
+
+    <main class="main-area">
+
+        <%- include("../partials/header") %>
+
+        <div class="page-content">
+
+            <div class="page-heading">
+
+                <div>
+                    <h1>Edit Product</h1>
+                    <p>
+                        Update existing product information
+                        and product image.
+                    </p>
+                </div>
+
+                <a href="/products" class="btn-secondary">
+                    Back to Products
+                </a>
+
+            </div>
+
+            <section class="panel">
+
+                <!-- Edit Product Form -->
+
+                <form
+                    action="/products/<%= product._id %>?_method=PUT"
+                    method="POST"
+                    enctype="multipart/form-data">
+
+                    <%- include("form") %>
+
+                </form>
+
+            </section>
+
+        </div>
+
+    </main>
+
+</div>
+
+</body>
+</html>

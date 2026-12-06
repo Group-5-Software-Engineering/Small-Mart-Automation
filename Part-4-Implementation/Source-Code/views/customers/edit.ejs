@@ -1,0 +1,169 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Edit Customer | Small Mart Automation</title>
+
+    <link rel="stylesheet" href="/css/dashboard.css">
+    <link rel="stylesheet" href="/css/products.css">
+    <link rel="stylesheet" href="/css/customers.css">
+
+</head>
+
+<body>
+
+<div class="app-layout">
+
+    <%- include("../partials/sidebar") %>
+
+    <main class="main-area">
+
+        <%- include("../partials/header") %>
+
+        <div class="page-content">
+
+            <div class="page-heading">
+
+                <div>
+
+                    <h1>Edit Customer</h1>
+
+                    <p>
+                        Update customer contact information.
+                    </p>
+
+                </div>
+
+                <a href="/customers/<%= customer._id %>"
+                   class="btn-secondary">
+
+                    Back to Profile
+
+                </a>
+
+            </div>
+
+
+            <div class="customer-form-layout">
+
+                <section class="customer-section">
+
+                    <h2>Customer Information</h2>
+
+                    <p class="customer-muted">
+
+                        Update the customer's personal information.
+
+                    </p>
+
+
+                    <form
+                        action="/customers/<%= customer._id %>?_method=PUT"
+                        method="POST">
+
+                        <%- include("form") %>
+
+                        <div class="customer-form-actions">
+
+                            <a href="/customers/<%= customer._id %>"
+                               class="btn-secondary">
+
+                                Cancel
+
+                            </a>
+
+                            <button type="submit"
+                                    class="btn-primary">
+
+                                Save Changes
+
+                            </button>
+
+                        </div>
+
+                    </form>
+
+                </section>
+
+
+                <aside class="customer-section">
+
+                    <h2>Membership Summary</h2>
+
+                    <div class="customer-profile-avatar">
+
+                        <%= customer.name
+                            .split(" ")
+                            .slice(0, 2)
+                            .map(word => word.charAt(0))
+                            .join("")
+                            .toUpperCase() %>
+
+                    </div>
+
+                    <h3><%= customer.name %></h3>
+
+                    <div class="customer-profile-field">
+
+                        <span>Membership ID</span>
+
+                        <strong class="break-text">
+                            <%= customer.customerId %>
+                        </strong>
+
+                    </div>
+
+                    <div class="customer-profile-field">
+
+                        <span>Available Points</span>
+
+                        <strong class="customer-green">
+                            <%= customer.loyaltyPoints %> pts
+                        </strong>
+
+                    </div>
+
+                    <div class="customer-profile-field">
+
+                        <span>Membership Status</span>
+
+                        <span class="customer-badge <%= customer.status %>">
+
+                            <%= customer.status === "active"
+                                ? "Active"
+                                : "Inactive" %>
+
+                        </span>
+
+                    </div>
+
+                    <div class="customer-notice">
+
+                        Membership ID, loyalty balances and
+                        purchase history cannot be modified
+                        through this form.
+
+                    </div>
+
+                </aside>
+
+            </div>
+
+        </div>
+
+    </main>
+
+</div>
+
+<script src="/js/customers.js"></script>
+
+</body>
+
+</html>

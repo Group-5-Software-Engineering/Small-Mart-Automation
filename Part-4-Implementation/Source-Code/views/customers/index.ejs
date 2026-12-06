@@ -1,0 +1,402 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Customer Management | Small Mart Automation</title>
+
+    <link rel="stylesheet" href="/css/dashboard.css">
+    <link rel="stylesheet" href="/css/products.css">
+    <link rel="stylesheet" href="/css/customers.css">
+
+</head>
+
+<body>
+
+<div class="app-layout">
+
+    <%- include("../partials/sidebar") %>
+
+    <main class="main-area">
+
+        <%- include("../partials/header") %>
+
+        <div class="page-content">
+
+            <div class="page-heading">
+
+                <div>
+
+                    <h1>Customer Management</h1>
+
+                    <p>
+                        Manage customer memberships,
+                        contact information and loyalty rewards.
+                    </p>
+
+                </div>
+
+                <a href="/customers/new" class="btn-primary">
+
+                    + Register Customer
+
+                </a>
+
+            </div>
+
+
+            <% if (success) { %>
+
+                <div class="customer-success">
+                    <%= success %>
+                </div>
+
+            <% } %>
+
+
+            <% if (error) { %>
+
+                <div class="customer-error">
+                    <%= error %>
+                </div>
+
+            <% } %>
+
+
+            <!-- Dashboard statistics -->
+
+            <div class="customer-stats">
+
+                <div class="customer-stat">
+
+                    <span>Total Customers</span>
+
+                    <h2><%= stats.totalCustomers %></h2>
+
+                    <small>Registered memberships</small>
+
+                </div>
+
+                <div class="customer-stat">
+
+                    <span>Active Customers</span>
+
+                    <h2 class="customer-green">
+                        <%= stats.activeCustomers %>
+                    </h2>
+
+                    <small>Eligible for loyalty rewards</small>
+
+                </div>
+
+                <div class="customer-stat">
+
+                    <span>Inactive Customers</span>
+
+                    <h2 class="customer-red">
+                        <%= stats.inactiveCustomers %>
+                    </h2>
+
+                    <small>Deactivated memberships</small>
+
+                </div>
+
+                <div class="customer-stat">
+
+                    <span>Available Loyalty Points</span>
+
+                    <h2 class="customer-green">
+                        <%= stats.totalLoyaltyPoints.toLocaleString() %>
+                    </h2>
+
+                    <small>Total available customer points</small>
+
+                </div>
+
+            </div>
+
+
+            <!-- Loyalty program information -->
+
+            <div class="loyalty-banner">
+
+                <div>
+
+                    <h3>Small Mart Loyalty Program</h3>
+
+                    <p>
+                        Reward customers for shopping at Small Mart.
+                    </p>
+
+                </div>
+
+                <div class="loyalty-rules">
+
+                    <div>
+
+                        <strong>$1 = 1 Point</strong>
+
+                        <small>Eligible spending before tax</small>
+
+                    </div>
+
+                    <div>
+
+                        <strong>100 Points = $5</strong>
+
+                        <small>Loyalty redemption</small>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- Customer directory -->
+
+            <section class="customer-section">
+
+                <div class="customer-section-heading">
+
+                    <h2>Customer Directory</h2>
+
+                    <span>
+                        <%= customers.length %> customer(s) found
+                    </span>
+
+                </div>
+
+
+                <!-- Search and filters -->
+
+                <form action="/customers"
+                      method="GET"
+                      class="customer-search">
+
+                    <input type="text"
+                           name="search"
+                           value="<%= search %>"
+                           maxlength="100"
+                           placeholder="Search name, phone, email or customer ID">
+
+                    <select name="status">
+
+                        <option value=""
+                            <%= status === "" ? "selected" : "" %>>
+                            All Statuses
+                        </option>
+
+                        <option value="active"
+                            <%= status === "active" ? "selected" : "" %>>
+                            Active
+                        </option>
+
+                        <option value="inactive"
+                            <%= status === "inactive" ? "selected" : "" %>>
+                            Inactive
+                        </option>
+
+                    </select>
+
+                    <button type="submit" class="btn-primary">
+
+                        Search
+
+                    </button>
+
+                    <a href="/customers" class="btn-secondary">
+
+                        Clear
+
+                    </a>
+
+                </form>
+
+
+                <!-- Customer table -->
+
+                <div class="customer-table-wrapper">
+
+                    <table class="customer-table">
+
+                        <thead>
+
+                            <tr>
+
+                                <th>Customer</th>
+                                <th>Phone</th>
+                                <th>Email</th>
+                                <th>Loyalty Points</th>
+                                <th>Total Spent</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+
+                            </tr>
+
+                        </thead>
+
+                        <tbody>
+
+                        <% if (customers.length === 0) { %>
+
+                            <tr>
+
+                                <td colspan="7"
+                                    class="customer-empty">
+
+                                    No matching customers found.
+
+                                </td>
+
+                            </tr>
+
+                        <% } %>
+
+
+                        <% customers.forEach(customer => { %>
+
+                            <tr>
+
+                                <td>
+
+                                    <div class="customer-identity">
+
+                                        <div class="customer-avatar">
+
+                                            <%= customer.name
+                                                .split(" ")
+                                                .slice(0, 2)
+                                                .map(word => word.charAt(0))
+                                                .join("")
+                                                .toUpperCase() %>
+
+                                        </div>
+
+                                        <div>
+
+                                            <strong>
+                                                <%= customer.name %>
+                                            </strong>
+
+                                            <small
+                                                class="customer-id"
+                                                title="<%= customer.customerId %>">
+
+                                                <%= customer.customerId %>
+
+                                            </small>
+
+                                        </div>
+
+                                    </div>
+
+                                </td>
+
+                                <td><%= customer.phone %></td>
+
+                                <td>
+                                    <%= customer.email || "—" %>
+                                </td>
+
+                                <td>
+
+                                    <strong class="customer-points">
+
+                                        <%= customer.loyaltyPoints.toLocaleString() %>
+                                        pts
+
+                                    </strong>
+
+                                </td>
+
+                                <td>
+                                    $<%= customer.totalSpent.toFixed(2) %>
+                                </td>
+
+                                <td>
+
+                                    <span class="customer-badge <%= customer.status %>">
+
+                                        <%= customer.status === "active"
+                                            ? "Active"
+                                            : "Inactive" %>
+
+                                    </span>
+
+                                </td>
+
+                                <td>
+
+                                    <div class="customer-actions">
+
+                                        <a href="/customers/<%= customer._id %>"
+                                           class="customer-action">
+
+                                            Details
+
+                                        </a>
+
+                                        <a href="/customers/<%= customer._id %>/edit"
+                                           class="customer-action">
+
+                                            Edit
+
+                                        </a>
+
+
+                                        <% if (user.role.name === "manager") { %>
+
+                                            <form
+                                                action="/customers/<%= customer._id %>/status"
+                                                method="POST"
+                                                data-status-form>
+
+                                                <button
+                                                    type="submit"
+                                                    class="customer-action <%= customer.status === 'active' ? 'danger' : 'activate' %>"
+                                                    data-confirm="<%= customer.status === 'active' ? 'Deactivate this customer membership?' : 'Reactivate this customer membership?' %>">
+
+                                                    <%= customer.status === "active"
+                                                        ? "Deactivate"
+                                                        : "Activate" %>
+
+                                                </button>
+
+                                            </form>
+
+                                        <% } %>
+
+                                    </div>
+
+                                </td>
+
+                            </tr>
+
+                        <% }); %>
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </section>
+
+        </div>
+
+    </main>
+
+</div>
+
+<script src="/js/customers.js"></script>
+
+</body>
+
+</html>

@@ -1,0 +1,258 @@
+<% const selectedProducts = Array.isArray(formData.products)
+    ? formData.products.map(String)
+    : []; %>
+
+<% if (error) { %>
+    <div class="supplier-error">
+        <%= error %>
+    </div>
+<% } %>
+
+<form action="<%= formAction %>"
+      method="POST"
+      class="supplier-form">
+
+    <section class="supplier-panel">
+
+        <div class="supplier-panel-heading">
+            <h2>Supplier Information</h2>
+        </div>
+
+        <div class="supplier-form-grid">
+
+            <div class="supplier-field">
+                <label for="name">
+                    Supplier Name *
+                </label>
+
+                <input
+                    id="name"
+                    name="name"
+                    type="text"
+                    value="<%= formData.name %>"
+                    minlength="2"
+                    maxlength="150"
+                    required>
+            </div>
+
+            <div class="supplier-field">
+                <label for="contactPerson">
+                    Contact Person
+                </label>
+
+                <input
+                    id="contactPerson"
+                    name="contactPerson"
+                    type="text"
+                    value="<%= formData.contactPerson %>"
+                    maxlength="100">
+            </div>
+
+            <div class="supplier-field">
+                <label for="phone">
+                    Phone Number *
+                </label>
+
+                <input
+                    id="phone"
+                    name="phone"
+                    type="tel"
+                    value="<%= formData.phone %>"
+                    placeholder="416-555-0201"
+                    required>
+            </div>
+
+            <div class="supplier-field">
+                <label for="email">
+                    Email Address
+                </label>
+
+                <input
+                    id="email"
+                    name="email"
+                    type="email"
+                    value="<%= formData.email %>"
+                    maxlength="254">
+            </div>
+
+            <div class="supplier-field supplier-full">
+                <label for="address">
+                    Business Address
+                </label>
+
+                <textarea
+                    id="address"
+                    name="address"
+                    maxlength="300"
+                    rows="3"><%= formData.address %></textarea>
+            </div>
+
+        </div>
+
+    </section>
+
+    <section class="supplier-panel">
+
+        <div class="supplier-panel-heading">
+            <h2>Purchasing Information</h2>
+        </div>
+
+        <div class="supplier-form-grid">
+
+            <div class="supplier-field">
+
+                <label for="paymentTerms">
+                    Payment Terms *
+                </label>
+
+                <select
+                    id="paymentTerms"
+                    name="paymentTerms"
+                    required>
+
+                    <% paymentTerms.forEach(term => { %>
+
+                        <option
+                            value="<%= term %>"
+                            <%= formData.paymentTerms === term
+                                ? "selected"
+                                : "" %>>
+
+                            <%= term %>
+
+                        </option>
+
+                    <% }); %>
+
+                </select>
+
+            </div>
+
+            <div class="supplier-field">
+
+                <label for="leadTimeDays">
+                    Delivery Lead Time (Days) *
+                </label>
+
+                <input
+                    id="leadTimeDays"
+                    name="leadTimeDays"
+                    type="number"
+                    value="<%= formData.leadTimeDays %>"
+                    min="0"
+                    max="365"
+                    step="1"
+                    required>
+
+                <small>
+                    Expected number of days required for delivery.
+                </small>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <section class="supplier-panel">
+
+        <div class="supplier-panel-heading">
+            <h2>Supplied Products</h2>
+        </div>
+
+        <p class="supplier-muted">
+            Select the products available from this supplier.
+        </p>
+
+        <div class="supplier-product-grid">
+
+            <% products.forEach(product => { %>
+
+                <label class="supplier-product-option">
+
+                    <input
+                        type="checkbox"
+                        name="products"
+                        value="<%= product._id %>"
+                        <%= selectedProducts.includes(
+                            String(product._id)
+                        ) ? "checked" : "" %>>
+
+                    <div>
+
+                        <strong>
+                            <%= product.name %>
+                        </strong>
+
+                        <small>
+                            <%= product.sku %> |
+                            <%= product.category %>
+                        </small>
+
+                        <small>
+                            Current stock:
+                            <%= product.quantity %>
+                        </small>
+
+                        <% if (product.status !== "active") { %>
+                            <small class="supplier-orange">
+                                Inactive product
+                            </small>
+                        <% } %>
+
+                    </div>
+
+                </label>
+
+            <% }); %>
+
+        </div>
+
+        <% if (products.length === 0) { %>
+            <p class="supplier-muted">
+                No available products.
+            </p>
+        <% } %>
+
+    </section>
+
+    <section class="supplier-panel">
+
+        <div class="supplier-panel-heading">
+            <h2>Additional Notes</h2>
+        </div>
+
+        <div class="supplier-field">
+
+            <label for="notes">
+                Supplier Notes
+            </label>
+
+            <textarea
+                id="notes"
+                name="notes"
+                maxlength="500"
+                rows="4"
+                placeholder="Delivery instructions or other supplier information"><%= formData.notes %></textarea>
+
+        </div>
+
+    </section>
+
+    <div class="supplier-form-actions">
+
+        <a href="/suppliers"
+           class="supplier-btn supplier-secondary">
+            Cancel
+        </a>
+
+        <button type="submit"
+                class="supplier-btn supplier-primary">
+
+            <%= submitLabel %>
+
+        </button>
+
+    </div>
+
+</form>

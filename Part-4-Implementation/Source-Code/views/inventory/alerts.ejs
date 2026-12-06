@@ -1,0 +1,154 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Stock Alerts | Small Mart</title>
+
+    <link rel="stylesheet" href="/css/dashboard.css">
+    <link rel="stylesheet" href="/css/products.css">
+    <link rel="stylesheet" href="/css/inventory.css">
+</head>
+
+<body>
+
+<div class="app-layout">
+
+    <%- include("../partials/sidebar") %>
+
+    <main class="main-area">
+
+        <%- include("../partials/header") %>
+
+        <div class="page-content">
+
+            <div class="page-heading">
+
+                <div>
+                    <h1>Low-Stock Alerts</h1>
+                    <p>Identify products that require replenishment.</p>
+                </div>
+
+                <a href="/inventory"
+                   class="btn-secondary">
+                    Back to Inventory
+                </a>
+
+            </div>
+
+            <% if (products.length > 0) { %>
+
+                <div class="inventory-warning">
+                    <strong><%= products.length %> product(s)</strong>
+                    are at or below their reorder threshold.
+                </div>
+
+            <% } else { %>
+
+                <div class="inventory-success">
+                    All active products have sufficient stock.
+                </div>
+
+            <% } %>
+
+            <section class="panel">
+
+                <div class="panel-heading">
+                    <h2>Products Requiring Attention</h2>
+                </div>
+
+                <div class="table-wrapper">
+
+                    <table class="inventory-table">
+
+                        <thead>
+                            <tr>
+                                <th>SKU</th>
+                                <th>Product</th>
+                                <th>Category</th>
+                                <th>Available Stock</th>
+                                <th>Reorder Threshold</th>
+                                <th>Alert Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                        <% products.forEach(product => { %>
+
+                            <tr>
+
+                                <td><%= product.sku %></td>
+
+                                <td><%= product.name %></td>
+
+                                <td><%= product.category %></td>
+
+                                <td><%= product.quantity %></td>
+
+                                <td>
+                                    <%= product.reorderThreshold %>
+                                </td>
+
+                                <td>
+
+                                    <% if (product.quantity === 0) { %>
+
+                                        <span class="inventory-badge red">
+                                            Out of Stock
+                                        </span>
+
+                                    <% } else { %>
+
+                                        <span class="inventory-badge orange">
+                                            Low Stock
+                                        </span>
+
+                                    <% } %>
+
+                                </td>
+
+                                <td>
+
+                                    <a href="/inventory/receive"
+                                       class="btn-secondary">
+                                        Receive Stock
+                                    </a>
+
+                                </td>
+
+                            </tr>
+
+                        <% }) %>
+
+                        <% if (products.length === 0) { %>
+
+                            <tr>
+                                <td colspan="7" class="empty-state">
+                                    No low-stock alerts.
+                                </td>
+                            </tr>
+
+                        <% } %>
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </section>
+
+        </div>
+
+    </main>
+
+</div>
+
+</body>
+</html>

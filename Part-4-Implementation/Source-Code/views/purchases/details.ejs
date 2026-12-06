@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Purchase Order Details | Small Mart Automation</title>
+
+    <link rel="stylesheet" href="/css/dashboard.css">
+    <link rel="stylesheet" href="/css/products.css">
+    <link rel="stylesheet" href="/css/purchases.css">
+</head>
+
+<body>
+
+<%
+    const money = value =>
+        new Intl.NumberFormat("en-CA", {
+            style: "currency",
+            currency: "CAD"
+        }).format(Number(value || 0));
+
+    const formatDate = value =>
+        value
+            ? new Date(value).toLocaleDateString("en-CA", {
+                year: "numeric",
+                month: "short",
+                day: "numeric",
+                timeZone: "UTC"
+            })
+            : "Not specified";
+
+    const formatDateTime = value =>
+        value
+            ? new Date(value).toLocaleString("en-CA", {
+                timeZone: "America/Toronto"
+            })
+            : "Not available";
+
+    const workflow = [
+        { key: "draft", label: "Draft" },
+        { key: "approved", label: "Approved" },
+        { key: "ordered", label: "Ordered" },
+        { key: "partiallyReceived", label: "Partially Received" },
+        { key: "received", label: "Received" }
+    ];
+
+    const currentStep = workflow.findIndex(
+        step => step.key === order.status
+    );
+%>
+
+<div class="app-layout">
+
+    <%- include("../partials/sidebar") %>
+
+    <main class="main-area">
+
+        <%- include("../partials/header") %>
+
+        <div class="page-content">
+
+            <!-- PAGE HEADING -->
+
+            <div class="purchase-heading">
+
+                <div>
+                    <h1>Purchase Order Details</h1>
+
+                    <p class="purchase-detail-id">
+                        <%= order.purchaseOrderId %>
+                    </p>
+                </div>
+
+                <a href="/purchases"
+                   class="purchase-btn purchase-btn-secondary">
+                    Back to Purchase Orders
+                </a>
+
+            </div>
+
+            <!-- SUCCESS AND ERROR MESSAGES -->
+
+            <% if (success) { %>
+                <div class="purchase-alert purchase-alert-success">
+                    <%= success %>
+                </div>
+            <% } %>
+
+            <% if (error) { %>
+                <div class="purchase-alert purchase-alert-error">
+                    <%= error %>
+                </div>
+            <% } %>
+
+            <!-- ORDER OVERVIEW -->
+
+            <section class="purchase-panel">
+
+                <div class="purchase-section-heading">
+
+                    <div class="purchase-panel-heading">
+                        <h2>Order Overview</h2>
+                        <p>Purchase order information and current status.</p>
+                    </div>
+
+                    <span class="purchase-badge <%= order.status %>">
+                        <%= statusLabels[order.status] %>
+                    </span>
+
+                </div>
+
+                <div class="purchase-detail-grid">
+
+                    <div class="purchase-detail-field">
+                        <span>Purchase Order ID</span>
+                        <strong><%= order.purchaseOrderId %></strong>
+                    </div>
+
+                    <div class="purchase-detail-field">
+                        <span>Supplier</span>
+
+                        <% if (order.supplier) { %>
+
+                            <a class="purchase-detail-link"
+                               href="/suppliers/<%= order.supplier._id %>">
+                                <%= order.supplierName %>
+                            </a>
+
+                        <% } else { %>
+
+                            <strong><%= order.supplierName %></strong>
+
+                        <% } %>
+
+                    </div>
+
+                    <div class="purchase-detail-field">
+                        <span>Created By</span>
+                        <strong>
+                            <%= order.createdBy?.name || "Unknown" %>
+                        </strong>
+                    </div>
+
+                    <div class="purchase-detail-field">
+                        <span>Created Date</span>
+                        <strong>
+                            <%= formatDateTime(order.createdAt) %>
+                        </strong>
+                    </div>
+
+                    <div class="purchase-detail-field">
+                        <span>Expected Delivery Date</span>
+                        <strong>
+                            <%= formatDate(order.expectedDeliveryDate) %>
+                        </strong>
+                    </div>
+
+                    <div class="purchase-detail-field">
+                        <span>Approved By</span>
+                        <strong>
+                            <%= order.approvedBy?.name || "Not approved" %>
+                        </strong>
+                    </div>
+
+                    <div class="purchase-detail-field">
+                        <span>Approval Date</span>
+                        <strong>
+                            <%= formatDateTime(order.approvedAt) %>
+                        </strong>
+                    </div>
+
+                    <div class="purchase-detail-field">
+                        <span>Order Placement Date</span>
+                        <strong>
+                            <%= formatDateTime(order.orderedAt) %>
+                        </strong>
+                    </div>
+
+                    <div class="purchase-detail-field">
+                        <span>Completed Delivery Date</span>
+                        <strong>
+                            <%= formatDateTime(order.receivedAt) %>
+                        </strong>
+                    </div>
+
+                </div>
+
+            </section>
+
+            <!-- PURCHASE ORDER WORKFLOW -->
+
+            <section class="purchase-panel">
+
+                <div class="purchase-panel-heading">
+                    <h2>Purchase Order Workflow</h2>
+                    <p>Track the order from creation to delivery.</p>
+                </div>
+
+                <% if (order.status === "cancelled") { %>
+
+                    <div class="purchase-alert purchase-alert-error">
+
+                        <strong>This purchase order has been cancelled.</strong>
+
+                        <p>
+                            Reason:
+                            <%= order.cancellationReason %>
+                        </p>
+
+                        <p>
+                            Cancelled by:
+                            <%= order.cancelledBy?.name || "Unknown" %>
+                        </p>
+
+                        <p>
+                            Cancelled on:
+                            <%= formatDateTime(order.cancelledAt) %>
+                        </p>
+
+                    </div>
+
+                <% } else { %>
+
+                    <div class="purchase-workflow">
+
+                        <% workflow.forEach((step, index) => { %>
+
+                            <div class="purchase-workflow-step
+                                <%= index < currentStep ? 'workflow-completed' : '' %>
+                                <%= index === currentStep ? 'workflow-current' : '' %>">
+
+                                <span class="workflow-number">
+
+                                    <%= index < currentStep ? "✓" : index + 1 %>
+
+                                </span>
+
+                                <h3><%= step.label %></h3>
+
+                                <p>
+                                    <% if (index === 3 &&
+                                           order.status === "received" &&
+                                           totalReceived === totalOrdered) { %>
+
+                                        Optional intermediate stage
+
+                                    <% } else if (index < currentStep) { %>
+
+                                        Completed
+
+                                    <% } else if (index === currentStep) { %>
+
+                                        Current Stage
+
+                                    <% } else { %>
+
+                                        Pending
+
+                                    <% } %>
+                                </p>
+
+                            </div>
+
+                        <% }); %>
+
+                    </div>
+
+                <% } %>
+
+            </section>
+
+            <!-- DELIVERY STATISTICS -->
+
+            <div class="purchase-stats">
+
+                <div class="purchase-stat stat-blue">
+                    <span class="stat-label">Total Products</span>
+                    <h2><%= order.items.length %></h2>
+                    <p>Different products ordered</p>
+                </div>
+
+                <div class="purchase-stat stat-purple">
+                    <span class="stat-label">Ordered Units</span>
+                    <h2><%= totalOrdered %></h2>
+                    <p>Total requested quantity</p>
+                </div>
+
+                <div class="purchase-stat stat-green">
+                    <span class="stat-label">Received Units</span>
+                    <h2><%= totalReceived %></h2>
+                    <p>Successfully received</p>
+                </div>
+
+                <div class="purchase-stat stat-orange">
+                    <span class="stat-label">
+                        <%= order.status === "cancelled"
+                            ? "Cancelled Units"
+                            : "Outstanding Units" %>
+                    </span>
+
+                    <h2><%= outstanding %></h2>
+
+                    <p>
+                        <%= order.status === "cancelled"
+                            ? "Units no longer expected"
+                            : "Units awaiting delivery" %>
+                    </p>
+                </div>
+
+            </div>
+
+            <!-- DELIVERY PROGRESS -->
+
+            <section class="purchase-panel">
+
+                <div class="purchase-panel-heading">
+                    <h2>Delivery Progress</h2>
+                    <p>Overall shipment completion percentage.</p>
+                </div>
+
+                <div class="purchase-detail-progress">
+
+                    <div class="purchase-detail-progress-label">
+
+                        <span>
+                            <%= totalReceived %> of
+                            <%= totalOrdered %> units received
+                        </span>
+
+                        <strong><%= progress %>%</strong>
+
+                    </div>
+
+                    <progress
+                        class="purchase-progress-native purchase-large-progress"
+                        value="<%= totalReceived %>"
+                        max="<%= totalOrdered || 1 %>"
+                        aria-label="Delivery progress">
+                    </progress>
+
+                </div>
+
+                <% if (order.status === "received") { %>
+
+                    <div class="purchase-alert purchase-alert-success">
+                        All ordered products have been received.
+                    </div>
+
+                <% } %>
+
+            </section>
+
+            <!-- ORDERED PRODUCTS -->
+
+            <section class="purchase-panel">
+
+                <div class="purchase-panel-heading">
+                    <h2>Ordered Products</h2>
+                    <p>Product quantities, costs and delivery status.</p>
+                </div>
+
+                <div class="purchase-table-wrapper">
+
+                    <table class="purchase-table purchase-detail-table">
+
+                        <thead>
+                            <tr>
+                                <th>Product</th>
+                                <th>SKU</th>
+                                <th>Ordered</th>
+                                <th>Received</th>
+                                <th>Remaining</th>
+                                <th>Unit Cost</th>
+                                <th>Line Total</th>
+                                <th>Progress</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            <% order.items.forEach(item => {
+
+                                const remaining =
+                                    item.orderedQuantity -
+                                    item.receivedQuantity;
+
+                                const itemProgress =
+                                    item.orderedQuantity > 0
+                                        ? Math.round(
+                                            item.receivedQuantity /
+                                            item.orderedQuantity * 100
+                                        )
+                                        : 0;
+                            %>
+
+                                <tr>
+
+                                    <td>
+
+                                        <div class="purchase-product-cell">
+
+                                            <% if (item.product?.image) { %>
+
+                                                <img
+                                                    src="<%= item.product.image %>"
+                                                    alt="<%= item.productName %>"
+                                                    class="purchase-product-thumbnail"
+                                                    onerror="this.hidden=true">
+
+                                            <% } %>
+
+                                            <strong>
+                                                <%= item.productName %>
+                                            </strong>
+
+                                        </div>
+
+                                    </td>
+
+                                    <td><%= item.sku %></td>
+
+                                    <td><%= item.orderedQuantity %></td>
+
+                                    <td class="purchase-received-text">
+                                        <%= item.receivedQuantity %>
+                                    </td>
+
+                                    <td class="purchase-outstanding-text">
+                                        <%= remaining %>
+                                    </td>
+
+                                    <td class="purchase-money">
+                                        <%= money(item.unitCost) %>
+                                    </td>
+
+                                    <td class="purchase-money">
+                                        <%= money(item.lineTotal) %>
+                                    </td>
+
+                                    <td>
+
+                                        <div class="purchase-progress">
+
+                                            <div class="purchase-progress-label">
+
+                                                <span>
+                                                    <%= item.receivedQuantity %> /
+                                                    <%= item.orderedQuantity %>
+                                                </span>
+
+                                                <strong>
+                                                    <%= itemProgress %>%
+                                                </strong>
+
+                                            </div>
+
+                                            <progress
+                                                class="purchase-progress-native"
+                                                value="<%= item.receivedQuantity %>"
+                                                max="<%= item.orderedQuantity %>"
+                                                aria-label="Product delivery progress">
+                                            </progress>
+
+                                        </div>
+
+                                    </td>
+
+                                </tr>
+
+                            <% }); %>
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </section>
+
+            <!-- PURCHASE COST SUMMARY -->
+
+            <section class="purchase-panel">
+
+                <div class="purchase-panel-heading">
+                    <h2>Purchase Cost Summary</h2>
+                    <p>Wholesale costs and additional supplier charges.</p>
+                </div>
+
+                <div class="purchase-summary">
+
+                    <div class="purchase-summary-row">
+                        <span>Subtotal</span>
+                        <strong><%= money(order.subtotal) %></strong>
+                    </div>
+
+                    <div class="purchase-summary-row">
+                        <span>Tax</span>
+                        <strong><%= money(order.tax) %></strong>
+                    </div>
+
+                    <div class="purchase-summary-row">
+                        <span>Shipping Cost</span>
+                        <strong><%= money(order.shippingCost) %></strong>
+                    </div>
+
+                    <div class="purchase-summary-total">
+                        <span>Total Purchase Cost</span>
+                        <strong><%= money(order.totalCost) %></strong>
+                    </div>
+
+                </div>
+
+            </section>
+
+            <!-- ORDER NOTES -->
+
+            <section class="purchase-panel">
+
+                <div class="purchase-panel-heading">
+                    <h2>Order Notes</h2>
+                </div>
+
+                <div class="purchase-detail-notes">
+                    <%= order.notes || "No additional notes provided." %>
+                </div>
+
+            </section>
+
+            <!-- SHIPMENT HISTORY -->
+
+            <section class="purchase-panel">
+
+                <div class="purchase-panel-heading">
+                    <h2>Shipment Receiving History</h2>
+                    <p>Inventory movements associated with this purchase order.</p>
+                </div>
+
+                <% if (movements.length === 0) { %>
+
+                    <div class="purchase-empty">
+                        <h3>No shipments received</h3>
+                        <p>
+                            Shipment records will appear here
+                            after inventory is received.
+                        </p>
+                    </div>
+
+                <% } else { %>
+
+                    <div class="purchase-table-wrapper">
+
+                        <table class="purchase-table purchase-detail-table">
+
+                            <thead>
+                                <tr>
+                                    <th>Date and Time</th>
+                                    <th>Product</th>
+                                    <th>Received Quantity</th>
+                                    <th>Previous Stock</th>
+                                    <th>New Stock</th>
+                                    <th>Received By</th>
+                                    <th>Details</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+
+                                <% movements.forEach(movement => { %>
+
+                                    <tr>
+
+                                        <td>
+                                            <%= formatDateTime(movement.createdAt) %>
+                                        </td>
+
+                                        <td>
+                                            <strong>
+                                                <%= movement.product?.name || "Unavailable product" %>
+                                            </strong>
+                                        </td>
+
+                                        <td class="purchase-received-text">
+                                            +<%= movement.quantityDelta %>
+                                        </td>
+
+                                        <td>
+                                            <%= movement.previousQuantity %>
+                                        </td>
+
+                                        <td>
+                                            <%= movement.newQuantity %>
+                                        </td>
+
+                                        <td>
+                                            <%= movement.performedBy?.name || "Unknown" %>
+                                        </td>
+
+                                        <td>
+                                            <%= movement.reason %>
+                                        </td>
+
+                                    </tr>
+
+                                <% }); %>
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                <% } %>
+
+            </section>
+
+            <!-- PURCHASE ORDER ACTIONS -->
+
+            <section class="purchase-panel">
+
+                <div class="purchase-panel-heading">
+                    <h2>Purchase Order Actions</h2>
+                    <p>Available actions depend on your role and order status.</p>
+                </div>
+
+                <div class="purchase-detail-actions">
+
+                    <% if (canApprove) { %>
+
+                        <form
+                            method="POST"
+                            action="/purchases/<%= order._id %>/approve"
+                            onsubmit="return confirm('Approve this purchase order?');">
+
+                            <button type="submit"
+                                    class="purchase-btn purchase-btn-primary">
+                                Approve Order
+                            </button>
+
+                        </form>
+
+                    <% } %>
+
+                    <% if (canPlace) { %>
+
+                        <form
+                            method="POST"
+                            action="/purchases/<%= order._id %>/place"
+                            onsubmit="return confirm('Record this purchase order as placed with the supplier?');">
+
+                            <button type="submit"
+                                    class="purchase-btn purchase-btn-primary">
+                                Place Order
+                            </button>
+
+                        </form>
+
+                    <% } %>
+
+                    <% if (canReceive) { %>
+
+                        <a href="/purchases/<%= order._id %>/receive"
+                           class="purchase-btn purchase-btn-success">
+                            Receive Shipment
+                        </a>
+
+                    <% } %>
+
+                    <% if (canCancel) { %>
+
+                        <button
+                            type="button"
+                            class="purchase-btn purchase-btn-danger"
+                            onclick="document.getElementById('cancelOrderDialog').showModal()">
+
+                            Cancel Order
+
+                        </button>
+
+                    <% } %>
+
+                    <% if (!canApprove &&
+                           !canPlace &&
+                           !canReceive &&
+                           !canCancel) { %>
+
+                        <p class="purchase-help-text">
+                            No further actions are available for your role
+                            at the current order status.
+                        </p>
+
+                    <% } %>
+
+                    <a href="/purchases"
+                       class="purchase-btn purchase-btn-secondary">
+                        Back to Orders
+                    </a>
+
+                </div>
+
+            </section>
+
+            <!-- CANCELLATION DIALOG -->
+
+            <% if (canCancel) { %>
+
+                <dialog id="cancelOrderDialog"
+                        class="purchase-dialog">
+
+                    <h2>Cancel Purchase Order</h2>
+
+                    <p>
+                        Cancelling this purchase order cannot be undone.
+                        Please provide a reason.
+                    </p>
+
+                    <form
+                        method="POST"
+                        action="/purchases/<%= order._id %>/cancel">
+
+                        <div class="purchase-form-group">
+
+                            <label for="cancellationReason">
+                                Cancellation Reason
+                                <span class="purchase-required">*</span>
+                            </label>
+
+                            <textarea
+                                id="cancellationReason"
+                                name="reason"
+                                rows="4"
+                                maxlength="500"
+                                placeholder="Enter cancellation reason"
+                                required></textarea>
+
+                        </div>
+
+                        <div class="purchase-form-actions">
+
+                            <button
+                                type="button"
+                                class="purchase-btn purchase-btn-secondary"
+                                onclick="document.getElementById('cancelOrderDialog').close()">
+
+                                Go Back
+
+                            </button>
+
+                            <button
+                                type="submit"
+                                class="purchase-btn purchase-btn-danger">
+
+                                Confirm Cancellation
+
+                            </button>
+
+                        </div>
+
+                    </form>
+
+                </dialog>
+
+            <% } %>
+
+        </div>
+
+    </main>
+
+</div>
+
+</body>
+</html>

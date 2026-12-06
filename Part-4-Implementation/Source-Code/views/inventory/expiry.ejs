@@ -1,0 +1,196 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Expiry Monitoring | Small Mart</title>
+
+    <link rel="stylesheet" href="/css/dashboard.css">
+    <link rel="stylesheet" href="/css/products.css">
+    <link rel="stylesheet" href="/css/inventory.css">
+</head>
+
+<body>
+
+<div class="app-layout">
+
+    <%- include("../partials/sidebar") %>
+
+    <main class="main-area">
+
+        <%- include("../partials/header") %>
+
+        <div class="page-content">
+
+            <div class="page-heading">
+
+                <div>
+                    <h1>Expiry Monitoring</h1>
+                    <p>Monitor expired and soon-to-expire stock batches.</p>
+                </div>
+
+                <a href="/inventory"
+                   class="btn-secondary">
+                    Back to Inventory
+                </a>
+
+            </div>
+
+            <div class="inventory-stats expiry-stats">
+
+                <div class="inventory-stat danger">
+                    <span>Expired Batches</span>
+                    <h2><%= expiredBatches.length %></h2>
+                </div>
+
+                <div class="inventory-stat warning">
+                    <span>Expiring Within 30 Days</span>
+                    <h2><%= expiringSoon.length %></h2>
+                </div>
+
+            </div>
+
+            <section class="panel">
+
+                <div class="panel-heading">
+                    <h2>Expired Stock</h2>
+                </div>
+
+                <div class="table-wrapper">
+
+                    <table class="inventory-table">
+
+                        <thead>
+                            <tr>
+                                <th>Batch ID</th>
+                                <th>Product</th>
+                                <th>Quantity</th>
+                                <th>Expiry Date</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                        <% expiredBatches.forEach(batch => { %>
+
+                            <tr>
+
+                                <td><%= batch.batchId %></td>
+
+                                <td>
+                                    <%= batch.product ? batch.product.name : "Unknown" %>
+                                </td>
+
+                                <td><%= batch.quantity %></td>
+
+                                <td>
+                                    <%= batch.expiryDate.toISOString().slice(0, 10) %>
+                                </td>
+
+                                <td>
+                                    <span class="inventory-badge red">
+                                        Expired
+                                    </span>
+                                </td>
+
+                            </tr>
+
+                        <% }) %>
+
+                        <% if (expiredBatches.length === 0) { %>
+
+                            <tr>
+                                <td colspan="5" class="empty-state">
+                                    No expired stock batches.
+                                </td>
+                            </tr>
+
+                        <% } %>
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </section>
+
+            <section class="panel inventory-section">
+
+                <div class="panel-heading">
+                    <h2>Expiring Within 30 Days</h2>
+                </div>
+
+                <div class="table-wrapper">
+
+                    <table class="inventory-table">
+
+                        <thead>
+                            <tr>
+                                <th>Batch ID</th>
+                                <th>Product</th>
+                                <th>Quantity</th>
+                                <th>Expiry Date</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                        <% expiringSoon.forEach(batch => { %>
+
+                            <tr>
+
+                                <td><%= batch.batchId %></td>
+
+                                <td>
+                                    <%= batch.product ? batch.product.name : "Unknown" %>
+                                </td>
+
+                                <td><%= batch.quantity %></td>
+
+                                <td>
+                                    <%= batch.expiryDate.toISOString().slice(0, 10) %>
+                                </td>
+
+                                <td>
+                                    <span class="inventory-badge orange">
+                                        Expiring Soon
+                                    </span>
+                                </td>
+
+                            </tr>
+
+                        <% }) %>
+
+                        <% if (expiringSoon.length === 0) { %>
+
+                            <tr>
+                                <td colspan="5" class="empty-state">
+                                    No batches expiring within 30 days.
+                                </td>
+                            </tr>
+
+                        <% } %>
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </section>
+
+        </div>
+
+    </main>
+
+</div>
+
+</body>
+</html>

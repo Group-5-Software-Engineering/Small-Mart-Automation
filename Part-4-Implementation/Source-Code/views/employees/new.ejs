@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>
+        Register Employee | Small Mart Automation
+    </title>
+
+    <link rel="stylesheet"
+          href="/css/dashboard.css">
+
+    <link rel="stylesheet"
+          href="/css/products.css">
+
+    <link rel="stylesheet"
+          href="/css/employees.css">
+
+</head>
+
+<body>
+
+<div class="app-layout">
+
+    <%- include("../partials/sidebar") %>
+
+    <main class="main-area">
+
+        <%- include("../partials/header") %>
+
+        <div class="page-content">
+
+            <!-- =====================================
+                 PAGE HEADING
+            ====================================== -->
+
+            <div class="employee-page-heading">
+
+                <div>
+
+                    <h2>Register Employee</h2>
+
+                    <p>
+
+                        Create a new employee account
+                        and assign access permissions.
+
+                    </p>
+
+                </div>
+
+                <a href="/employees"
+                   class="emp-btn emp-btn-secondary">
+
+                    &larr; Back to Employees
+
+                </a>
+
+            </div>
+
+            <!-- =====================================
+                 VALIDATION ERRORS
+            ====================================== -->
+
+            <% if (error) { %>
+
+                <div class="emp-alert emp-alert-error"
+                     role="alert">
+
+                    <strong>
+                        Registration unsuccessful.
+                    </strong>
+
+                    <p><%= error %></p>
+
+                </div>
+
+            <% } %>
+
+            <!-- =====================================
+                 REGISTRATION FORM
+            ====================================== -->
+
+            <section class="employee-panel">
+
+                <div class="employee-panel-heading">
+
+                    <h3>Employee Registration Form</h3>
+
+                    <p>
+
+                        Complete the required fields
+                        to register a new employee.
+
+                        Fields marked with an asterisk
+                        (*) are mandatory.
+
+                    </p>
+
+                </div>
+
+                <%- include("form", {
+
+                    mode: "new",
+
+                    formAction: "/employees",
+
+                    cancelUrl: "/employees",
+
+                    formData: formData,
+
+                    roles: roles,
+
+                    roleLabels: roleLabels,
+
+                    isSelf: false
+
+                }) %>
+
+            </section>
+
+            <!-- =====================================
+                 SECURITY NOTICE
+            ====================================== -->
+
+            <div class="employee-security-notice">
+
+                <h4>Employee Account Security</h4>
+
+                <p>
+
+                    Only managers can register new
+                    employee accounts.
+
+                    Each employee must have a unique
+                    email address.
+
+                    Employee passwords are hashed
+                    using bcrypt and are never displayed
+                    in the employee directory.
+
+                    Assign only the role required
+                    for the employee's responsibilities.
+
+                </p>
+
+            </div>
+
+        </div>
+
+    </main>
+
+</div>
+
+</body>
+
+</html>

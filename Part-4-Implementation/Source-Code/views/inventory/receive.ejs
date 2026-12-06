@@ -1,0 +1,246 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Receive Stock | Small Mart</title>
+
+    <link rel="stylesheet" href="/css/dashboard.css">
+    <link rel="stylesheet" href="/css/products.css">
+    <link rel="stylesheet" href="/css/inventory.css">
+</head>
+
+<body>
+
+<div class="app-layout">
+
+    <%- include("../partials/sidebar") %>
+
+    <main class="main-area">
+
+        <%- include("../partials/header") %>
+
+        <div class="page-content">
+
+            <div class="page-heading">
+
+                <div>
+                    <h1>Receive Stock</h1>
+                    <p>Register a new incoming supplier shipment.</p>
+                </div>
+
+                <a href="/inventory" class="btn-secondary">
+                    Back to Inventory
+                </a>
+
+            </div>
+
+            <% if (error) { %>
+
+                <div class="inventory-error">
+                    <%= error %>
+                </div>
+
+            <% } %>
+
+            <section class="panel">
+
+                <div class="panel-heading">
+                    <h2>Shipment Information</h2>
+                </div>
+
+                <form action="/inventory/receive"
+                      method="POST"
+                      class="inventory-form">
+
+                    <div class="form-grid">
+
+                        <div class="form-group">
+
+                            <label for="productId">
+                                Select Product *
+                            </label>
+
+                            <select name="productId"
+                                    id="productId"
+                                    required>
+
+                                <option value="">
+                                    Choose a product
+                                </option>
+
+                                <% products.forEach(product => { %>
+
+                                    <option
+                                        value="<%= product._id %>"
+                                        data-quantity="<%= product.quantity %>"
+                                        <%= String(formData.productId) === String(product._id) ? "selected" : "" %>>
+
+                                        <%= product.sku %> -
+                                        <%= product.name %>
+
+                                    </option>
+
+                                <% }) %>
+
+                            </select>
+
+                        </div>
+
+                        <div class="form-group">
+
+                            <label for="batchId">
+                                Batch ID *
+                            </label>
+
+                            <input type="text"
+                                   id="batchId"
+                                   name="batchId"
+                                   placeholder="Example: BATCH-001"
+                                   value="<%= formData.batchId || '' %>"
+                                   required>
+
+                        </div>
+
+                        <div class="form-group">
+
+                            <label for="quantity">
+                                Received Quantity *
+                            </label>
+
+                            <input type="number"
+                                   name="quantity"
+                                   id="quantity"
+                                   min="1"
+                                   step="1"
+                                   value="<%= formData.quantity || '' %>"
+                                   placeholder="Enter quantity"
+                                   required>
+
+                        </div>
+
+                        <div class="form-group">
+
+                            <label for="expiryDate">
+                                Expiry Date
+                            </label>
+
+                            <input type="date"
+                                   name="expiryDate"
+                                   id="expiryDate"
+                                   value="<%= formData.expiryDate || '' %>">
+
+                            <small>
+                                Leave empty for non-expiring products.
+                            </small>
+
+                        </div>
+
+                    </div>
+
+                    <div class="form-group">
+
+                        <label for="reason">
+                            Shipment Notes
+                        </label>
+
+                        <textarea name="reason"
+                                  id="reason"
+                                  rows="4"
+                                  placeholder="Supplier or shipment information"><%= formData.reason || '' %></textarea>
+
+                    </div>
+
+                    <div class="stock-preview">
+
+                        <div>
+                            <span>Current Stock</span>
+                            <strong id="currentStock">0</strong>
+                        </div>
+
+                        <div>
+                            <span>Received Stock</span>
+                            <strong id="receivedStock">0</strong>
+                        </div>
+
+                        <div>
+                            <span>New Stock</span>
+                            <strong id="newStock">0</strong>
+                        </div>
+
+                    </div>
+
+                    <div class="form-actions">
+
+                        <a href="/inventory"
+                           class="btn-secondary">
+                            Cancel
+                        </a>
+
+                        <button type="submit"
+                                class="btn-primary">
+                            Confirm Stock Receipt
+                        </button>
+
+                    </div>
+
+                </form>
+
+            </section>
+
+        </div>
+
+    </main>
+
+</div>
+
+<script>
+
+    const productSelect =
+        document.getElementById("productId");
+
+    const quantityInput =
+        document.getElementById("quantity");
+
+    function updateStockPreview() {
+
+        const selected =
+            productSelect.options[productSelect.selectedIndex];
+
+        const current =
+            Number(selected.dataset.quantity || 0);
+
+        const received =
+            Number(quantityInput.value || 0);
+
+        document.getElementById("currentStock").textContent =
+            current;
+
+        document.getElementById("receivedStock").textContent =
+            received;
+
+        document.getElementById("newStock").textContent =
+            current + received;
+
+    }
+
+    productSelect.addEventListener(
+        "change",
+        updateStockPreview
+    );
+
+    quantityInput.addEventListener(
+        "input",
+        updateStockPreview
+    );
+
+    updateStockPreview();
+
+</script>
+
+</body>
+</html>

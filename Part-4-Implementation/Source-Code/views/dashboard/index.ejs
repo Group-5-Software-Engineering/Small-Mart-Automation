@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Dashboard | Small Mart Automation</title>
+
+    <link rel="stylesheet" href="/css/dashboard.css">
+</head>
+
+<body>
+
+    <div class="app-layout">
+
+        <%- include("../partials/sidebar") %>
+
+        <main class="main-area">
+
+            <%- include("../partials/header") %>
+
+            <div class="page-content">
+
+                <section class="welcome-banner">
+
+                    <h1>Welcome, <%= user.name %></h1>
+
+                    <p>
+                        Manage your daily store operations
+                        from your dedicated workspace.
+                    </p>
+
+                    <small>
+                        <%= new Date().toLocaleDateString(
+                            "en-CA",
+                            {
+                                weekday: "long",
+                                year: "numeric",
+                                month: "long",
+                                day: "numeric"
+                            }
+                        ) %>
+                    </small>
+
+                </section>
+
+                <% if (
+                    user.role.name === "manager" ||
+                    user.role.name === "inventoryClerk"
+                ) { %>
+
+                    <section class="stats-grid">
+
+                        <div class="stat-card">
+                            <div class="stat-icon">▣</div>
+                            <p>Total Products</p>
+                            <h2><%= stats.totalProducts %></h2>
+                        </div>
+
+                        <div class="stat-card">
+                            <div class="stat-icon">▤</div>
+                            <p>Stock Units</p>
+                            <h2><%= stats.totalStock %></h2>
+                        </div>
+
+                        <div class="stat-card">
+                            <div class="stat-icon warning">!</div>
+                            <p>Low Stock Products</p>
+                            <h2><%= stats.lowStock %></h2>
+                        </div>
+
+                        <% if (
+                            user.role.name === "manager"
+                        ) { %>
+
+                            <div class="stat-card">
+                                <div class="stat-icon">♙</div>
+                                <p>Active Employees</p>
+                                <h2>
+                                    <%= stats.activeEmployees %>
+                                </h2>
+                            </div>
+
+                        <% } %>
+
+                    </section>
+
+                    <section class="panel">
+
+                        <div class="panel-heading">
+                            <h2>Low Stock Overview</h2>
+                            <p>Products requiring attention</p>
+                        </div>
+
+                        <% if (
+                            lowStockProducts.length === 0
+                        ) { %>
+
+                            <div class="empty-state">
+                                No low-stock products found.
+                            </div>
+
+                        <% } else { %>
+
+                            <div class="table-wrapper">
+                                <table>
+                                    <thead>
+                                        <tr>
+                                            <th>SKU</th>
+                                            <th>Product</th>
+                                            <th>Quantity</th>
+                                            <th>Threshold</th>
+                                            <th>Status</th>
+                                        </tr>
+                                    </thead>
+
+                                    <tbody>
+                                        <% lowStockProducts.forEach(
+                                            product => {
+                                        %>
+
+                                            <tr>
+                                                <td>
+                                                    <%= product.sku %>
+                                                </td>
+                                                <td>
+                                                    <%= product.name %>
+                                                </td>
+                                                <td>
+                                                    <%= product.quantity %>
+                                                </td>
+                                                <td>
+                                                    <%= product.reorderThreshold %>
+                                                </td>
+                                                <td>
+                                                    <span class="stock-warning">
+                                                        Low Stock
+                                                    </span>
+                                                </td>
+                                            </tr>
+
+                                        <% }) %>
+                                    </tbody>
+                                </table>
+                            </div>
+
+                        <% } %>
+
+                    </section>
+
+                <% } %>
+
+                <% if (user.role.name === "cashier") { %>
+
+                    <section class="panel">
+
+                        <div class="panel-heading">
+                            <h2>Cashier Workspace</h2>
+                            <p>Daily checkout operations</p>
+                        </div>
+
+                        <div class="module-grid">
+
+                            <div class="module-card">
+                                <h3>Point of Sale</h3>
+                                <p>Process customer purchases.</p>
+                                <small>Coming soon</small>
+                            </div>
+
+                            <div class="module-card">
+                                <h3>Returns</h3>
+                                <p>Manage returned products.</p>
+                                <small>Coming soon</small>
+                            </div>
+
+                            <div class="module-card">
+                                <h3>Customer Loyalty</h3>
+                                <p>Manage customer rewards.</p>
+                                <small>Coming soon</small>
+                            </div>
+
+                        </div>
+
+                    </section>
+
+                <% } %>
+
+                <section class="panel">
+
+                    <div class="panel-heading">
+                        <h2>Account Information</h2>
+                    </div>
+
+                    <div class="account-grid">
+
+                        <div>
+                            <small>Employee Name</small>
+                            <strong><%= user.name %></strong>
+                        </div>
+
+                        <div>
+                            <small>Email Address</small>
+                            <strong><%= user.email %></strong>
+                        </div>
+
+                        <div>
+                            <small>Assigned Role</small>
+                            <strong><%= user.role.name %></strong>
+                        </div>
+
+                        <div>
+                            <small>Account Status</small>
+                            <strong class="active-status">
+                                <%= user.status %>
+                            </strong>
+                        </div>
+
+                    </div>
+
+                </section>
+
+                <footer>
+                    Small Mart Automation |
+                    Software Engineering Project 2026
+                </footer>
+
+            </div>
+
+        </main>
+
+    </div>
+
+</body>
+</html>

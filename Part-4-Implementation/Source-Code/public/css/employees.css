@@ -1,0 +1,1444 @@
+/* ==========================================
+   SMALL MART AUTOMATION
+   EMPLOYEE MANAGEMENT STYLES
+========================================== */
+
+
+/* ==========================================
+   PAGE HEADING
+========================================== */
+
+.employee-page-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.employee-page-heading h2 {
+    margin: 0 0 7px;
+    font-size: 26px;
+    font-weight: 700;
+    color: #1e293b;
+}
+
+.employee-page-heading p {
+    margin: 0;
+    color: #64748b;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+
+/* ==========================================
+   BUTTONS
+========================================== */
+
+.emp-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 11px 18px;
+    border: 1px solid transparent;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 600;
+    font-family: inherit;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background 0.2s ease;
+    white-space: nowrap;
+    box-sizing: border-box;
+}
+
+.emp-btn-primary {
+    background: #059669;
+    color: #ffffff;
+}
+
+.emp-btn-primary:hover {
+    background: #047857;
+    color: #ffffff;
+}
+
+.emp-btn-secondary {
+    background: #ffffff;
+    color: #475569;
+    border-color: #cbd5e1;
+}
+
+.emp-btn-secondary:hover {
+    background: #f1f5f9;
+}
+
+.emp-btn-danger {
+    background: #dc2626;
+    color: #ffffff;
+}
+
+.emp-btn-danger:hover {
+    background: #b91c1c;
+}
+
+.emp-btn-warning {
+    background: #d97706;
+    color: #ffffff;
+}
+
+.emp-btn-warning:hover {
+    background: #b45309;
+}
+
+.emp-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+
+/* ==========================================
+   EMPLOYEE STATISTICS
+========================================== */
+
+.employee-stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+    margin-bottom: 24px;
+}
+
+.employee-stat-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-left: 5px solid #64748b;
+    border-radius: 10px;
+    padding: 20px;
+    box-shadow: 0 2px 7px rgba(15, 23, 42, 0.04);
+    min-width: 0;
+}
+
+.employee-stat-label {
+    display: block;
+    font-size: 14px;
+    font-weight: 600;
+    color: #475569;
+    margin-bottom: 12px;
+}
+
+.employee-stat-value {
+    display: block;
+    font-size: 32px;
+    font-weight: 700;
+    color: #1e293b;
+    margin-bottom: 8px;
+}
+
+.employee-stat-card small {
+    display: block;
+    color: #64748b;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.stat-blue {
+    border-left-color: #2563eb;
+}
+
+.stat-green {
+    border-left-color: #059669;
+}
+
+.stat-red {
+    border-left-color: #dc2626;
+}
+
+.stat-purple {
+    border-left-color: #7c3aed;
+}
+
+.stat-orange {
+    border-left-color: #d97706;
+}
+
+.stat-cyan {
+    border-left-color: #0891b2;
+}
+
+.stat-blue .employee-stat-value {
+    color: #2563eb;
+}
+
+.stat-green .employee-stat-value {
+    color: #059669;
+}
+
+.stat-red .employee-stat-value {
+    color: #dc2626;
+}
+
+.stat-purple .employee-stat-value {
+    color: #7c3aed;
+}
+
+.stat-orange .employee-stat-value {
+    color: #d97706;
+}
+
+.stat-cyan .employee-stat-value {
+    color: #0891b2;
+}
+
+
+/* ==========================================
+   PANELS
+========================================== */
+
+.employee-panel {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    margin-bottom: 24px;
+    box-shadow: 0 2px 7px rgba(15, 23, 42, 0.04);
+    overflow: hidden;
+}
+
+.employee-panel-heading {
+    padding: 20px 22px;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.employee-panel-heading h3 {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 700;
+    color: #1e293b;
+}
+
+.employee-panel-heading p {
+    margin: 7px 0 0;
+    font-size: 13px;
+    color: #64748b;
+    line-height: 1.5;
+}
+
+.employee-directory-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.employee-result-count {
+    background: #f1f5f9;
+    color: #475569;
+    border-radius: 6px;
+    padding: 7px 12px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+
+/* ==========================================
+   SEARCH AND FILTERS
+========================================== */
+
+.employee-filter-form {
+    display: grid;
+    grid-template-columns:
+        minmax(200px, 2fr)
+        minmax(130px, 1fr)
+        minmax(130px, 1fr)
+        auto;
+    align-items: end;
+    gap: 15px;
+    padding: 20px 22px;
+}
+
+.employee-filter-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+}
+
+.employee-filter-group label {
+    font-size: 13px;
+    font-weight: 600;
+    color: #334155;
+}
+
+.employee-filter-group input,
+.employee-filter-group select {
+    width: 100%;
+    height: 42px;
+    padding: 10px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    background: #ffffff;
+    color: #334155;
+    font-family: inherit;
+    font-size: 13px;
+    box-sizing: border-box;
+    outline: none;
+}
+
+.employee-filter-group input:focus,
+.employee-filter-group select:focus {
+    border-color: #059669;
+    box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.12);
+}
+
+.employee-filter-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+
+/* ==========================================
+   EMPLOYEE TABLE
+========================================== */
+
+.employee-table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.employee-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 950px;
+    text-align: left;
+}
+
+.employee-table thead {
+    background: #f8fafc;
+}
+
+.employee-table th {
+    padding: 15px 18px;
+    font-size: 12px;
+    font-weight: 700;
+    color: #475569;
+    white-space: nowrap;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.employee-table td {
+    padding: 18px;
+    font-size: 13px;
+    color: #334155;
+    vertical-align: middle;
+    border-bottom: 1px solid #edf2f7;
+}
+
+.employee-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.employee-table tbody tr:hover {
+    background: #f8fafc;
+}
+
+.employee-table-footer {
+    padding: 16px 22px;
+    border-top: 1px solid #e2e8f0;
+    color: #64748b;
+    font-size: 13px;
+}
+
+
+/* ==========================================
+   EMPLOYEE PROFILE
+========================================== */
+
+.employee-profile {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.employee-avatar {
+    width: 43px;
+    height: 43px;
+    min-width: 43px;
+    border-radius: 50%;
+    background: #e2e8f0;
+    color: #475569;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.avatar-manager {
+    background: #ede9fe;
+    color: #6d28d9;
+}
+
+.avatar-cashier {
+    background: #dbeafe;
+    color: #1d4ed8;
+}
+
+.avatar-inventoryClerk {
+    background: #ccfbf1;
+    color: #0f766e;
+}
+
+.employee-profile-info {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.employee-profile-info strong {
+    color: #1e293b;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.employee-profile-info small {
+    color: #64748b;
+    font-size: 12px;
+    overflow-wrap: anywhere;
+}
+
+.employee-you-label {
+    display: inline-block;
+    margin-left: 5px;
+    padding: 3px 6px;
+    background: #e2e8f0;
+    color: #475569;
+    border-radius: 4px;
+    font-size: 10px;
+    font-weight: 600;
+}
+
+
+/* ==========================================
+   ROLE BADGES
+========================================== */
+
+.employee-role-badge {
+    display: inline-block;
+    padding: 6px 10px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+    background: #e2e8f0;
+    color: #475569;
+}
+
+.role-manager {
+    background: #ede9fe;
+    color: #6d28d9;
+}
+
+.role-cashier {
+    background: #dbeafe;
+    color: #1d4ed8;
+}
+
+.role-inventoryClerk {
+    background: #ccfbf1;
+    color: #0f766e;
+}
+
+
+/* ==========================================
+   STATUS BADGES
+========================================== */
+
+.employee-status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 10px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.employee-status-badge::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+.employee-status-active {
+    background: #dcfce7;
+    color: #15803d;
+}
+
+.employee-status-inactive {
+    background: #fee2e2;
+    color: #b91c1c;
+}
+
+
+/* ==========================================
+   EMPLOYEE ACTION BUTTONS
+========================================== */
+
+.employee-table-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    min-width: 220px;
+}
+
+.emp-action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 7px 10px;
+    border: 1px solid transparent;
+    border-radius: 5px;
+    font-size: 11px;
+    font-weight: 600;
+    font-family: inherit;
+    text-decoration: none;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 0.2s ease;
+}
+
+.emp-action-view {
+    background: #eff6ff;
+    color: #1d4ed8;
+    border-color: #bfdbfe;
+}
+
+.emp-action-view:hover {
+    background: #dbeafe;
+}
+
+.emp-action-edit {
+    background: #ecfdf5;
+    color: #047857;
+    border-color: #a7f3d0;
+}
+
+.emp-action-edit:hover {
+    background: #d1fae5;
+}
+
+.emp-action-password {
+    background: #fffbeb;
+    color: #b45309;
+    border-color: #fde68a;
+}
+
+.emp-action-password:hover {
+    background: #fef3c7;
+}
+
+.emp-action-deactivate {
+    background: #fef2f2;
+    color: #b91c1c;
+    border-color: #fecaca;
+}
+
+.emp-action-deactivate:hover {
+    background: #fee2e2;
+}
+
+.emp-action-activate {
+    background: #ecfdf5;
+    color: #047857;
+    border-color: #a7f3d0;
+}
+
+.emp-action-activate:hover {
+    background: #d1fae5;
+}
+
+.employee-status-form {
+    display: inline-flex;
+    margin: 0;
+    padding: 0;
+}
+
+.employee-protected-label {
+    color: #64748b;
+    font-size: 10px;
+    font-weight: 600;
+    background: #f1f5f9;
+    padding: 7px 9px;
+    border-radius: 5px;
+}
+
+
+/* ==========================================
+   SUCCESS AND ERROR ALERTS
+========================================== */
+
+.emp-alert {
+    padding: 14px 18px;
+    margin-bottom: 20px;
+    border: 1px solid;
+    border-radius: 7px;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.emp-alert-success {
+    background: #ecfdf5;
+    color: #047857;
+    border-color: #a7f3d0;
+}
+
+.emp-alert-error {
+    background: #fef2f2;
+    color: #b91c1c;
+    border-color: #fecaca;
+}
+
+
+/* ==========================================
+   EMPTY STATE
+========================================== */
+
+.employee-empty-state {
+    padding: 50px 20px;
+    text-align: center;
+}
+
+.employee-empty-state h3 {
+    margin: 0 0 10px;
+    color: #334155;
+    font-size: 18px;
+}
+
+.employee-empty-state p {
+    color: #64748b;
+    font-size: 14px;
+    margin: 0 0 20px;
+}
+
+
+/* ==========================================
+   ROLE RESPONSIBILITY CARDS
+========================================== */
+
+.employee-role-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+    padding: 22px;
+}
+
+.employee-role-card {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 18px;
+}
+
+.employee-role-card ul {
+    margin: 16px 0 0;
+    padding-left: 18px;
+}
+
+.employee-role-card li {
+    font-size: 13px;
+    line-height: 1.7;
+    color: #475569;
+    margin-bottom: 8px;
+}
+
+.employee-role-card li:last-child {
+    margin-bottom: 0;
+}
+
+
+/* ==========================================
+   SECURITY NOTICE
+========================================== */
+
+.employee-security-notice {
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    border-left: 4px solid #2563eb;
+    border-radius: 8px;
+    padding: 18px 20px;
+    margin-bottom: 24px;
+}
+
+.employee-security-notice h4 {
+    margin: 0 0 8px;
+    color: #1e40af;
+    font-size: 14px;
+}
+
+.employee-security-notice p {
+    margin: 0;
+    color: #1e40af;
+    font-size: 13px;
+    line-height: 1.8;
+}
+
+
+/* ==========================================
+   REUSABLE EMPLOYEE FORM STYLES
+========================================== */
+
+.employee-form {
+    padding: 24px;
+}
+
+.employee-form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 22px;
+}
+
+.employee-form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+}
+
+.employee-form-group.full-width {
+    grid-column: 1 / -1;
+}
+
+.employee-form-group label {
+    color: #334155;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.employee-form-group input,
+.employee-form-group select,
+.employee-form-group textarea {
+    width: 100%;
+    padding: 12px 14px;
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    font-size: 14px;
+    font-family: inherit;
+    color: #1e293b;
+    outline: none;
+    box-sizing: border-box;
+}
+
+.employee-form-group input:focus,
+.employee-form-group select:focus,
+.employee-form-group textarea:focus {
+    border-color: #059669;
+    box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.12);
+}
+
+.employee-form-group input:disabled,
+.employee-form-group select:disabled,
+.employee-form-group input[readonly] {
+    background: #f1f5f9;
+    color: #64748b;
+}
+
+.employee-form-group small {
+    color: #64748b;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.employee-required {
+    color: #dc2626;
+}
+
+.employee-form-actions {
+    display: flex;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 26px;
+    padding-top: 20px;
+    border-top: 1px solid #e2e8f0;
+}
+
+
+/* ==========================================
+   KEYBOARD ACCESSIBILITY
+========================================== */
+
+.emp-btn:focus-visible,
+.emp-action:focus-visible {
+    outline: 3px solid #60a5fa;
+    outline-offset: 3px;
+}
+
+
+/* ==========================================
+   RESPONSIVE DESIGN
+========================================== */
+
+@media (max-width: 1200px) {
+
+    .employee-filter-form {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+}
+
+@media (max-width: 900px) {
+
+    .employee-stats-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .employee-role-grid {
+        grid-template-columns: 1fr;
+    }
+
+}
+
+@media (max-width: 600px) {
+
+    .employee-page-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .employee-stats-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .employee-filter-form {
+        grid-template-columns: 1fr;
+    }
+
+    .employee-filter-actions {
+        flex-wrap: wrap;
+    }
+
+    .employee-form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .employee-form {
+        padding: 18px;
+    }
+
+    .employee-page-heading h2 {
+        font-size: 22px;
+    }
+
+    .employee-panel-heading {
+        padding: 16px;
+    }
+
+    .employee-stat-card {
+        padding: 16px;
+    }
+
+    .employee-form-actions {
+        justify-content: flex-start;
+    }
+
+}
+/* ==========================================
+   EMPLOYEE REGISTRATION AND EDIT FORM
+========================================== */
+
+.employee-form-section-heading {
+    margin-bottom: 22px;
+}
+
+.employee-form-section-heading h3 {
+    margin: 0 0 8px;
+    color: #1e293b;
+    font-size: 17px;
+    font-weight: 700;
+}
+
+.employee-form-section-heading p {
+    margin: 0;
+    color: #64748b;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.employee-form-section-divider {
+    margin-top: 28px;
+    padding-top: 24px;
+    border-top: 1px solid #e2e8f0;
+}
+
+
+/* ==========================================
+   ROLE DESCRIPTION
+========================================== */
+
+.employee-role-description {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-left: 4px solid #059669;
+    border-radius: 7px;
+    padding: 17px 20px;
+    margin-top: 24px;
+}
+
+.employee-role-description h4 {
+    margin: 0 0 8px;
+    color: #334155;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.employee-role-description p {
+    margin: 0;
+    color: #64748b;
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+
+/* ==========================================
+   PASSWORD INPUT
+========================================== */
+
+.employee-password-wrapper {
+    position: relative;
+    width: 100%;
+}
+
+.employee-password-wrapper input {
+    width: 100%;
+    padding-right: 75px;
+}
+
+.employee-password-toggle {
+    position: absolute;
+    top: 50%;
+    right: 12px;
+    transform: translateY(-50%);
+    background: transparent;
+    border: none;
+    color: #047857;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 5px;
+    cursor: pointer;
+}
+
+.employee-password-toggle:hover {
+    color: #065f46;
+    text-decoration: underline;
+}
+
+.employee-password-toggle:focus-visible {
+    outline: 2px solid #059669;
+    outline-offset: 2px;
+    border-radius: 3px;
+}
+
+
+/* ==========================================
+   PASSWORD VALIDATION
+========================================== */
+
+.employee-form-group
+.employee-validation-success {
+    color: #15803d;
+    font-weight: 600;
+}
+
+.employee-form-group
+.employee-validation-error {
+    color: #dc2626;
+    font-weight: 600;
+}
+
+
+/* ==========================================
+   REGISTRATION NOTICE
+========================================== */
+
+.employee-registration-notice {
+    margin-top: 26px;
+    padding: 18px 20px;
+    border: 1px solid #a7f3d0;
+    border-radius: 8px;
+    background: #ecfdf5;
+}
+
+.employee-registration-notice h4 {
+    margin: 0 0 8px;
+    color: #047857;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.employee-registration-notice p {
+    margin: 0;
+    color: #065f46;
+    font-size: 13px;
+    line-height: 1.8;
+}
+
+.emp-alert p {
+    margin: 5px 0 0;
+}
+
+
+/* ==========================================
+   RESPONSIVE FORM
+========================================== */
+
+@media (max-width: 600px) {
+
+    .employee-role-description,
+    .employee-registration-notice {
+        padding: 15px;
+    }
+
+    .employee-form-actions .emp-btn {
+        flex: 1;
+    }
+
+}
+/* ==========================================
+   EDIT EMPLOYEE PROFILE SUMMARY
+========================================== */
+
+.employee-edit-summary {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 20px;
+    padding: 24px;
+}
+
+.employee-avatar-large {
+    width: 76px;
+    height: 76px;
+    min-width: 76px;
+    font-size: 28px;
+}
+
+.employee-edit-profile {
+    flex: 1;
+    min-width: 180px;
+}
+
+.employee-edit-profile h3 {
+    margin: 0 0 7px;
+    color: #1e293b;
+    font-size: 21px;
+    font-weight: 700;
+}
+
+.employee-edit-profile p {
+    margin: 0 0 12px;
+    color: #64748b;
+    font-size: 14px;
+    overflow-wrap: anywhere;
+}
+
+.employee-edit-badges {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.employee-edit-date {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    padding: 12px 18px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+}
+
+.employee-edit-date span {
+    color: #64748b;
+    font-size: 12px;
+}
+
+.employee-edit-date strong {
+    color: #334155;
+    font-size: 14px;
+}
+
+
+/* ==========================================
+   PASSWORD INFORMATION SECTION
+========================================== */
+
+.employee-password-section {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 20px;
+    padding: 24px;
+}
+
+.employee-password-section > div {
+    flex: 1;
+    min-width: 200px;
+}
+
+.employee-password-section h4 {
+    margin: 0 0 8px;
+    color: #334155;
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.employee-password-section p {
+    margin: 0;
+    color: #64748b;
+    font-size: 13px;
+    line-height: 1.8;
+}
+
+
+/* ==========================================
+   RESPONSIVE EDIT EMPLOYEE PAGE
+========================================== */
+
+@media (max-width: 600px) {
+
+    .employee-edit-summary {
+        padding: 18px;
+        gap: 14px;
+    }
+
+    .employee-avatar-large {
+        width: 60px;
+        height: 60px;
+        min-width: 60px;
+        font-size: 22px;
+    }
+
+    .employee-edit-profile h3 {
+        font-size: 18px;
+    }
+
+    .employee-edit-date {
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    .employee-password-section {
+        padding: 18px;
+        align-items: flex-start;
+    }
+
+}
+/* ==========================================
+   EMPLOYEE DETAILS PAGE
+========================================== */
+
+.employee-details-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+    padding: 24px;
+}
+
+.employee-detail-item {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 18px;
+    min-width: 0;
+}
+
+.employee-detail-item > span {
+    color: #64748b;
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.employee-detail-item strong {
+    color: #1e293b;
+    font-size: 15px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.employee-record-id {
+    font-family: monospace;
+    font-size: 13px !important;
+}
+
+.employee-detail-item .employee-text-success {
+    color: #15803d;
+}
+
+.employee-detail-item .employee-text-danger {
+    color: #b91c1c;
+}
+
+.employee-muted-text {
+    color: #64748b;
+    font-size: 14px;
+}
+
+
+/* ==========================================
+   EMPLOYEE PERMISSIONS
+========================================== */
+
+.employee-permission-content {
+    padding: 24px;
+}
+
+.employee-permission-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.employee-permission-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.employee-permission-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 7px;
+    padding: 14px 16px;
+    color: #334155;
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.employee-permission-check {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 25px;
+    height: 25px;
+    min-width: 25px;
+    background: #dcfce7;
+    color: #15803d;
+    border-radius: 50%;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.employee-permission-note {
+    margin-top: 20px;
+    padding: 14px 16px;
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    border-radius: 7px;
+    color: #1e40af;
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+
+/* ==========================================
+   ACCOUNT MANAGEMENT ACTIONS
+========================================== */
+
+.employee-management-actions {
+    padding: 0 24px;
+}
+
+.employee-management-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 20px;
+    padding: 24px 0;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.employee-management-item:last-child {
+    border-bottom: none;
+}
+
+.employee-management-item > div {
+    flex: 1;
+    min-width: 200px;
+}
+
+.employee-management-item h4 {
+    margin: 0 0 8px;
+    color: #1e293b;
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.employee-management-item p {
+    margin: 0;
+    color: #64748b;
+    font-size: 13px;
+    line-height: 1.8;
+}
+
+
+/* ==========================================
+   RESPONSIVE EMPLOYEE DETAILS
+========================================== */
+
+@media (max-width: 700px) {
+
+    .employee-details-grid,
+    .employee-permission-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .employee-details-grid,
+    .employee-permission-content {
+        padding: 18px;
+    }
+
+    .employee-management-actions {
+        padding: 0 18px;
+    }
+
+    .employee-management-item {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 14px;
+    }
+
+    .employee-management-item .emp-btn {
+        width: 100%;
+    }
+
+    .employee-management-item form {
+        width: 100%;
+    }
+
+}
+/* ==========================================
+   PASSWORD RESET REQUIREMENTS
+========================================== */
+
+.employee-password-requirements {
+    margin-top: 26px;
+    padding: 20px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+}
+
+.employee-password-requirements h4 {
+    margin: 0 0 15px;
+    color: #1e293b;
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.employee-password-requirements ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.employee-password-requirements li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+    color: #64748b;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.employee-password-requirements li::before {
+    content: "\25CB";
+    color: #94a3b8;
+    font-size: 17px;
+    font-weight: 700;
+}
+
+.employee-password-requirements
+.password-rule-valid {
+    color: #15803d;
+    font-weight: 600;
+}
+
+.employee-password-requirements
+.password-rule-valid::before {
+    content: "\2713";
+    color: #15803d;
+}
+
+.employee-password-requirements p {
+    margin: 16px 0 0;
+    padding-top: 14px;
+    border-top: 1px solid #e2e8f0;
+    color: #64748b;
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+
+/* ==========================================
+   PASSWORD RESET WARNING
+========================================== */
+
+.employee-password-warning {
+    margin-top: 24px;
+    padding: 18px 20px;
+    background: #fffbeb;
+    border: 1px solid #fde68a;
+    border-left: 4px solid #d97706;
+    border-radius: 8px;
+}
+
+.employee-password-warning h4 {
+    margin: 0 0 9px;
+    color: #92400e;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.employee-password-warning p {
+    margin: 0;
+    color: #92400e;
+    font-size: 13px;
+    line-height: 1.8;
+}
+
+
+/* ==========================================
+   RESPONSIVE PASSWORD RESET PAGE
+========================================== */
+
+@media (max-width: 600px) {
+
+    .employee-password-requirements,
+    .employee-password-warning {
+        padding: 15px;
+    }
+
+    .employee-password-requirements li {
+        align-items: flex-start;
+    }
+
+}

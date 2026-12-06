@@ -1,0 +1,2093 @@
+
+/* ==========================================
+   POINT OF SALE LAYOUT
+========================================== */
+
+.pos-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+    gap: 24px;
+    align-items: start;
+}
+
+.pos-panel {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 22px;
+    min-width: 0;
+}
+
+.pos-panel-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.pos-panel-heading h2 {
+    font-size: 20px;
+    margin: 0;
+    color: #1e293b;
+}
+
+.pos-panel-heading span {
+    color: #64748b;
+    font-size: 13px;
+}
+
+
+/* PRODUCT SEARCH */
+
+.pos-search {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    margin-bottom: 20px;
+    font-size: 14px;
+    box-sizing: border-box;
+}
+
+
+/* PRODUCT CARDS */
+
+.pos-product-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 15px;
+}
+
+.pos-product-card {
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 16px;
+    background: #ffffff;
+    transition: border-color 0.2s;
+}
+
+.pos-product-card:hover {
+    border-color: #2563eb;
+}
+
+.pos-product-card h3 {
+    font-size: 16px;
+    color: #1e293b;
+    margin: 12px 0 8px;
+}
+
+.pos-category {
+    background: #eff6ff;
+    color: #1d4ed8;
+    font-size: 11px;
+    padding: 5px 8px;
+    border-radius: 5px;
+}
+
+.pos-sku {
+    color: #64748b;
+    font-size: 12px;
+}
+
+.pos-stock {
+    color: #15803d;
+    font-size: 13px;
+    margin: 8px 0;
+}
+
+.pos-product-price {
+    color: #0f172a;
+    font-size: 23px;
+    font-weight: 700;
+    margin-top: 10px;
+}
+
+.pos-tax-rate {
+    color: #64748b;
+    font-size: 12px;
+    margin: 6px 0 12px;
+}
+
+.pos-add-btn {
+    width: 100%;
+    padding: 10px;
+    background: #2563eb;
+    color: white;
+    border: none;
+    border-radius: 7px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.pos-add-btn:hover {
+    background: #1d4ed8;
+}
+
+
+/* SHOPPING CART */
+
+.pos-cart-panel {
+    position: sticky;
+    top: 20px;
+}
+
+.pos-clear-btn {
+    background: #fef2f2;
+    color: #b91c1c;
+    border: none;
+    padding: 8px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.pos-empty-cart {
+    text-align: center;
+    color: #64748b;
+    background: #f8fafc;
+    padding: 35px 12px;
+    border-radius: 8px;
+}
+
+.pos-cart-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 15px 0;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.pos-cart-information {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    min-width: 0;
+}
+
+.pos-cart-information strong {
+    font-size: 14px;
+}
+
+.pos-cart-information small {
+    color: #64748b;
+}
+
+.pos-line-total {
+    white-space: nowrap;
+}
+
+.pos-quantity-controls {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.pos-quantity-controls button {
+    background: #f1f5f9;
+    border: 1px solid #cbd5e1;
+    border-radius: 5px;
+    padding: 5px 10px;
+    cursor: pointer;
+}
+
+.pos-quantity-controls .pos-remove-btn {
+    color: #b91c1c;
+    border: none;
+    background: #fef2f2;
+    font-size: 11px;
+}
+
+
+/* TRANSACTION SUMMARY */
+
+.pos-summary {
+    margin-top: 22px;
+    padding: 15px;
+    background: #f8fafc;
+    border-radius: 8px;
+}
+
+.pos-summary-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 0;
+    font-size: 14px;
+}
+
+.pos-total {
+    border-top: 2px solid #cbd5e1;
+    margin-top: 8px;
+    padding-top: 16px;
+    font-size: 20px;
+    color: #15803d;
+}
+
+
+/* PAYMENT SECTION */
+
+.pos-payment {
+    margin-top: 24px;
+}
+
+.pos-payment h3 {
+    font-size: 16px;
+    margin-bottom: 15px;
+}
+
+.pos-payment-options {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+.pos-payment-option {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 14px;
+    cursor: pointer;
+}
+
+.pos-payment-option:has(input:checked) {
+    background: #eff6ff;
+    border-color: #2563eb;
+    color: #1d4ed8;
+}
+
+#amountPaid {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 12px;
+    margin: 10px 0;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    font-size: 18px;
+}
+
+.pos-quick-cash {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+    margin-bottom: 10px;
+}
+
+.pos-quick-cash button {
+    padding: 8px 4px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    background: #f8fafc;
+    cursor: pointer;
+}
+
+.pos-quick-cash button:hover {
+    background: #dbeafe;
+}
+
+#cardPayment {
+    padding: 12px;
+    background: #eff6ff;
+    border-radius: 8px;
+    color: #1e40af;
+    font-size: 13px;
+}
+
+.pos-checkout-btn {
+    width: 100%;
+    margin-top: 15px;
+    padding: 15px;
+    border: none;
+    border-radius: 8px;
+    background: #15803d;
+    color: #ffffff;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.pos-checkout-btn:hover {
+    background: #166534;
+}
+
+.pos-checkout-btn:disabled,
+.pos-add-btn:disabled {
+    background: #94a3b8;
+    cursor: not-allowed;
+}
+
+
+/* NOTIFICATION MESSAGES */
+
+.pos-message {
+    padding: 14px;
+    margin-bottom: 20px;
+    border-radius: 8px;
+}
+
+.pos-message.error {
+    background: #fee2e2;
+    color: #991b1b;
+    border: 1px solid #fecaca;
+}
+
+.pos-message.success {
+    background: #dcfce7;
+    color: #166534;
+    border: 1px solid #bbf7d0;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+
+/* RESPONSIVE DESIGN */
+
+@media (max-width: 1100px) {
+
+    .pos-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .pos-cart-panel {
+        position: static;
+    }
+
+}
+
+@media (max-width: 600px) {
+
+    .pos-product-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .pos-panel {
+        padding: 14px;
+    }
+
+}
+
+/* ==========================================
+   SALES RECEIPT
+========================================== */
+
+.receipt-buttons {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.receipt-paper {
+    max-width: 680px;
+    margin: 25px auto;
+    padding: 35px;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.06);
+    color: #0f172a;
+}
+
+.receipt-header {
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+.receipt-header h1 {
+    font-size: 30px;
+    letter-spacing: 2px;
+    margin: 0 0 8px;
+}
+
+.receipt-header p {
+    color: #64748b;
+    font-size: 14px;
+}
+
+.receipt-header h3 {
+    margin-top: 20px;
+    font-size: 16px;
+    letter-spacing: 2px;
+}
+
+.receipt-divider {
+    border-top: 1px dashed #94a3b8;
+    margin: 18px 0;
+}
+
+.receipt-information {
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
+
+.receipt-information p {
+    margin: 9px 0;
+}
+
+.receipt-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+
+.receipt-table th,
+.receipt-table td {
+    padding: 12px 5px;
+    text-align: right;
+    vertical-align: top;
+}
+
+.receipt-table th:first-child,
+.receipt-table td:first-child {
+    text-align: left;
+}
+
+.receipt-table th {
+    border-bottom: 1px solid #cbd5e1;
+}
+
+.receipt-table td small {
+    display: block;
+    color: #64748b;
+    margin-top: 4px;
+}
+
+.receipt-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    padding: 9px 0;
+    font-size: 14px;
+}
+
+.receipt-total {
+    border-top: 2px solid #1e293b;
+    margin-top: 10px;
+    padding-top: 15px;
+    font-size: 23px;
+    font-weight: 700;
+}
+
+.receipt-footer {
+    text-align: center;
+    margin-top: 25px;
+}
+
+.receipt-footer h3 {
+    font-size: 16px;
+}
+
+.receipt-footer p {
+    color: #64748b;
+    font-size: 12px;
+    margin-top: 8px;
+}
+
+
+/* ==========================================
+   SALES STATISTICS
+========================================== */
+
+.sales-stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 18px;
+    margin-bottom: 25px;
+}
+
+.sales-stat-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 22px;
+}
+
+.sales-stat-card p {
+    font-size: 13px;
+    color: #64748b;
+    margin-bottom: 10px;
+}
+
+.sales-stat-card h2 {
+    font-size: 27px;
+    color: #15803d;
+    margin: 0;
+}
+
+
+/* ==========================================
+   SALES TABLE
+========================================== */
+
+.sales-table-wrapper {
+    overflow-x: auto;
+}
+
+.sales-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+
+.sales-table th {
+    background: #f1f5f9;
+    color: #475569;
+    font-weight: 600;
+    text-align: left;
+    padding: 13px;
+    white-space: nowrap;
+}
+
+.sales-table td {
+    padding: 15px 13px;
+    border-bottom: 1px solid #e2e8f0;
+    vertical-align: middle;
+}
+
+.sales-table tbody tr:hover {
+    background: #f8fafc;
+}
+
+.sales-payment-badge {
+    background: #dbeafe;
+    color: #1d4ed8;
+    padding: 5px 8px;
+    border-radius: 5px;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.sales-status {
+    display: inline-block;
+    padding: 6px 9px;
+    border-radius: 5px;
+    font-size: 11px;
+    text-transform: capitalize;
+    white-space: nowrap;
+}
+
+.sales-status.completed {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.sales-status.partiallyReturned {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.sales-status.returned {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+.sales-actions {
+    display: flex;
+    gap: 7px;
+}
+
+.sales-view-btn,
+.sales-receipt-btn {
+    text-decoration: none;
+    padding: 7px 10px;
+    border-radius: 5px;
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+.sales-view-btn {
+    background: #dbeafe;
+    color: #1d4ed8;
+}
+
+.sales-receipt-btn {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.sales-empty {
+    text-align: center;
+    color: #64748b;
+    padding: 30px !important;
+}
+
+
+/* ==========================================
+   SALES DETAILS
+========================================== */
+
+.sale-detail-section {
+    margin-bottom: 24px;
+}
+
+.sale-detail-section h2 {
+    font-size: 19px;
+    margin-bottom: 20px;
+    color: #1e293b;
+}
+
+.sale-detail-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.sale-detail-grid > div {
+    padding: 15px;
+    background: #f8fafc;
+    border-radius: 7px;
+    overflow-wrap: anywhere;
+}
+
+.sale-detail-grid label {
+    display: block;
+    color: #64748b;
+    font-size: 12px;
+    margin-bottom: 8px;
+}
+
+.sale-detail-grid strong {
+    font-size: 14px;
+}
+
+.sale-section-description {
+    color: #64748b;
+    font-size: 13px;
+    margin-bottom: 18px;
+}
+
+.sale-detail-summary {
+    max-width: 450px;
+    margin-left: auto;
+}
+
+
+/* ==========================================
+   PRINT RECEIPT
+========================================== */
+
+@media print {
+
+    body {
+        background: #ffffff !important;
+        color: #000000 !important;
+        margin: 0 !important;
+    }
+
+    .sidebar,
+    .topbar,
+    .receipt-actions {
+        display: none !important;
+    }
+
+    .app-layout,
+    .main-area,
+    .page-content {
+        display: block !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        width: 100% !important;
+        height: auto !important;
+        overflow: visible !important;
+        background: #ffffff !important;
+    }
+
+    .receipt-paper {
+        max-width: 100%;
+        width: auto;
+        margin: 0;
+        padding: 15px;
+        border: none;
+        border-radius: 0;
+        box-shadow: none;
+    }
+
+    .receipt-table tr {
+        break-inside: avoid;
+    }
+
+    .receipt-summary {
+        break-inside: avoid;
+    }
+
+    .receipt-header p,
+    .receipt-footer p {
+        color: #000000 !important;
+    }
+
+}
+
+
+/* RESPONSIVE SALES PAGES */
+
+@media (max-width: 1000px) {
+
+    .sales-stats {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+}
+
+@media (max-width: 600px) {
+
+    .sales-stats,
+    .sale-detail-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .receipt-paper {
+        padding: 15px;
+    }
+
+    .receipt-table {
+        font-size: 11px;
+    }
+
+}
+
+/* ==========================================
+   POS PRODUCT IMAGE STYLING
+========================================== */
+
+.pos-product-image-wrapper {
+
+    width: 100%;
+    height: 160px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background-color: #ffffff;
+
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+
+    padding: 10px;
+    margin-bottom: 12px;
+
+    box-sizing: border-box;
+    overflow: hidden;
+}
+
+
+/* Product image */
+
+.pos-product-image {
+
+    width: 100%;
+    height: 100%;
+
+    object-fit: contain;
+
+    border-radius: 8px;
+
+    transition: transform 0.25s ease;
+}
+
+
+/* Product image hover effect */
+
+.pos-product-card:hover .pos-product-image {
+
+    transform: scale(1.07);
+}
+
+
+/* Missing product image */
+
+.pos-image-placeholder {
+
+    width: 100%;
+    height: 100%;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background-color: #f1f5f9;
+    color: #64748b;
+
+    font-size: 13px;
+    font-weight: 500;
+    text-align: center;
+
+    border-radius: 8px;
+}
+
+
+/* Hide missing image or fallback */
+
+.pos-product-image-wrapper [hidden] {
+
+    display: none !important;
+}
+
+
+/* Product card layout */
+
+.pos-product-card {
+
+    display: flex;
+    flex-direction: column;
+
+    min-width: 0;
+
+    transition:
+        box-shadow 0.2s ease,
+        border-color 0.2s ease;
+}
+
+
+/* Product card hover */
+
+.pos-product-card:hover {
+
+    border-color: #10b981;
+
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+
+/* Keep hidden search results hidden */
+
+.pos-product-card[hidden] {
+
+    display: none !important;
+}
+
+
+/* Keep product buttons aligned */
+
+.pos-product-card .pos-add-btn {
+
+    width: 100%;
+
+    margin-top: auto;
+}
+
+
+/* Responsive product images */
+
+@media (max-width: 1200px) {
+
+    .pos-product-image-wrapper {
+
+        height: 140px;
+    }
+}
+
+
+@media (max-width: 768px) {
+
+    .pos-product-image-wrapper {
+
+        height: 120px;
+    }
+}
+
+/* ==========================================
+   POS CUSTOMER LOYALTY SECTION
+========================================== */
+
+.pos-loyalty-section {
+    margin-top: 24px;
+    padding: 18px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    min-width: 0;
+}
+
+
+/* LOYALTY SECTION HEADING */
+
+.pos-loyalty-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+.pos-loyalty-heading h3 {
+    margin: 0 0 5px;
+    font-size: 17px;
+    font-weight: 700;
+    color: #1e293b;
+}
+
+.pos-loyalty-heading p {
+    margin: 0;
+    font-size: 12px;
+    color: #64748b;
+}
+
+
+/* NEW CUSTOMER BUTTON */
+
+.pos-register-customer {
+    display: inline-block;
+    padding: 8px 10px;
+    background: #dcfce7;
+    color: #166534;
+    border: 1px solid #bbf7d0;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background 0.2s;
+}
+
+.pos-register-customer:hover {
+    background: #bbf7d0;
+}
+
+
+/* ==========================================
+   CUSTOMER TYPE SELECTION
+========================================== */
+
+.pos-customer-options {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin-bottom: 15px;
+}
+
+.pos-customer-option {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 12px 8px;
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #475569;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.pos-customer-option:hover {
+    border-color: #16a34a;
+}
+
+.pos-customer-option:has(input:checked) {
+    background: #f0fdf4;
+    border-color: #16a34a;
+    color: #166534;
+}
+
+.pos-customer-option input {
+    accent-color: #15803d;
+    flex-shrink: 0;
+}
+
+
+/* GUEST CHECKOUT INFORMATION */
+
+.pos-guest-info {
+    padding: 12px;
+    background: #ffffff;
+    border: 1px dashed #cbd5e1;
+    border-radius: 7px;
+    color: #64748b;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+
+/* ==========================================
+   CUSTOMER LOOKUP
+========================================== */
+
+#memberCustomerSection > label {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #334155;
+}
+
+.pos-customer-search {
+    display: flex;
+    align-items: stretch;
+    gap: 8px;
+}
+
+.pos-customer-search input {
+    flex: 1;
+    min-width: 0;
+    width: 100%;
+    padding: 11px;
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    box-sizing: border-box;
+    font-size: 13px;
+    color: #1e293b;
+}
+
+.pos-customer-search input:focus {
+    outline: 2px solid #93c5fd;
+    outline-offset: 1px;
+    border-color: #2563eb;
+}
+
+.pos-customer-search-btn {
+    padding: 10px 15px;
+    background: #2563eb;
+    color: #ffffff;
+    border: none;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.pos-customer-search-btn:hover {
+    background: #1d4ed8;
+}
+
+.pos-customer-search-btn:disabled {
+    background: #94a3b8;
+    cursor: not-allowed;
+}
+
+
+/* CUSTOMER LOOKUP MESSAGES */
+
+.pos-customer-message {
+    margin-top: 10px;
+    padding: 10px 12px;
+    border-radius: 7px;
+    font-size: 12px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.pos-customer-message.success {
+    background: #dcfce7;
+    color: #166534;
+    border: 1px solid #bbf7d0;
+}
+
+.pos-customer-message.error {
+    background: #fee2e2;
+    color: #991b1b;
+    border: 1px solid #fecaca;
+}
+
+
+/* ==========================================
+   SELECTED CUSTOMER CARD
+========================================== */
+
+.pos-selected-customer {
+    margin-top: 15px;
+    padding: 15px;
+    background: #ffffff;
+    border: 1px solid #bbf7d0;
+    border-radius: 10px;
+    min-width: 0;
+}
+
+.pos-customer-profile {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.pos-customer-avatar {
+    width: 44px;
+    height: 44px;
+    flex-shrink: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: #dcfce7;
+    color: #166534;
+    border-radius: 50%;
+    font-size: 19px;
+    font-weight: 700;
+}
+
+.pos-customer-details {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.pos-customer-details strong {
+    font-size: 15px;
+    color: #1e293b;
+    overflow-wrap: anywhere;
+}
+
+.pos-customer-details span {
+    font-size: 12px;
+    color: #64748b;
+    overflow-wrap: anywhere;
+}
+
+.pos-customer-details .pos-membership-id {
+    font-size: 10px;
+    color: #64748b;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.pos-customer-details .pos-member-status {
+    display: inline-block;
+    align-self: flex-start;
+    padding: 4px 8px;
+    margin-top: 3px;
+    background: #dcfce7;
+    color: #166534;
+    border-radius: 5px;
+    font-size: 10px;
+    font-weight: 600;
+}
+
+
+/* REMOVE CUSTOMER BUTTON */
+
+.pos-remove-customer {
+    padding: 6px 9px;
+    background: #fef2f2;
+    color: #b91c1c;
+    border: none;
+    border-radius: 5px;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.pos-remove-customer:hover {
+    background: #fee2e2;
+}
+
+
+/* ==========================================
+   CUSTOMER LOYALTY STATISTICS
+========================================== */
+
+.pos-customer-stats {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin: 15px 0;
+}
+
+.pos-customer-stat {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    padding: 13px;
+    background: #f0fdf4;
+    border: 1px solid #dcfce7;
+    border-radius: 8px;
+    min-width: 0;
+}
+
+.pos-customer-stat span {
+    font-size: 11px;
+    color: #475569;
+}
+
+.pos-customer-stat strong {
+    font-size: 21px;
+    font-weight: 700;
+    color: #15803d;
+    overflow-wrap: anywhere;
+}
+
+
+/* ==========================================
+   LOYALTY WARNING AND TESTING NOTICE
+========================================== */
+
+.pos-loyalty-warning {
+    margin: 0 0 15px;
+    padding: 12px;
+    background: #fffbeb;
+    color: #92400e;
+    border: 1px solid #fde68a;
+    border-radius: 7px;
+    font-size: 12px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+
+/* ==========================================
+   LOYALTY POINTS REDEMPTION
+========================================== */
+
+.pos-redemption-section {
+    margin-top: 15px;
+}
+
+.pos-redemption-section label {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #334155;
+}
+
+.pos-redemption-section select {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 11px;
+    background: #ffffff;
+    color: #1e293b;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.pos-redemption-section select:focus {
+    outline: 2px solid #86efac;
+    outline-offset: 1px;
+    border-color: #16a34a;
+}
+
+.pos-redemption-section select:disabled {
+    background: #f1f5f9;
+    color: #64748b;
+    cursor: not-allowed;
+}
+
+.pos-redemption-section small {
+    display: block;
+    margin-top: 8px;
+    font-size: 11px;
+    color: #64748b;
+    line-height: 1.5;
+}
+
+
+/* ==========================================
+   LOYALTY DISCOUNT IN CART SUMMARY
+========================================== */
+
+.pos-discount-row {
+    color: #15803d;
+}
+
+.pos-discount-row strong {
+    color: #15803d;
+    font-weight: 700;
+}
+
+
+/* ==========================================
+   LOYALTY PURCHASE SUMMARY
+========================================== */
+
+.pos-loyalty-summary {
+    margin-top: 16px;
+    padding: 16px;
+    background: #f0fdf4;
+    border: 1px solid #bbf7d0;
+    border-radius: 9px;
+}
+
+.pos-loyalty-summary h4 {
+    margin: 0 0 10px;
+    font-size: 14px;
+    font-weight: 700;
+    color: #166534;
+}
+
+.pos-loyalty-summary .pos-summary-row {
+    padding: 8px 0;
+    font-size: 12px;
+    color: #334155;
+}
+
+.pos-loyalty-summary .pos-summary-row strong {
+    text-align: right;
+    overflow-wrap: anywhere;
+}
+
+#loyaltyPointsEarned {
+    color: #15803d;
+}
+
+#loyaltyPointsRedeemed {
+    color: #b45309;
+}
+
+.pos-loyalty-summary .pos-loyalty-total {
+    margin-top: 8px;
+    padding-top: 12px;
+    border-top: 1px solid #bbf7d0;
+    color: #166534;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.pos-loyalty-summary small {
+    display: block;
+    margin-top: 10px;
+    font-size: 11px;
+    color: #64748b;
+    line-height: 1.5;
+}
+
+
+/* ==========================================
+   DISABLED POS CONTROLS
+========================================== */
+
+.pos-cart-panel button:disabled {
+    cursor: not-allowed;
+    opacity: 0.65;
+}
+
+.pos-cart-panel input:disabled {
+    cursor: not-allowed;
+    opacity: 0.7;
+}
+
+.pos-cart-panel label:has(input:disabled) {
+    cursor: not-allowed;
+    opacity: 0.7;
+}
+
+.pos-checkout-btn:disabled {
+    background: #94a3b8;
+    color: #ffffff;
+    opacity: 1;
+}
+
+
+/* ==========================================
+   KEYBOARD ACCESSIBILITY
+========================================== */
+
+.pos-layout button:focus-visible,
+.pos-layout a:focus-visible,
+.pos-layout input:focus-visible,
+.pos-layout select:focus-visible {
+    outline: 2px solid #2563eb;
+    outline-offset: 3px;
+}
+
+
+/* ==========================================
+   SHOPPING CART LAYOUT IMPROVEMENT
+========================================== */
+
+/* The loyalty section makes the cart taller.
+   Normal page scrolling keeps payment controls
+   accessible without a nested scroll area. */
+
+.pos-cart-panel {
+    position: static;
+    min-width: 0;
+}
+
+.pos-cart-information strong {
+    overflow-wrap: anywhere;
+}
+
+
+/* ==========================================
+   RESPONSIVE CUSTOMER LOYALTY DESIGN
+========================================== */
+
+@media (max-width: 1400px) {
+
+    .pos-loyalty-section {
+        padding: 14px;
+    }
+
+    .pos-customer-stat {
+        padding: 10px;
+    }
+
+    .pos-customer-stat strong {
+        font-size: 19px;
+    }
+
+    .pos-customer-option {
+        font-size: 11px;
+    }
+
+}
+
+@media (max-width: 600px) {
+
+    .pos-loyalty-section {
+        padding: 12px;
+    }
+
+    .pos-loyalty-heading {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .pos-customer-options {
+        grid-template-columns: 1fr;
+    }
+
+    .pos-customer-option {
+        justify-content: flex-start;
+        padding: 12px;
+        font-size: 12px;
+    }
+
+    .pos-customer-search {
+        flex-wrap: wrap;
+    }
+
+    .pos-customer-search input {
+        flex-basis: 100%;
+    }
+
+    .pos-customer-search-btn {
+        width: 100%;
+    }
+
+    .pos-selected-customer {
+        padding: 12px;
+    }
+
+    .pos-customer-profile {
+        flex-wrap: wrap;
+    }
+
+    .pos-customer-details {
+        flex-basis: calc(100% - 54px);
+    }
+
+    .pos-remove-customer {
+        margin-left: auto;
+    }
+
+    .pos-customer-stat strong {
+        font-size: 18px;
+    }
+
+    .pos-loyalty-summary {
+        padding: 12px;
+    }
+
+}
+
+@media (max-width: 360px) {
+
+    .pos-customer-stats {
+        grid-template-columns: 1fr;
+    }
+
+}
+
+
+/* ==========================================
+   REDUCED MOTION ACCESSIBILITY
+========================================== */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .pos-product-image,
+    .pos-product-card,
+    .pos-customer-option,
+    .pos-register-customer,
+    .pos-customer-search-btn {
+        transition: none;
+    }
+
+    .pos-product-card:hover .pos-product-image {
+        transform: none;
+    }
+
+}
+
+
+/* ==========================================
+   ENSURE HIDDEN ELEMENTS REMAIN HIDDEN
+========================================== */
+
+.pos-layout [hidden] {
+    display: none !important;
+}
+
+/* ==========================================
+   SALES RECEIPT CUSTOMER INFORMATION
+========================================== */
+
+.receipt-customer-information {
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+.receipt-membership-id {
+    overflow-wrap: anywhere;
+    word-break: break-word;
+}
+
+
+/* ==========================================
+   RECEIPT LOYALTY DISCOUNT
+========================================== */
+
+.receipt-discount-row {
+    color: #15803d;
+}
+
+.receipt-discount-row strong {
+    color: #15803d;
+}
+
+.receipt-table .receipt-item-discount {
+    display: block;
+    margin-top: 4px;
+    color: #15803d;
+    font-size: 10px;
+    line-height: 1.4;
+}
+
+
+/* ==========================================
+   RECEIPT CUSTOMER LOYALTY SUMMARY
+========================================== */
+
+.receipt-loyalty-section {
+    padding: 16px;
+    background: #f0fdf4;
+    border: 1px solid #bbf7d0;
+    border-radius: 8px;
+}
+
+.receipt-loyalty-section h3 {
+    margin: 0 0 12px;
+    color: #166534;
+    font-size: 16px;
+    text-align: center;
+}
+
+.receipt-loyalty-section .receipt-row {
+    padding: 7px 0;
+    font-size: 13px;
+}
+
+.receipt-points-earned {
+    color: #15803d;
+}
+
+.receipt-points-redeemed {
+    color: #b45309;
+}
+
+.receipt-loyalty-balance {
+    margin-top: 8px;
+    padding-top: 12px !important;
+    border-top: 1px solid #bbf7d0;
+    color: #166534;
+    font-weight: 700;
+}
+
+.receipt-loyalty-note {
+    margin: 10px 0 0;
+    font-size: 11px;
+    color: #64748b;
+    line-height: 1.5;
+    text-align: center;
+}
+
+.receipt-reward-information {
+    color: #166534;
+    font-size: 11px;
+    line-height: 1.5;
+}
+
+
+/* ==========================================
+   RECEIPT RETURN STATUS
+========================================== */
+
+.receipt-return-notice {
+    padding: 12px;
+    background: #fffbeb;
+    border: 1px solid #fde68a;
+    border-radius: 6px;
+    color: #92400e;
+    font-size: 12px;
+    line-height: 1.6;
+    text-align: center;
+}
+
+.receipt-return-notice p {
+    margin: 5px 0 0;
+}
+
+
+/* ==========================================
+   LOYALTY RECEIPT PRINT STYLING
+========================================== */
+
+@media print {
+
+    .receipt-loyalty-section,
+    .receipt-return-notice {
+        background: #ffffff !important;
+        border: 1px solid #000000 !important;
+        color: #000000 !important;
+        break-inside: avoid;
+        page-break-inside: avoid;
+    }
+
+    .receipt-loyalty-section *,
+    .receipt-return-notice *,
+    .receipt-discount-row,
+    .receipt-discount-row strong,
+    .receipt-item-discount,
+    .receipt-reward-information {
+        color: #000000 !important;
+    }
+
+    .receipt-loyalty-balance {
+        border-top: 1px dashed #000000;
+    }
+
+    .receipt-table tr {
+        break-inside: avoid;
+        page-break-inside: avoid;
+    }
+
+    .receipt-customer-information {
+        break-inside: avoid;
+    }
+
+}
+
+/* ==========================================
+   SALES DETAILS CUSTOMER INFORMATION
+========================================== */
+
+.sale-detail-grid strong {
+    overflow-wrap: anywhere;
+}
+
+.sale-member-label {
+    color: #15803d;
+}
+
+.sale-customer-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+.sale-guest-information {
+    padding: 16px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+}
+
+.sale-guest-information strong {
+    font-size: 15px;
+    color: #334155;
+}
+
+.sale-guest-information p {
+    margin: 8px 0 0;
+    color: #64748b;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+
+/* ==========================================
+   PRODUCT DISCOUNT AND RETURN VALUES
+========================================== */
+
+.sale-discount-value {
+    color: #15803d;
+    font-weight: 600;
+}
+
+.sale-returned-value {
+    color: #b45309;
+    font-weight: 600;
+}
+
+.sales-table-wrapper {
+    overflow-x: auto;
+}
+
+.sales-table th,
+.sales-table td {
+    vertical-align: middle;
+}
+
+
+/* ==========================================
+   SALES DETAILS LOYALTY STATISTICS
+========================================== */
+
+.sale-loyalty-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+    margin-top: 20px;
+    margin-bottom: 20px;
+}
+
+.sale-loyalty-stat {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 12px;
+    padding: 20px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    min-width: 0;
+}
+
+.sale-loyalty-stat span {
+    font-size: 13px;
+    font-weight: 500;
+    color: #64748b;
+}
+
+.sale-loyalty-stat strong {
+    font-size: 25px;
+    font-weight: 700;
+    color: #1e293b;
+    overflow-wrap: anywhere;
+}
+
+.sale-loyalty-stat .sale-points-earned {
+    color: #15803d;
+}
+
+.sale-loyalty-stat .sale-points-redeemed {
+    color: #b45309;
+}
+
+.sale-loyalty-highlight {
+    background: #f0fdf4;
+    border-color: #bbf7d0;
+}
+
+.sale-loyalty-highlight strong {
+    color: #15803d;
+}
+
+
+/* ==========================================
+   LOYALTY FINANCIAL INFORMATION
+========================================== */
+
+.sale-loyalty-financial {
+    max-width: 600px;
+    padding: 16px;
+    margin-bottom: 15px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+}
+
+.sale-loyalty-financial .receipt-row {
+    padding: 10px 0;
+}
+
+
+/* ==========================================
+   RETURN INFORMATION NOTICE
+========================================== */
+
+.sale-return-information {
+    margin-top: 20px;
+    padding: 15px;
+    background: #fffbeb;
+    border: 1px solid #fde68a;
+    border-radius: 8px;
+    color: #92400e;
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+
+/* ==========================================
+   RESPONSIVE SALES DETAILS
+========================================== */
+
+@media (max-width: 1200px) {
+
+    .sale-loyalty-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+}
+
+@media (max-width: 600px) {
+
+    .sale-loyalty-grid {
+        grid-template-columns: 1fr;
+        gap: 10px;
+    }
+
+    .sale-loyalty-stat {
+        padding: 15px;
+    }
+
+    .sale-loyalty-stat strong {
+        font-size: 22px;
+    }
+
+    .sale-customer-actions {
+        flex-direction: column;
+    }
+
+    .sale-customer-actions a {
+        text-align: center;
+    }
+
+}
+
+/* ==========================================
+   SALES HISTORY INFORMATION NOTICE
+========================================== */
+
+.sales-history-notice {
+    margin: 0 0 24px;
+    padding: 14px 16px;
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    border-radius: 8px;
+    color: #1e40af;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+
+/* ==========================================
+   SALES HISTORY LOYALTY OVERVIEW
+========================================== */
+
+.sales-loyalty-panel {
+    margin-bottom: 24px;
+}
+
+.sales-loyalty-stats {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 15px;
+    margin-top: 20px;
+}
+
+.sales-loyalty-card {
+    padding: 18px;
+    background: #f0fdf4;
+    border: 1px solid #bbf7d0;
+    border-radius: 10px;
+    min-width: 0;
+}
+
+.sales-loyalty-card p {
+    margin: 0 0 12px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #475569;
+    line-height: 1.5;
+}
+
+.sales-loyalty-card h2 {
+    margin: 0 0 10px;
+    color: #15803d;
+    font-size: 26px;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+.sales-loyalty-card small {
+    display: block;
+    color: #64748b;
+    font-size: 11px;
+    line-height: 1.5;
+}
+
+.sales-loyalty-note {
+    margin: 18px 0 0;
+    color: #64748b;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+
+/* ==========================================
+   SALES HISTORY TRANSACTION TABLE
+========================================== */
+
+.sales-history-table {
+    min-width: 1450px;
+}
+
+.sales-history-table th {
+    white-space: nowrap;
+}
+
+.sales-history-table td {
+    vertical-align: middle;
+}
+
+.sales-history-date {
+    min-width: 140px;
+}
+
+.sales-money-cell {
+    white-space: nowrap;
+}
+
+
+/* ==========================================
+   CUSTOMER INFORMATION IN SALES HISTORY
+========================================== */
+
+.sales-customer-cell {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    min-width: 140px;
+}
+
+.sales-customer-cell strong {
+    color: #1e293b;
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
+
+.sales-customer-cell small {
+    color: #64748b;
+    font-size: 10px;
+    overflow-wrap: anywhere;
+}
+
+.sales-member-badge {
+    display: inline-block;
+    padding: 5px 8px;
+    background: #dcfce7;
+    color: #166534;
+    border-radius: 5px;
+    font-size: 10px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.sales-guest-badge {
+    display: inline-block;
+    padding: 6px 9px;
+    background: #f1f5f9;
+    color: #475569;
+    border: 1px solid #e2e8f0;
+    border-radius: 5px;
+    font-size: 11px;
+    white-space: nowrap;
+}
+
+
+/* ==========================================
+   LOYALTY DISCOUNT AND POINTS VALUES
+========================================== */
+
+.sales-discount-amount {
+    color: #15803d;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.sales-points-earned {
+    color: #15803d;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.sales-points-redeemed {
+    color: #b45309;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.sales-no-points {
+    color: #64748b;
+    white-space: nowrap;
+}
+
+.sales-points-unconfirmed {
+    color: #b45309;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+
+/* ==========================================
+   SALES HISTORY RESPONSIVE DESIGN
+========================================== */
+
+@media (max-width: 1400px) {
+
+    .sales-loyalty-stats {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+}
+
+@media (max-width: 900px) {
+
+    .sales-loyalty-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+}
+
+@media (max-width: 600px) {
+
+    .sales-loyalty-stats {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+
+    .sales-loyalty-card {
+        padding: 15px;
+    }
+
+    .sales-loyalty-card h2 {
+        font-size: 23px;
+    }
+
+    .sales-history-notice {
+        font-size: 12px;
+        padding: 12px;
+    }
+
+}

@@ -1,0 +1,450 @@
+<%
+    const formatDate = value =>
+        new Intl.DateTimeFormat("en-CA", {
+            timeZone: "America/Toronto",
+            year: "numeric",
+            month: "short",
+            day: "numeric",
+            hour: "2-digit",
+            minute: "2-digit",
+            second: "2-digit"
+        }).format(new Date(value));
+
+    const roleLabels = {
+        manager: "Manager",
+        cashier: "Cashier",
+        inventoryClerk: "Inventory Clerk",
+        unknown: "Unknown"
+    };
+
+    const cards = [
+        {
+            label: "Total Activities",
+            value: stats.totalLogs,
+            color: "blue"
+        },
+        {
+            label: "Successful Responses",
+            value: stats.successfulActivities,
+            color: "green"
+        },
+        {
+            label: "Failed Requests",
+            value: stats.failedActivities,
+            color: "red"
+        },
+        {
+            label: "Redirected Requests",
+            value: stats.redirectedActivities,
+            color: "orange"
+        },
+        {
+            label: "Recorded Employees",
+            value: stats.activeEmployees,
+            color: "purple"
+        }
+    ];
+
+    const pageLink = page => {
+
+        const query = new URLSearchParams({
+            search,
+            module: moduleName,
+            outcome,
+            page: String(page)
+        });
+
+        return `/audit?${query.toString()}`;
+
+    };
+%>
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Audit Logs | Small Mart</title>
+
+    <link rel="stylesheet" href="/css/dashboard.css">
+    <link rel="stylesheet" href="/css/products.css">
+    <link rel="stylesheet" href="/css/audit.css">
+
+</head>
+
+<body>
+
+<div class="app-layout">
+
+    <%- include("../partials/sidebar") %>
+
+    <main class="main-area">
+
+        <%- include("../partials/header") %>
+
+        <div class="page-content">
+
+            <div class="page-heading">
+
+                <div>
+
+                    <h2>Audit Log Management</h2>
+
+                    <p>
+                        Monitor employee activities,
+                        system requests and access attempts.
+                    </p>
+
+                </div>
+
+                <a href="/audit"
+                   class="btn-secondary">
+
+                    Refresh Logs
+
+                </a>
+
+            </div>
+
+            <!-- AUDIT STATISTICS -->
+
+            <div class="audit-kpi-grid">
+
+                <% cards.forEach(card => { %>
+
+                    <div class="audit-kpi-card audit-<%= card.color %>">
+
+                        <span>
+                            <%= card.label %>
+                        </span>
+
+                        <h3>
+                            <%= card.value %>
+                        </h3>
+
+                    </div>
+
+                <% }); %>
+
+            </div>
+
+            <!-- SECURITY INFORMATION -->
+
+            <section class="audit-panel">
+
+                <div class="audit-information">
+
+                    <strong>
+                        System Activity Monitoring
+                    </strong>
+
+                    <p>
+                        Audit records are generated automatically
+                        and are read-only through this application.
+                        Passwords and request bodies are not recorded.
+                    </p>
+
+                    <p>
+                        Outcomes represent HTTP responses.
+                        Redirected requests do not necessarily
+                        confirm that a business operation succeeded.
+                    </p>
+
+                </div>
+
+            </section>
+
+            <!-- FILTERS -->
+
+            <section class="audit-panel">
+
+                <h3>Search and Filter Activities</h3>
+
+                <form action="/audit"
+                      method="GET"
+                      class="audit-filter-form">
+
+                    <div class="audit-field">
+
+                        <label for="search">
+                            Search
+                        </label>
+
+                        <input
+                            type="text"
+                            id="search"
+                            name="search"
+                            value="<%= search %>"
+                            placeholder="Employee, action or module">
+
+                    </div>
+
+                    <div class="audit-field">
+
+                        <label for="module">
+                            Module
+                        </label>
+
+                        <select id="module"
+                                name="module">
+
+                            <option value="">
+                                All Modules
+                            </option>
+
+                            <% modules.forEach(item => { %>
+
+                                <option
+                                    value="<%= item %>"
+                                    <%= moduleName === item ? "selected" : "" %>>
+
+                                    <%= item %>
+
+                                </option>
+
+                            <% }); %>
+
+                        </select>
+
+                    </div>
+
+                    <div class="audit-field">
+
+                        <label for="outcome">
+                            Outcome
+                        </label>
+
+                        <select id="outcome"
+                                name="outcome">
+
+                            <option value="">
+                                All Outcomes
+                            </option>
+
+                            <option value="success"
+                                <%= outcome === "success" ? "selected" : "" %>>
+
+                                Success
+
+                            </option>
+
+                            <option value="failed"
+                                <%= outcome === "failed" ? "selected" : "" %>>
+
+                                Failed
+
+                            </option>
+
+                            <option value="redirected"
+                                <%= outcome === "redirected" ? "selected" : "" %>>
+
+                                Redirected
+
+                            </option>
+
+                        </select>
+
+                    </div>
+
+                    <div class="audit-filter-actions">
+
+                        <button type="submit"
+                                class="btn-primary">
+
+                            Apply Filters
+
+                        </button>
+
+                        <a href="/audit"
+                           class="btn-secondary">
+
+                            Reset
+
+                        </a>
+
+                    </div>
+
+                </form>
+
+            </section>
+
+            <!-- AUDIT TABLE -->
+
+            <section class="audit-panel">
+
+                <div class="audit-panel-heading">
+
+                    <div>
+
+                        <h3>System Activity History</h3>
+
+                        <p>
+                            All times displayed in America/Toronto.
+                        </p>
+
+                    </div>
+
+                    <span class="audit-record-count">
+
+                        <%= totalRecords %> records
+
+                    </span>
+
+                </div>
+
+                <div class="audit-table-wrapper">
+
+                    <table class="audit-table">
+
+                        <thead>
+
+                            <tr>
+                                <th>Date & Time</th>
+                                <th>Employee</th>
+                                <th>Role</th>
+                                <th>Module</th>
+                                <th>Activity</th>
+                                <th>Method</th>
+                                <th>Resource</th>
+                                <th>HTTP Status</th>
+                                <th>Outcome</th>
+                            </tr>
+
+                        </thead>
+
+                        <tbody>
+
+                            <% if (logs.length === 0) { %>
+
+                                <tr>
+
+                                    <td colspan="9"
+                                        class="audit-empty">
+
+                                        No audit activities found.
+
+                                    </td>
+
+                                </tr>
+
+                            <% } %>
+
+                            <% logs.forEach(log => { %>
+
+                                <tr>
+
+                                    <td>
+                                        <%= formatDate(log.createdAt) %>
+                                    </td>
+
+                                    <td>
+                                        <strong>
+                                            <%= log.employeeName %>
+                                        </strong>
+                                    </td>
+
+                                    <td>
+                                        <%= roleLabels[log.employeeRole] || log.employeeRole %>
+                                    </td>
+
+                                    <td>
+                                        <%= log.module %>
+                                    </td>
+
+                                    <td>
+                                        <%= log.action %>
+                                    </td>
+
+                                    <td>
+
+                                        <span class="audit-method">
+                                            <%= log.method %>
+                                        </span>
+
+                                    </td>
+
+                                    <td class="audit-resource">
+                                        <%= log.resource %>
+                                    </td>
+
+                                    <td>
+                                        <%= log.statusCode %>
+                                    </td>
+
+                                    <td>
+
+                                        <span class="audit-status audit-status-<%= log.outcome %>">
+
+                                            <%= log.outcome.charAt(0).toUpperCase() + log.outcome.slice(1) %>
+
+                                        </span>
+
+                                    </td>
+
+                                </tr>
+
+                            <% }); %>
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+                <!-- PAGINATION -->
+
+                <div class="audit-pagination">
+
+                    <span>
+
+                        Page <%= currentPage %>
+                        of <%= totalPages %>
+
+                    </span>
+
+                    <div class="audit-pagination-buttons">
+
+                        <% if (currentPage > 1) { %>
+
+                            <a
+                                href="<%= pageLink(currentPage - 1) %>"
+                                class="btn-secondary">
+
+                                Previous
+
+                            </a>
+
+                        <% } %>
+
+                        <% if (currentPage < totalPages) { %>
+
+                            <a
+                                href="<%= pageLink(currentPage + 1) %>"
+                                class="btn-primary">
+
+                                Next
+
+                            </a>
+
+                        <% } %>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+        </div>
+
+    </main>
+
+</div>
+
+</body>
+
+</html>

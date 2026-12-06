@@ -1,0 +1,161 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Register Customer | Small Mart Automation</title>
+
+    <link rel="stylesheet" href="/css/dashboard.css">
+    <link rel="stylesheet" href="/css/products.css">
+    <link rel="stylesheet" href="/css/customers.css">
+
+</head>
+
+<body>
+
+<div class="app-layout">
+
+    <%- include("../partials/sidebar") %>
+
+    <main class="main-area">
+
+        <%- include("../partials/header") %>
+
+        <div class="page-content">
+
+            <div class="page-heading">
+
+                <div>
+
+                    <h1>Register Customer</h1>
+
+                    <p>
+                        Create a new customer loyalty membership.
+                    </p>
+
+                </div>
+
+                <a href="/customers" class="btn-secondary">
+
+                    Back to Customers
+
+                </a>
+
+            </div>
+
+
+            <div class="customer-form-layout">
+
+                <section class="customer-section">
+
+                    <h2>Customer Information</h2>
+
+                    <p class="customer-muted">
+
+                        Fields marked with * are required.
+
+                    </p>
+
+
+                    <form action="/customers" method="POST">
+
+                        <%- include("form") %>
+
+                        <div class="customer-form-actions">
+
+                            <a href="/customers"
+                               class="btn-secondary">
+
+                                Cancel
+
+                            </a>
+
+                            <button type="submit"
+                                    class="btn-primary">
+
+                                Register Customer
+
+                            </button>
+
+                        </div>
+
+                    </form>
+
+                </section>
+
+
+                <aside class="customer-section membership-info">
+
+                    <h2>Membership Benefits</h2>
+
+                    <div class="membership-benefit">
+
+                        <strong>Free Membership</strong>
+
+                        <p>
+                            Customers can join without paying
+                            a registration fee.
+                        </p>
+
+                    </div>
+
+                    <div class="membership-benefit">
+
+                        <strong>Earn Loyalty Points</strong>
+
+                        <p>
+                            Earn one point for every eligible
+                            dollar spent before tax.
+                        </p>
+
+                    </div>
+
+                    <div class="membership-benefit">
+
+                        <strong>Redeem Rewards</strong>
+
+                        <p>
+                            Redeem 100 points for a $5 discount.
+                        </p>
+
+                    </div>
+
+                    <div class="membership-benefit">
+
+                        <strong>Automatic Membership ID</strong>
+
+                        <p>
+                            The system generates a unique
+                            customer ID automatically.
+                        </p>
+
+                    </div>
+
+                    <div class="customer-notice">
+
+                        New customers start with zero
+                        loyalty points and active membership.
+
+                    </div>
+
+                </aside>
+
+            </div>
+
+        </div>
+
+    </main>
+
+</div>
+
+<script src="/js/customers.js"></script>
+
+</body>
+
+</html>

@@ -1,0 +1,2223 @@
+/* ==========================================
+   SMALL MART AUTOMATION
+   REPORTS AND ANALYTICS STYLES
+========================================== */
+
+.reports-page {
+    --report-green: #247849;
+    --report-dark-green: #17382c;
+    --report-text: #24332c;
+    --report-muted: #64748b;
+    --report-border: #e0e7e3;
+    --report-background: #f5f7f6;
+
+    color: var(--report-text);
+    min-width: 0;
+}
+
+.reports-page *,
+.reports-page *::before,
+.reports-page *::after {
+    box-sizing: border-box;
+}
+
+
+/* ==========================================
+   PAGE HEADING
+========================================== */
+
+.report-page-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    margin-bottom: 24px;
+}
+
+.report-page-heading h2 {
+    margin: 0 0 8px;
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--report-dark-green);
+}
+
+.report-page-heading p {
+    margin: 0;
+    color: var(--report-muted);
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.report-live-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 14px;
+    border: 1px solid #c9e5d3;
+    border-radius: 8px;
+    background: #eef8f1;
+    color: #237443;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.report-live-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #269653;
+}
+
+
+/* ==========================================
+   REPORT NAVIGATION
+========================================== */
+
+.report-navigation {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 10px;
+    margin-bottom: 20px;
+    background: #ffffff;
+    border: 1px solid var(--report-border);
+    border-radius: 12px;
+}
+
+.report-nav-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 11px 15px;
+    border-radius: 7px;
+    color: #475569;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 600;
+    transition: background 0.2s, color 0.2s;
+}
+
+.report-nav-link:hover {
+    background: #edf5ef;
+    color: var(--report-green);
+}
+
+.report-nav-link.active {
+    background: var(--report-green);
+    color: #ffffff;
+}
+
+
+/* ==========================================
+   DATE FILTERS
+========================================== */
+
+.report-filter-panel {
+    padding: 22px;
+    margin-bottom: 24px;
+    background: #ffffff;
+    border: 1px solid var(--report-border);
+    border-radius: 12px;
+}
+
+.report-filter-heading h3 {
+    margin: 0 0 6px;
+    font-size: 17px;
+    color: var(--report-dark-green);
+}
+
+.report-filter-heading p {
+    margin: 0 0 18px;
+    color: var(--report-muted);
+    font-size: 13px;
+}
+
+.report-filter-form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 15px;
+}
+
+.report-filter-field {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    min-width: 155px;
+}
+
+.report-filter-field label {
+    font-size: 13px;
+    font-weight: 600;
+    color: #334155;
+}
+
+.report-filter-field select,
+.report-filter-field input {
+    min-height: 42px;
+    width: 100%;
+    padding: 10px 12px;
+    background: #ffffff;
+    border: 1px solid #cfd9d2;
+    border-radius: 7px;
+    color: #24332c;
+    font: inherit;
+    font-size: 14px;
+}
+
+.report-filter-field select:focus,
+.report-filter-field input:focus {
+    outline: 2px solid #b7d9c3;
+    border-color: var(--report-green);
+}
+
+.custom-date-fields {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+.custom-date-fields[hidden] {
+    display: none !important;
+}
+
+.report-filter-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.report-period-information {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 22px;
+    margin-top: 18px;
+    padding-top: 15px;
+    border-top: 1px solid var(--report-border);
+    color: var(--report-muted);
+    font-size: 12px;
+}
+
+
+/* ==========================================
+   BUTTONS AND LINKS
+========================================== */
+
+.report-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 42px;
+    padding: 10px 16px;
+    border: 1px solid transparent;
+    border-radius: 7px;
+    text-decoration: none;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.report-button-primary {
+    background: var(--report-green);
+    color: #ffffff;
+}
+
+.report-button-primary:hover {
+    background: #195d36;
+}
+
+.report-button-secondary {
+    background: #ffffff;
+    color: var(--report-green);
+    border-color: #c8dcd0;
+}
+
+.report-button-secondary:hover {
+    background: #edf6ef;
+}
+
+.report-full-width {
+    width: 100%;
+    margin-top: 18px;
+}
+
+.report-text-link {
+    color: var(--report-green);
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.report-text-link:hover {
+    text-decoration: underline;
+}
+
+
+/* ==========================================
+   KPI CARDS
+========================================== */
+
+.report-kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 18px;
+    margin-bottom: 24px;
+}
+
+.report-kpi-card {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    min-width: 0;
+    min-height: 150px;
+    padding: 20px;
+    background: #ffffff;
+    border: 1px solid var(--report-border);
+    border-radius: 12px;
+    box-shadow: 0 2px 5px rgba(23, 56, 44, 0.04);
+}
+
+.report-kpi-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+}
+
+.report-kpi-label {
+    font-size: 13px;
+    font-weight: 600;
+    color: #64748b;
+}
+
+.report-kpi-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 35px;
+    height: 35px;
+    border-radius: 9px;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.report-kpi-icon.green {
+    background: #e5f4e9;
+    color: #247849;
+}
+
+.report-kpi-icon.blue {
+    background: #e7efff;
+    color: #2563eb;
+}
+
+.report-kpi-icon.red {
+    background: #fce8e8;
+    color: #dc2626;
+}
+
+.report-kpi-icon.purple {
+    background: #f1e8ff;
+    color: #7c3aed;
+}
+
+.report-kpi-icon.orange {
+    background: #fff1df;
+    color: #c76a12;
+}
+
+.report-kpi-value {
+    font-size: clamp(20px, 2vw, 29px);
+    font-weight: 700;
+    line-height: 1.2;
+    color: var(--report-dark-green);
+    overflow-wrap: anywhere;
+}
+
+.report-kpi-description {
+    margin: 0;
+    color: var(--report-muted);
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+
+/* ==========================================
+   REPORT PANELS AND GRID LAYOUTS
+========================================== */
+
+.report-panel {
+    min-width: 0;
+    padding: 22px;
+    margin-bottom: 24px;
+    background: #ffffff;
+    border: 1px solid var(--report-border);
+    border-radius: 12px;
+    box-shadow: 0 2px 5px rgba(23, 56, 44, 0.03);
+}
+
+.report-panel-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 15px;
+    margin-bottom: 22px;
+}
+
+.report-panel-heading h3 {
+    margin: 0 0 6px;
+    color: var(--report-dark-green);
+    font-size: 18px;
+    font-weight: 700;
+}
+
+.report-panel-heading p {
+    margin: 0;
+    color: var(--report-muted);
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.report-two-column {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.report-three-column {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.report-financial-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 25px;
+    align-items: center;
+}
+
+
+/* ==========================================
+   FINANCIAL SUMMARY
+========================================== */
+
+.report-financial-list {
+    display: flex;
+    flex-direction: column;
+}
+
+.report-financial-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    padding: 13px 10px;
+    border-bottom: 1px solid #edf1ee;
+    font-size: 14px;
+}
+
+.report-financial-row strong {
+    text-align: right;
+    white-space: nowrap;
+}
+
+.report-financial-total {
+    margin-top: 6px;
+    background: #f0f7f2;
+    color: #247849;
+    border-radius: 6px;
+    font-weight: 600;
+}
+
+.report-financial-final {
+    margin-top: 10px;
+    padding: 16px 12px;
+    background: var(--report-dark-green);
+    color: #ffffff;
+    border-radius: 8px;
+    font-weight: 600;
+}
+
+.report-financial-final strong {
+    font-size: 20px;
+}
+
+.report-positive {
+    color: #16803d !important;
+}
+
+.report-negative {
+    color: #c93636 !important;
+}
+
+.report-warning {
+    color: #b7791f !important;
+}
+
+.report-note {
+    margin: 18px 0 0;
+    padding: 12px 14px;
+    background: #f6f8f7;
+    border-radius: 7px;
+    color: var(--report-muted);
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+
+/* ==========================================
+   CHARTS
+========================================== */
+
+.report-chart-container {
+    position: relative;
+    width: 100%;
+    height: 290px;
+    min-width: 0;
+}
+
+.report-chart-wide {
+    height: 340px;
+}
+
+.report-chart-container canvas {
+    max-width: 100%;
+}
+
+.report-chart-summary {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-top: 18px;
+    padding-top: 15px;
+    border-top: 1px solid var(--report-border);
+    color: #475569;
+    font-size: 13px;
+}
+
+.report-chart-summary strong {
+    color: var(--report-dark-green);
+    font-size: 18px;
+}
+
+.report-chart-empty {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    padding: 20px;
+    color: var(--report-muted);
+    font-size: 14px;
+    text-align: center;
+}
+
+
+/* ==========================================
+   OPERATIONAL STATISTICS
+========================================== */
+
+.report-stat-list {
+    display: flex;
+    flex-direction: column;
+}
+
+.report-stat-list > div {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 12px 0;
+    border-bottom: 1px solid #edf1ee;
+    font-size: 13px;
+}
+
+.report-stat-list > div span {
+    color: #64748b;
+}
+
+.report-stat-list strong {
+    color: #24332c;
+    font-size: 14px;
+    text-align: right;
+    flex-shrink: 0;
+}
+
+
+/* ==========================================
+   REPORT TABLES
+========================================== */
+
+.report-table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.report-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+
+.report-table thead {
+    background: #f0f5f1;
+}
+
+.report-table th {
+    padding: 14px 12px;
+    text-align: left;
+    color: #334155;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.report-table td {
+    padding: 15px 12px;
+    border-bottom: 1px solid #edf1ee;
+    color: #334155;
+}
+
+.report-table tbody tr:hover {
+    background: #f8faf9;
+}
+
+.report-empty-cell {
+    padding: 30px !important;
+    text-align: center;
+    color: #64748b !important;
+}
+
+
+/* ==========================================
+   DETAILED REPORT CARDS
+========================================== */
+
+.report-detail-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 15px;
+}
+
+.report-detail-card {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 20px;
+    border: 1px solid var(--report-border);
+    border-radius: 9px;
+    background: #ffffff;
+    text-decoration: none;
+    transition: background 0.2s, border-color 0.2s;
+}
+
+.report-detail-card:hover {
+    background: #f5faf6;
+    border-color: #91bea0;
+}
+
+.report-detail-card h4 {
+    margin: 0;
+    font-size: 15px;
+    color: var(--report-dark-green);
+}
+
+.report-detail-card p {
+    flex: 1;
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--report-muted);
+}
+
+.report-detail-card span {
+    color: var(--report-green);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+
+/* ==========================================
+   CONSISTENCY CHECKS
+========================================== */
+
+.report-consistency-card {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 18px;
+    border: 1px solid;
+    border-radius: 9px;
+}
+
+.report-consistency-card.consistent {
+    background: #f0f9f2;
+    border-color: #c5e4cc;
+    color: #237443;
+}
+
+.report-consistency-card.inconsistent {
+    background: #fff2f2;
+    border-color: #efc5c5;
+    color: #b42323;
+}
+
+.report-consistency-card strong {
+    font-size: 15px;
+}
+
+.report-consistency-card span {
+    font-size: 18px;
+    font-weight: 700;
+}
+
+.report-consistency-card p {
+    margin: 0;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+
+/* ==========================================
+   FOOTER
+========================================== */
+
+.report-footer {
+    padding: 12px 0 25px;
+    text-align: center;
+    color: #64748b;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.report-footer p {
+    margin: 5px 0;
+}
+
+
+/* ==========================================
+   RESPONSIVE DESIGN
+========================================== */
+
+@media (max-width: 1250px) {
+
+    .report-kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .report-three-column {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .report-detail-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+}
+
+@media (max-width: 950px) {
+
+    .report-financial-grid,
+    .report-two-column,
+    .report-three-column {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .report-page-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .report-chart-container {
+        height: 270px;
+    }
+
+}
+
+@media (max-width: 600px) {
+
+    .report-kpi-grid,
+    .report-detail-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .report-panel,
+    .report-filter-panel {
+        padding: 15px;
+    }
+
+    .report-filter-form,
+    .custom-date-fields {
+        flex-direction: column;
+        align-items: stretch;
+        width: 100%;
+    }
+
+    .report-filter-field {
+        width: 100%;
+    }
+
+    .report-panel-heading {
+        flex-direction: column;
+    }
+
+    .report-financial-row {
+        font-size: 12px;
+    }
+
+    .report-financial-final strong {
+        font-size: 16px;
+    }
+
+    .report-page-heading h2 {
+        font-size: 23px;
+    }
+
+}
+
+
+/* ==========================================
+   BASIC PRINT SUPPORT
+========================================== */
+
+@media print {
+
+    .sidebar,
+    .topbar,
+    .report-navigation,
+    .report-filter-panel,
+    .report-button,
+    .report-text-link,
+    .report-live-label {
+        display: none !important;
+    }
+
+    .main-area,
+    .page-content {
+        margin: 0 !important;
+        padding: 0 !important;
+        width: 100% !important;
+    }
+
+    .report-panel,
+    .report-kpi-card {
+        box-shadow: none;
+        break-inside: avoid;
+    }
+
+    .report-kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+}
+/* ==========================================
+   DETAILED REPORT TABLES
+========================================== */
+
+.report-table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.report-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.report-table th,
+.report-table td {
+    padding: 14px 12px;
+    vertical-align: middle;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.report-table thead {
+    background: #f8fafc;
+}
+
+.report-table thead th {
+    color: #475569;
+    font-size: 12px;
+    font-weight: 700;
+    text-align: left;
+    white-space: nowrap;
+}
+
+.report-table tbody tr:hover {
+    background: #f8fafc;
+}
+
+.report-table tfoot {
+    background: #edf5ef;
+    border-top: 2px solid #d5e4d9;
+}
+
+.report-table tfoot th {
+    padding: 15px 12px;
+    color: #17382c;
+    font-weight: 700;
+    text-align: left;
+}
+
+.report-id-cell {
+    min-width: 180px;
+    max-width: 230px;
+    overflow-wrap: anywhere;
+    font-size: 12px;
+    font-family: monospace;
+}
+
+.report-capitalize {
+    text-transform: capitalize;
+}
+
+.report-empty-cell {
+    padding: 35px 20px !important;
+    text-align: center;
+    color: #64748b;
+}
+
+
+/* ==========================================
+   REPORT RECORD COUNTS
+========================================== */
+
+.report-record-count {
+    display: inline-flex;
+    align-items: center;
+    padding: 7px 12px;
+    border-radius: 6px;
+    background: #f0f5f1;
+    color: #247849;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+
+/* ==========================================
+   REPORT TRANSACTION STATUS
+========================================== */
+
+.report-status {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 6px 10px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+    background: #f1f5f9;
+    color: #475569;
+}
+
+.report-status-completed {
+    background: #e5f5e9;
+    color: #247849;
+}
+
+.report-status-partiallyReturned {
+    background: #fff3d6;
+    color: #a16207;
+}
+
+.report-status-returned {
+    background: #fce8e8;
+    color: #b42323;
+}
+
+
+/* ==========================================
+   REPORT TABLE ACTION LINKS
+========================================== */
+
+.report-table-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 7px 12px;
+    border: 1px solid #c8dcd0;
+    border-radius: 6px;
+    color: #247849;
+    background: #ffffff;
+    font-size: 12px;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background 0.2s ease;
+}
+
+.report-table-link:hover {
+    background: #edf6ef;
+    border-color: #247849;
+}
+
+
+/* ==========================================
+   FINANCIAL RECONCILIATION
+========================================== */
+
+.report-financial-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 30px;
+    align-items: center;
+}
+
+.report-financial-list {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.report-financial-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    padding: 13px 0;
+    border-bottom: 1px solid #e2e8f0;
+    font-size: 14px;
+}
+
+.report-financial-row span {
+    color: #475569;
+}
+
+.report-financial-row strong {
+    white-space: nowrap;
+    color: #17382c;
+    font-variant-numeric: tabular-nums;
+}
+
+.report-financial-total {
+    background: #f1f5f3;
+    padding: 14px 12px;
+    border-radius: 5px;
+    font-weight: 600;
+}
+
+.report-financial-final {
+    margin-top: 12px;
+    padding: 18px 14px;
+    border-radius: 8px;
+    background: #e8f5ec;
+    border: 1px solid #c8e2d0;
+}
+
+.report-financial-final span {
+    color: #17382c;
+    font-weight: 700;
+}
+
+.report-financial-final strong {
+    font-size: 22px;
+    color: #247849;
+}
+
+
+/* ==========================================
+   FINANCIAL VALUE COLORS
+========================================== */
+
+.report-positive {
+    color: #247849 !important;
+}
+
+.report-negative {
+    color: #dc2626 !important;
+}
+
+.report-warning {
+    color: #b45309 !important;
+}
+
+
+/* ==========================================
+   REPORT STATISTICS LIST
+========================================== */
+
+.report-stat-list {
+    display: flex;
+    flex-direction: column;
+}
+
+.report-stat-list > div {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    padding: 18px 0;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.report-stat-list > div:last-child {
+    border-bottom: none;
+}
+
+.report-stat-list span {
+    color: #475569;
+    font-size: 14px;
+}
+
+.report-stat-list strong {
+    color: #17382c;
+    font-size: 17px;
+}
+
+
+/* ==========================================
+   REPORT NOTES
+========================================== */
+
+.report-note {
+    margin-top: 18px;
+    padding: 12px 15px;
+    background: #f8fafc;
+    border-left: 3px solid #94a3b8;
+    border-radius: 4px;
+    color: #64748b;
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+
+/* ==========================================
+   EMPTY CHART STATE
+========================================== */
+
+.report-chart-empty {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 220px;
+    height: 100%;
+    padding: 20px;
+    color: #64748b;
+    font-size: 14px;
+    text-align: center;
+}
+
+.report-chart-container canvas[hidden] {
+    display: none !important;
+}
+
+
+/* ==========================================
+   RESPONSIVE REPORT LAYOUT
+========================================== */
+
+@media (max-width: 1100px) {
+
+    .report-financial-grid {
+        grid-template-columns: 1fr;
+    }
+
+}
+
+@media (max-width: 600px) {
+
+    .report-financial-row {
+        font-size: 12px;
+    }
+
+    .report-financial-final strong {
+        font-size: 18px;
+    }
+
+    .report-stat-list span {
+        font-size: 12px;
+    }
+
+    .report-table th,
+    .report-table td {
+        padding: 10px;
+    }
+
+}
+
+
+/* ==========================================
+   DETAILED REPORT PRINT STYLING
+========================================== */
+
+@media print {
+
+    .report-table-link {
+        display: none !important;
+    }
+
+    .report-table {
+        font-size: 9px;
+    }
+
+    .report-table th,
+    .report-table td {
+        padding: 6px;
+        white-space: normal;
+    }
+
+    .report-id-cell {
+        min-width: 0;
+        max-width: none;
+        font-size: 8px;
+    }
+
+    .report-table-wrapper {
+        overflow: visible;
+    }
+
+    .report-table thead {
+        display: table-header-group;
+    }
+
+    .report-table tr {
+        break-inside: avoid;
+    }
+
+    .report-financial-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .report-financial-row {
+        break-inside: avoid;
+    }
+
+    .report-status {
+        border: 1px solid #cccccc;
+    }
+
+}
+
+
+/* ==========================================
+   RETURNS AND REFUNDS REPORT
+========================================== */
+
+/* Return condition status labels */
+
+.report-status-sellable {
+    background: #e5f5e9;
+    color: #247849;
+}
+
+.report-status-damaged {
+    background: #fce8e8;
+    color: #b42323;
+}
+
+.report-status-expired {
+    background: #fff3d6;
+    color: #a16207;
+}
+
+.report-status-unknown {
+    background: #f1f5f9;
+    color: #64748b;
+}
+
+
+/* ==========================================
+   RETURN REPORT TABLE STYLING
+========================================== */
+
+.report-table td.report-positive {
+    font-weight: 600;
+}
+
+.report-table td.report-negative {
+    font-weight: 600;
+}
+
+.report-table td.report-warning {
+    font-weight: 600;
+}
+
+.report-table td strong {
+    font-variant-numeric: tabular-nums;
+}
+
+.report-table-link {
+    cursor: pointer;
+}
+
+
+/* ==========================================
+   RETURN REPORT CHARTS
+========================================== */
+
+.report-two-column > .report-panel {
+    min-width: 0;
+}
+
+#returnTrendChart,
+#returnConditionsChart,
+#returnReasonsChart,
+#returnedProductsChart,
+#refundMethodsChart {
+    max-width: 100%;
+}
+
+.report-chart-container {
+    position: relative;
+    min-width: 0;
+}
+
+.report-chart-container canvas[hidden] {
+    display: none !important;
+}
+
+
+/* ==========================================
+   RESPONSIVE RETURNS REPORT
+========================================== */
+
+@media (max-width: 900px) {
+
+    .report-two-column {
+        grid-template-columns: 1fr;
+    }
+
+}
+
+@media (max-width: 600px) {
+
+    .report-chart-summary {
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .report-status {
+        font-size: 10px;
+        padding: 5px 8px;
+    }
+
+    .report-table-link {
+        font-size: 11px;
+        padding: 6px 10px;
+    }
+
+}
+
+
+/* ==========================================
+   RETURN REPORT PRINT STYLING
+========================================== */
+
+@media print {
+
+    .report-status-sellable,
+    .report-status-damaged,
+    .report-status-expired,
+    .report-status-unknown {
+        color: #000000 !important;
+        background: #ffffff !important;
+        border: 1px solid #cccccc;
+    }
+
+    .report-table-link {
+        display: none !important;
+    }
+
+    .report-panel-heading {
+        break-after: avoid;
+    }
+
+    .report-chart-container {
+        break-inside: avoid;
+    }
+
+    .report-stat-list > div {
+        break-inside: avoid;
+    }
+
+    .report-note {
+        background: #ffffff;
+        color: #333333;
+        border-left: 2px solid #999999;
+    }
+
+}
+
+
+/* ==========================================
+   END OF RETURNS REPORT STYLING
+========================================== */
+/* ==========================================
+   INVENTORY ANALYSIS REPORT
+========================================== */
+
+
+/* ==========================================
+   PRODUCT IMAGES AND INFORMATION
+========================================== */
+
+.report-product-cell {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 200px;
+}
+
+.report-product-image {
+    width: 48px;
+    height: 48px;
+    min-width: 48px;
+    object-fit: contain;
+    padding: 4px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+}
+
+.report-product-cell strong {
+    font-size: 13px;
+    color: #1e293b;
+    line-height: 1.5;
+}
+
+
+/* ==========================================
+   INVENTORY STOCK STATUS LABELS
+========================================== */
+
+.report-stock-inStock {
+    background: #e5f5e9;
+    color: #247849;
+}
+
+.report-stock-lowStock {
+    background: #fff3d6;
+    color: #a16207;
+}
+
+.report-stock-outOfStock {
+    background: #fce8e8;
+    color: #b42323;
+}
+
+.report-stock-inactive {
+    background: #f1f5f9;
+    color: #64748b;
+}
+
+
+/* ==========================================
+   STOCK MOVEMENT STATUS LABELS
+========================================== */
+
+.report-movement-RECEIVE {
+    background: #e5f5e9;
+    color: #247849;
+}
+
+.report-movement-SALE {
+    background: #e8efff;
+    color: #2563eb;
+}
+
+.report-movement-RETURN {
+    background: #f1e8ff;
+    color: #7e22ce;
+}
+
+.report-movement-ADJUSTMENT {
+    background: #fff3d6;
+    color: #a16207;
+}
+
+.report-movement-DAMAGED {
+    background: #fce8e8;
+    color: #b42323;
+}
+
+.report-movement-EXPIRED {
+    background: #ffedd5;
+    color: #c2410c;
+}
+
+
+/* ==========================================
+   INVENTORY SUCCESS NOTIFICATIONS
+========================================== */
+
+.report-inventory-success {
+    padding: 20px;
+    margin: 16px 0;
+    background: #f0fdf4;
+    border: 1px solid #bbf7d0;
+    border-left: 4px solid #247849;
+    border-radius: 8px;
+}
+
+.report-inventory-success strong {
+    display: block;
+    font-size: 15px;
+    color: #166534;
+    margin-bottom: 6px;
+}
+
+.report-inventory-success p {
+    font-size: 13px;
+    line-height: 1.6;
+    color: #3f6212;
+    margin: 0;
+}
+
+
+/* ==========================================
+   INVENTORY ERROR NOTIFICATIONS
+========================================== */
+
+.report-inventory-danger {
+    padding: 20px;
+    margin: 16px 0;
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    border-left: 4px solid #dc2626;
+    border-radius: 8px;
+}
+
+.report-inventory-danger strong {
+    display: block;
+    font-size: 15px;
+    color: #b91c1c;
+    margin-bottom: 6px;
+}
+
+.report-inventory-danger p {
+    font-size: 13px;
+    line-height: 1.6;
+    color: #991b1b;
+    margin: 0;
+}
+
+
+/* ==========================================
+   INVENTORY EXPIRY STATUS LABELS
+========================================== */
+
+.report-expiry-expired {
+    background: #fce8e8;
+    color: #b42323;
+}
+
+.report-expiry-expiringSoon {
+    background: #fff3d6;
+    color: #a16207;
+}
+
+.report-expiry-future {
+    background: #e5f5e9;
+    color: #247849;
+}
+
+.report-expiry-noExpiry {
+    background: #f1f5f9;
+    color: #64748b;
+}
+
+.report-expiry-invalid {
+    background: #f1e8ff;
+    color: #7e22ce;
+}
+
+
+/* ==========================================
+   INVENTORY CHART STYLING
+========================================== */
+
+#inventoryChart,
+#inventoryValuationChart,
+#inventoryStockStatusChart,
+#inventoryExpiryChart,
+#inventoryProductStockChart,
+#inventoryMovementsChart {
+    max-width: 100%;
+}
+
+.report-chart-container {
+    position: relative;
+    min-width: 0;
+}
+
+.report-chart-container canvas[hidden] {
+    display: none !important;
+}
+
+.report-chart-empty {
+    min-height: 180px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    color: #64748b;
+    font-size: 14px;
+    text-align: center;
+}
+
+
+/* ==========================================
+   INVENTORY TABLE IMPROVEMENTS
+========================================== */
+
+.report-table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.report-table .report-product-cell {
+    white-space: normal;
+}
+
+.report-table td.report-positive {
+    color: #247849;
+    font-weight: 600;
+}
+
+.report-table td.report-negative {
+    color: #dc2626;
+    font-weight: 600;
+}
+
+.report-table td.report-warning {
+    color: #a16207;
+    font-weight: 600;
+}
+
+.report-table .report-id-cell {
+    min-width: 160px;
+    max-width: 260px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    font-size: 12px;
+}
+
+.report-table tfoot th {
+    background: #f1f5f9;
+    color: #1e293b;
+    font-weight: 700;
+    border-top: 2px solid #e2e8f0;
+}
+
+.report-record-count {
+    display: inline-flex;
+    align-items: center;
+    padding: 7px 12px;
+    background: #f1f5f9;
+    border-radius: 6px;
+    color: #475569;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+
+/* ==========================================
+   INVENTORY CONSISTENCY AND STATISTICS
+========================================== */
+
+.report-stat-list {
+    min-width: 0;
+}
+
+.report-stat-list > div {
+    gap: 16px;
+}
+
+.report-stat-list strong {
+    font-variant-numeric: tabular-nums;
+}
+
+.report-inventory-success + .report-stat-list,
+.report-inventory-danger + .report-stat-list {
+    margin-bottom: 20px;
+}
+
+.report-panel .report-kpi-grid {
+    margin-top: 16px;
+    margin-bottom: 16px;
+}
+
+.report-panel .report-kpi-card {
+    min-height: 120px;
+}
+
+
+/* ==========================================
+   RESPONSIVE INVENTORY REPORT
+========================================== */
+
+@media (max-width: 1100px) {
+
+    .report-product-cell {
+        min-width: 180px;
+    }
+
+    .report-product-image {
+        width: 42px;
+        height: 42px;
+        min-width: 42px;
+    }
+
+}
+
+@media (max-width: 900px) {
+
+    .report-two-column {
+        grid-template-columns: 1fr;
+    }
+
+    .report-financial-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .report-panel-heading {
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+}
+
+@media (max-width: 600px) {
+
+    .report-product-cell {
+        gap: 8px;
+        min-width: 160px;
+    }
+
+    .report-product-image {
+        width: 36px;
+        height: 36px;
+        min-width: 36px;
+    }
+
+    .report-product-cell strong {
+        font-size: 12px;
+    }
+
+    .report-inventory-success,
+    .report-inventory-danger {
+        padding: 14px;
+    }
+
+    .report-stat-list > div {
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .report-record-count {
+        font-size: 11px;
+    }
+
+}
+
+
+/* ==========================================
+   INVENTORY REPORT PRINT STYLING
+========================================== */
+
+@media print {
+
+    .report-product-image {
+        width: 30px;
+        height: 30px;
+        min-width: 30px;
+        border: 1px solid #cccccc;
+    }
+
+    .report-product-cell {
+        min-width: 0;
+        gap: 6px;
+    }
+
+    .report-stock-inStock,
+    .report-stock-lowStock,
+    .report-stock-outOfStock,
+    .report-stock-inactive,
+    .report-movement-RECEIVE,
+    .report-movement-SALE,
+    .report-movement-RETURN,
+    .report-movement-ADJUSTMENT,
+    .report-movement-DAMAGED,
+    .report-movement-EXPIRED {
+        color: #000000 !important;
+        background: #ffffff !important;
+        border: 1px solid #cccccc;
+    }
+
+    .report-inventory-success,
+    .report-inventory-danger {
+        background: #ffffff !important;
+        border: 1px solid #999999;
+        break-inside: avoid;
+    }
+
+    .report-inventory-success strong,
+    .report-inventory-success p,
+    .report-inventory-danger strong,
+    .report-inventory-danger p {
+        color: #000000 !important;
+    }
+
+    .report-table-wrapper {
+        overflow: visible;
+    }
+
+    .report-table thead {
+        display: table-header-group;
+    }
+
+    .report-table tr {
+        break-inside: avoid;
+    }
+
+    .report-chart-container {
+        break-inside: avoid;
+    }
+
+    .report-record-count {
+        background: #ffffff;
+        color: #000000;
+    }
+
+}
+
+
+/* ==========================================
+   END OF INVENTORY REPORT STYLING
+========================================== */
+/* ==============================================
+   SUPPLIERS AND PURCHASES REPORT
+============================================== */
+
+
+/* ==============================================
+   SUPPLIER STATUS LABELS
+============================================== */
+
+.report-supplier-active {
+    background: #e5f5e9;
+    color: #247849;
+}
+
+.report-supplier-inactive {
+    background: #f1f5f9;
+    color: #64748b;
+}
+
+
+/* ==============================================
+   PURCHASE ORDER STATUS LABELS
+============================================== */
+
+.report-purchase-draft {
+    background: #f1f5f9;
+    color: #64748b;
+}
+
+.report-purchase-approved {
+    background: #e8efff;
+    color: #2563eb;
+}
+
+.report-purchase-ordered {
+    background: #f1e8ff;
+    color: #7e22ce;
+}
+
+.report-purchase-partiallyReceived {
+    background: #fff3d6;
+    color: #a16207;
+}
+
+.report-purchase-received {
+    background: #e5f5e9;
+    color: #247849;
+}
+
+.report-purchase-cancelled {
+    background: #fce8e8;
+    color: #b42323;
+}
+
+.report-purchase-overdue {
+    background: #fee2e2;
+    color: #b91c1c;
+}
+
+
+/* ==============================================
+   COMMON PURCHASE STATUS STYLING
+============================================== */
+
+.report-status[class*="report-purchase-"],
+.report-status[class*="report-supplier-"] {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.4;
+    white-space: nowrap;
+}
+
+
+/* ==============================================
+   PURCHASE FULFILLMENT PROGRESS BARS
+============================================== */
+
+.report-fulfillment-cell {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 145px;
+}
+
+.report-progress-track {
+    flex: 1;
+    min-width: 70px;
+    height: 9px;
+    background: #e2e8f0;
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+.report-progress-fill {
+    height: 100%;
+    background: #247849;
+    border-radius: 20px;
+    transition: width 0.4s ease;
+}
+
+.report-fulfillment-cell strong {
+    min-width: 48px;
+    color: #247849;
+    font-size: 12px;
+    font-weight: 700;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+
+
+/* ==============================================
+   PURCHASE REPORT CHARTS
+============================================== */
+
+#purchaseStatusesChart,
+#purchaseCostsChart,
+#purchaseTrendChart,
+#supplierPerformanceChart,
+#purchasedProductsChart,
+#purchaseDeliveryChart {
+    max-width: 100%;
+}
+
+.report-chart-container:has(#purchaseStatusesChart),
+.report-chart-container:has(#purchaseCostsChart),
+.report-chart-container:has(#purchaseDeliveryChart) {
+    position: relative;
+    height: 300px;
+    min-height: 250px;
+    margin: 15px 0;
+}
+
+.report-chart-container:has(#purchaseTrendChart),
+.report-chart-container:has(#supplierPerformanceChart),
+.report-chart-container:has(#purchasedProductsChart) {
+    position: relative;
+    min-width: 0;
+    margin: 15px 0;
+}
+
+
+/* ==============================================
+   PURCHASE REPORT TABLE LINKS
+============================================== */
+
+.report-table a:not(.btn-secondary) {
+    color: #247849;
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.report-table a:not(.btn-secondary):hover {
+    color: #166534;
+    text-decoration: underline;
+}
+
+.report-table td small {
+    display: inline-block;
+    margin-top: 4px;
+    color: #64748b;
+    font-size: 11px;
+    overflow-wrap: anywhere;
+}
+
+.report-table td .btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 7px 14px;
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+
+/* ==============================================
+   PURCHASE FINANCIAL VALUES
+============================================== */
+
+.report-stat-list .report-positive {
+    color: #247849;
+    font-weight: 700;
+}
+
+.report-stat-list .report-negative {
+    color: #dc2626;
+    font-weight: 700;
+}
+
+.report-stat-list .report-warning {
+    color: #a16207;
+    font-weight: 700;
+}
+
+.report-fulfillment-cell strong,
+.report-stat-list strong {
+    font-variant-numeric: tabular-nums;
+}
+
+
+/* ==============================================
+   PURCHASE REPORT EMPTY STATES
+============================================== */
+
+.report-table td.report-empty {
+    padding: 30px 15px;
+    color: #64748b;
+    font-size: 14px;
+    text-align: center;
+    background: #f8fafc;
+}
+
+
+/* ==============================================
+   PURCHASE REPORT RESPONSIVE STYLING
+============================================== */
+
+@media (max-width: 1100px) {
+
+    .report-fulfillment-cell {
+        min-width: 125px;
+        gap: 8px;
+    }
+
+    .report-progress-track {
+        min-width: 60px;
+    }
+
+}
+
+@media (max-width: 900px) {
+
+    .report-chart-container:has(#purchaseStatusesChart),
+    .report-chart-container:has(#purchaseCostsChart),
+    .report-chart-container:has(#purchaseDeliveryChart) {
+        height: 270px;
+    }
+
+    .report-status[class*="report-purchase-"],
+    .report-status[class*="report-supplier-"] {
+        padding: 5px 9px;
+        font-size: 11px;
+    }
+
+}
+
+@media (max-width: 600px) {
+
+    .report-fulfillment-cell {
+        min-width: 110px;
+        gap: 6px;
+    }
+
+    .report-progress-track {
+        height: 7px;
+        min-width: 45px;
+    }
+
+    .report-fulfillment-cell strong {
+        min-width: 42px;
+        font-size: 11px;
+    }
+
+    .report-chart-container:has(#purchaseStatusesChart),
+    .report-chart-container:has(#purchaseCostsChart),
+    .report-chart-container:has(#purchaseDeliveryChart) {
+        height: 240px;
+        min-height: 220px;
+    }
+
+    .report-table td .btn-secondary {
+        padding: 6px 10px;
+        font-size: 11px;
+    }
+
+}
+
+
+/* ==============================================
+   PURCHASE REPORT PRINT STYLING
+============================================== */
+
+@media print {
+
+    .report-status[class*="report-purchase-"],
+    .report-status[class*="report-supplier-"] {
+        background: #ffffff !important;
+        color: #000000 !important;
+        border: 1px solid #cccccc;
+    }
+
+    .report-progress-track {
+        background: #eeeeee !important;
+        border: 1px solid #cccccc;
+    }
+
+    .report-progress-fill {
+        background: #555555 !important;
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+    }
+
+    .report-fulfillment-cell strong {
+        color: #000000 !important;
+    }
+
+    .report-table a:not(.btn-secondary) {
+        color: #000000 !important;
+        text-decoration: none;
+    }
+
+    .report-table td .btn-secondary {
+        display: none !important;
+    }
+
+    .report-chart-container:has(#purchaseStatusesChart),
+    .report-chart-container:has(#purchaseCostsChart),
+    .report-chart-container:has(#purchaseDeliveryChart),
+    .report-chart-container:has(#purchaseTrendChart),
+    .report-chart-container:has(#supplierPerformanceChart),
+    .report-chart-container:has(#purchasedProductsChart) {
+        break-inside: avoid;
+    }
+
+}
+
+
+/* ==============================================
+   END OF SUPPLIERS AND PURCHASES REPORT
+============================================== */
+/* ==============================================
+   REPORT NAVIGATION CORRECTIONS
+============================================== */
+
+.report-nav,
+.report-tabs {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 12px;
+    background: #ffffff;
+    border-radius: 12px;
+    margin-bottom: 20px;
+}
+
+.report-nav a,
+.report-tabs a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 12px 18px;
+    border-radius: 8px;
+    color: #334155;
+    background: transparent;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: background 0.2s ease;
+}
+
+.report-nav a:hover,
+.report-tabs a:hover {
+    background: #e8f5ec;
+    color: #247849;
+}
+
+.report-nav a.active,
+.report-tabs a.active,
+.report-nav-link.active,
+.report-tab.active,
+.report-nav a[aria-current="page"],
+.report-tabs a[aria-current="page"] {
+    background: #247849 !important;
+    color: #ffffff !important;
+}
+
+
+/* ==============================================
+   APPLY FILTER BUTTON
+============================================== */
+
+#reportFilterForm button[type="submit"],
+#reportFilterForm input[type="submit"] {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 12px 22px;
+    background: #247849 !important;
+    color: #ffffff !important;
+    border: 1px solid #247849;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+#reportFilterForm button[type="submit"]:hover,
+#reportFilterForm input[type="submit"]:hover {
+    background: #19643b !important;
+}
+
+
+/* ==============================================
+   RESPONSIVE REPORT NAVIGATION
+============================================== */
+
+@media (max-width: 768px) {
+
+    .report-nav,
+    .report-tabs {
+        gap: 6px;
+        padding: 8px;
+    }
+
+    .report-nav a,
+    .report-tabs a {
+        padding: 10px 12px;
+        font-size: 12px;
+    }
+
+}
+
+

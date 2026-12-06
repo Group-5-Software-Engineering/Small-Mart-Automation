@@ -1,0 +1,380 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Customer Profile | Small Mart Automation</title>
+
+    <link rel="stylesheet" href="/css/dashboard.css">
+    <link rel="stylesheet" href="/css/products.css">
+    <link rel="stylesheet" href="/css/customers.css">
+
+</head>
+
+<body>
+
+<div class="app-layout">
+
+    <%- include("../partials/sidebar") %>
+
+    <main class="main-area">
+
+        <%- include("../partials/header") %>
+
+        <div class="page-content">
+
+            <div class="page-heading">
+
+                <div>
+
+                    <h1>Customer Profile</h1>
+
+                    <p>
+                        View customer information and loyalty activity.
+                    </p>
+
+                </div>
+
+                <div class="customer-actions">
+
+                    <a href="/customers" class="btn-secondary">
+
+                        Back to Customers
+
+                    </a>
+
+                    <a href="/customers/<%= customer._id %>/edit"
+                       class="btn-primary">
+
+                        Edit Customer
+
+                    </a>
+
+                </div>
+
+            </div>
+
+
+            <% if (success) { %>
+
+                <div class="customer-success">
+
+                    <%= success %>
+
+                </div>
+
+            <% } %>
+
+
+            <div class="customer-profile-banner">
+
+                <div class="customer-profile-avatar">
+
+                    <%= customer.name
+                        .split(" ")
+                        .slice(0, 2)
+                        .map(word => word.charAt(0))
+                        .join("")
+                        .toUpperCase() %>
+
+                </div>
+
+                <div class="customer-profile-name">
+
+                    <h2><%= customer.name %></h2>
+
+                    <p class="break-text">
+                        <%= customer.customerId %>
+                    </p>
+
+                    <span class="customer-badge <%= customer.status %>">
+
+                        <%= customer.status === "active"
+                            ? "Active Member"
+                            : "Inactive Member" %>
+
+                    </span>
+
+                </div>
+
+            </div>
+
+
+            <!-- Customer loyalty statistics -->
+
+            <div class="customer-stats">
+
+                <div class="customer-stat">
+
+                    <span>Available Points</span>
+
+                    <h2 class="customer-green">
+                        <%= customer.loyaltyPoints %>
+                    </h2>
+
+                    <small>Current loyalty balance</small>
+
+                </div>
+
+                <div class="customer-stat">
+
+                    <span>Lifetime Points</span>
+
+                    <h2><%= customer.lifetimePoints %></h2>
+
+                    <small>Total points earned</small>
+
+                </div>
+
+                <div class="customer-stat">
+
+                    <span>Total Spent</span>
+
+                    <h2>
+                        $<%= customer.totalSpent.toFixed(2) %>
+                    </h2>
+
+                    <small>Net eligible spending</small>
+
+                </div>
+
+                <div class="customer-stat">
+
+                    <span>Total Purchases</span>
+
+                    <h2><%= customer.totalPurchases %></h2>
+
+                    <small>Completed purchases</small>
+
+                </div>
+
+            </div>
+
+
+            <!-- Personal and membership information -->
+
+            <div class="customer-profile-grid">
+
+                <section class="customer-section">
+
+                    <h2>Contact Information</h2>
+
+                    <div class="customer-profile-field">
+
+                        <span>Full Name</span>
+
+                        <strong><%= customer.name %></strong>
+
+                    </div>
+
+                    <div class="customer-profile-field">
+
+                        <span>Phone Number</span>
+
+                        <strong><%= customer.phone %></strong>
+
+                    </div>
+
+                    <div class="customer-profile-field">
+
+                        <span>Email Address</span>
+
+                        <strong>
+                            <%= customer.email || "Not provided" %>
+                        </strong>
+
+                    </div>
+
+                    <div class="customer-profile-field">
+
+                        <span>Address</span>
+
+                        <strong>
+                            <%= customer.address || "Not provided" %>
+                        </strong>
+
+                    </div>
+
+                </section>
+
+
+                <section class="customer-section">
+
+                    <h2>Membership Information</h2>
+
+                    <div class="customer-profile-field">
+
+                        <span>Registered On</span>
+
+                        <strong>
+
+                            <%= new Date(customer.createdAt)
+                                .toLocaleDateString("en-CA", {
+                                    timeZone: "America/Toronto",
+                                    year: "numeric",
+                                    month: "long",
+                                    day: "numeric"
+                                }) %>
+
+                        </strong>
+
+                    </div>
+
+                    <div class="customer-profile-field">
+
+                        <span>Registered By</span>
+
+                        <strong>
+
+                            <%= customer.registeredBy
+                                ? customer.registeredBy.name
+                                : "Unknown employee" %>
+
+                        </strong>
+
+                    </div>
+
+                    <div class="customer-profile-field">
+
+                        <span>Potential Redemption Value</span>
+
+                        <strong class="customer-green">
+
+                            $<%= (Math.floor(customer.loyaltyPoints / 100) * 5)
+                                .toFixed(2) %>
+
+                        </strong>
+
+                    </div>
+
+                    <div class="customer-notice">
+
+                        Every 100 available points can be
+                        redeemed for a $5 discount, subject
+                        to checkout eligibility.
+
+                    </div>
+
+                </section>
+
+            </div>
+
+
+            <!-- Recent loyalty activity -->
+
+            <section class="customer-section">
+
+                <div class="customer-section-heading">
+
+                    <h2>Recent Loyalty Activity</h2>
+
+                    <a href="/customers/<%= customer._id %>/history"
+                       class="btn-secondary">
+
+                        View Full History
+
+                    </a>
+
+                </div>
+
+                <div class="customer-table-wrapper">
+
+                    <table class="customer-table">
+
+                        <thead>
+
+                            <tr>
+
+                                <th>Date</th>
+                                <th>Transaction</th>
+                                <th>Points Change</th>
+                                <th>Balance</th>
+                                <th>Description</th>
+
+                            </tr>
+
+                        </thead>
+
+                        <tbody>
+
+                            <% if (transactions.length === 0) { %>
+
+                                <tr>
+
+                                    <td colspan="5"
+                                        class="customer-empty">
+
+                                        No loyalty transactions yet.
+
+                                    </td>
+
+                                </tr>
+
+                            <% } %>
+
+
+                            <% transactions.slice(0, 5).forEach(transaction => { %>
+
+                                <tr>
+
+                                    <td>
+
+                                        <%= new Date(transaction.createdAt)
+                                            .toLocaleDateString("en-CA", {
+                                                timeZone: "America/Toronto"
+                                            }) %>
+
+                                    </td>
+
+                                    <td>
+
+                                        <%= transaction.transactionType
+                                            .replace(/_/g, " ") %>
+
+                                    </td>
+
+                                    <td class="<%= transaction.pointsChange > 0 ? 'customer-green' : 'customer-red' %>">
+
+                                        <%= transaction.pointsChange > 0
+                                            ? "+"
+                                            : "" %><%= transaction.pointsChange %>
+
+                                    </td>
+
+                                    <td>
+                                        <%= transaction.newBalance %>
+                                    </td>
+
+                                    <td>
+                                        <%= transaction.description %>
+                                    </td>
+
+                                </tr>
+
+                            <% }); %>
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </section>
+
+        </div>
+
+    </main>
+
+</div>
+
+<script src="/js/customers.js"></script>
+
+</body>
+
+</html>

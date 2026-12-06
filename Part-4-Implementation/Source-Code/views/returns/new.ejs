@@ -1,0 +1,1366 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Process Return | Small Mart Automation</title>
+
+    <link rel="stylesheet" href="/css/dashboard.css">
+
+    <link rel="stylesheet" href="/css/products.css">
+
+    <link rel="stylesheet" href="/css/returns.css">
+
+</head>
+
+<body>
+
+<%
+
+    const isMember = loyalty.isMember;
+
+    const formatMoney = amount =>
+        "$" + Number(amount ?? 0).toFixed(2);
+
+    const formatPoints = points =>
+        Number(points ?? 0).toLocaleString("en-CA");
+
+    const statusLabels = {
+
+        completed: "Completed",
+
+        partiallyReturned: "Partially Returned",
+
+        returned: "Fully Returned"
+
+    };
+
+%>
+
+<div class="app-layout">
+
+    <%- include("../partials/sidebar") %>
+
+    <main class="main-area">
+
+        <%- include("../partials/header") %>
+
+        <div class="page-content">
+
+
+            <!-- PAGE HEADING -->
+
+            <div class="page-heading">
+
+                <div>
+
+                    <h1>Process Customer Return</h1>
+
+                    <p>
+                        Select the products that the customer
+                        wishes to return and review the refund.
+                    </p>
+
+                </div>
+
+                <a href="/returns"
+                   class="btn-secondary">
+
+                    Back to Returns
+
+                </a>
+
+            </div>
+
+
+            <!-- ERROR MESSAGE -->
+
+            <% if (error) { %>
+
+                <div class="return-error" role="alert">
+
+                    <%= error %>
+
+                </div>
+
+            <% } %>
+
+
+            <!-- ORIGINAL SALE INFORMATION -->
+
+            <section class="return-section">
+
+                <h2>Original Sale Information</h2>
+
+                <div class="return-info-grid">
+
+                    <div>
+
+                        <span>Sale ID</span>
+
+                        <strong class="return-reference">
+
+                            <%= sale.saleId %>
+
+                        </strong>
+
+                    </div>
+
+                    <div>
+
+                        <span>Cashier</span>
+
+                        <strong>
+
+                            <%= sale.cashier?.name || "Unknown" %>
+
+                        </strong>
+
+                    </div>
+
+                    <div>
+
+                        <span>Purchase Date</span>
+
+                        <strong>
+
+                            <%= new Date(
+                                sale.createdAt
+                            ).toLocaleString("en-CA", {
+                                timeZone: "America/Toronto"
+                            }) %>
+
+                        </strong>
+
+                    </div>
+
+                    <div>
+
+                        <span>Original Total</span>
+
+                        <strong>
+
+                            <%= formatMoney(sale.total) %>
+
+                        </strong>
+
+                    </div>
+
+                    <div>
+
+                        <span>Payment Method</span>
+
+                        <strong class="capitalize">
+
+                            <%= sale.paymentMethod %>
+
+                        </strong>
+
+                    </div>
+
+                    <div>
+
+                        <span>Sale Status</span>
+
+                        <strong class="return-badge <%= sale.status %>">
+
+                            <%= statusLabels[sale.status] || sale.status %>
+
+                        </strong>
+
+                    </div>
+
+                    <div>
+
+                        <span>Original Subtotal</span>
+
+                        <strong>
+
+                            <%= formatMoney(
+                                loyalty.originalSubtotal
+                            ) %>
+
+                        </strong>
+
+                    </div>
+
+                    <div>
+
+                        <span>Original Loyalty Discount</span>
+
+                        <strong class="return-discount-text">
+
+                            <%= formatMoney(
+                                loyalty.originalDiscount
+                            ) %>
+
+                        </strong>
+
+                    </div>
+
+                    <div>
+
+                        <span>Original Tax</span>
+
+                        <strong>
+
+                            <%= formatMoney(sale.tax) %>
+
+                        </strong>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <!-- CUSTOMER INFORMATION -->
+
+            <section class="return-section return-customer-section">
+
+                <h2>Customer Information</h2>
+
+                <% if (isMember) { %>
+
+                    <div class="return-customer-profile">
+
+                        <div class="return-customer-avatar">
+
+                            <%= (loyalty.customerName || "M")
+                                .charAt(0)
+                                .toUpperCase() %>
+
+                        </div>
+
+                        <div class="return-customer-details">
+
+                            <h3>
+
+                                <%= loyalty.customerName %>
+
+                            </h3>
+
+                            <p class="return-membership-id">
+
+                                <%= loyalty.customerMembershipId %>
+
+                            </p>
+
+                            <span class="return-member-badge">
+
+                                Registered Loyalty Member
+
+                            </span>
+
+                        </div>
+
+                        <div class="return-customer-balance">
+
+                            <span>Current Loyalty Balance</span>
+
+                            <strong class="<%= loyalty.currentBalance < 0
+                                ? 'return-negative-points'
+                                : 'return-positive-points' %>">
+
+                                <%= formatPoints(
+                                    loyalty.currentBalance
+                                ) %> pts
+
+                            </strong>
+
+                        </div>
+
+                    </div>
+
+
+                    <% if (loyalty.customerStatus === "inactive") { %>
+
+                        <div class="return-warning">
+
+                            This customer membership is inactive.
+                            Eligible refunds and loyalty adjustments
+                            are still permitted.
+
+                        </div>
+
+                    <% } %>
+
+
+                    <% if (loyalty.currentBalance < 0) { %>
+
+                        <div class="return-warning">
+
+                            This customer currently has a negative
+                            loyalty balance. Future earned points
+                            will reduce the outstanding points balance.
+
+                        </div>
+
+                    <% } %>
+
+
+                    <!-- ORIGINAL LOYALTY INFORMATION -->
+
+                    <div class="return-loyalty-grid">
+
+                        <div class="return-loyalty-stat">
+
+                            <span>Original Points Earned</span>
+
+                            <strong class="return-positive-points">
+
+                                <%= formatPoints(
+                                    loyalty.originalPointsEarned
+                                ) %> pts
+
+                            </strong>
+
+                        </div>
+
+                        <div class="return-loyalty-stat">
+
+                            <span>Original Points Redeemed</span>
+
+                            <strong>
+
+                                <%= formatPoints(
+                                    loyalty.originalPointsRedeemed
+                                ) %> pts
+
+                            </strong>
+
+                        </div>
+
+                        <div class="return-loyalty-stat">
+
+                            <span>Original Discount</span>
+
+                            <strong>
+
+                                <%= formatMoney(
+                                    loyalty.originalDiscount
+                                ) %>
+
+                            </strong>
+
+                        </div>
+
+                        <div class="return-loyalty-stat">
+
+                            <span>Eligible Purchase Subtotal</span>
+
+                            <strong>
+
+                                <%= formatMoney(
+                                    loyalty.originalEligibleSubtotal
+                                ) %>
+
+                            </strong>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- PREVIOUS LOYALTY ADJUSTMENTS -->
+
+                    <% if (loyalty.previousReturnCount > 0) { %>
+
+                        <div class="return-previous-loyalty">
+
+                            <h3>Previous Loyalty Adjustments</h3>
+
+                            <div class="return-loyalty-grid">
+
+                                <div class="return-loyalty-stat">
+
+                                    <span>Points Already Reversed</span>
+
+                                    <strong class="return-negative-points">
+
+                                        <%= formatPoints(
+                                            loyalty.previousPointsReversed
+                                        ) %> pts
+
+                                    </strong>
+
+                                </div>
+
+                                <div class="return-loyalty-stat">
+
+                                    <span>Points Already Restored</span>
+
+                                    <strong class="return-positive-points">
+
+                                        <%= formatPoints(
+                                            loyalty.previousPointsRestored
+                                        ) %> pts
+
+                                    </strong>
+
+                                </div>
+
+                                <div class="return-loyalty-stat">
+
+                                    <span>Discount Already Returned</span>
+
+                                    <strong>
+
+                                        <%= formatMoney(
+                                            loyalty.previousDiscountReturned
+                                        ) %>
+
+                                    </strong>
+
+                                </div>
+
+                                <div class="return-loyalty-stat">
+
+                                    <span>Remaining Eligible Subtotal</span>
+
+                                    <strong>
+
+                                        <%= formatMoney(
+                                            loyalty.remainingEligibleSubtotal
+                                        ) %>
+
+                                    </strong>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    <% } %>
+
+
+                    <% if (loyalty.customer) { %>
+
+                        <div class="return-customer-links">
+
+                            <a href="/customers/<%= loyalty.customer %>"
+                               class="btn-secondary">
+
+                                View Customer
+
+                            </a>
+
+                            <a href="/customers/<%= loyalty.customer %>/history"
+                               class="btn-secondary">
+
+                                Loyalty History
+
+                            </a>
+
+                        </div>
+
+                    <% } %>
+
+
+                <% } else { %>
+
+
+                    <!-- GUEST CUSTOMER -->
+
+                    <div class="return-guest-profile">
+
+                        <div class="return-customer-avatar guest">
+
+                            G
+
+                        </div>
+
+                        <div class="return-customer-details">
+
+                            <h3>Guest Customer</h3>
+
+                            <p>
+
+                                No customer loyalty points are
+                                associated with this purchase.
+
+                            </p>
+
+                        </div>
+
+                        <span class="return-guest-badge">
+
+                            Guest Purchase
+
+                        </span>
+
+                    </div>
+
+                <% } %>
+
+            </section>
+
+
+            <!-- PREVIOUS RETURN SUMMARY -->
+
+            <% if (loyalty.previousReturnCount > 0) { %>
+
+                <section class="return-section">
+
+                    <h2>Previous Return Summary</h2>
+
+                    <div class="return-info-grid">
+
+                        <div>
+
+                            <span>Previous Return Transactions</span>
+
+                            <strong>
+
+                                <%= loyalty.previousReturnCount %>
+
+                            </strong>
+
+                        </div>
+
+                        <div>
+
+                            <span>Previous Refund Subtotal</span>
+
+                            <strong>
+
+                                <%= formatMoney(
+                                    loyalty.previousRefundSubtotal
+                                ) %>
+
+                            </strong>
+
+                        </div>
+
+                        <div>
+
+                            <span>Previous Refund Tax</span>
+
+                            <strong>
+
+                                <%= formatMoney(
+                                    loyalty.previousRefundTax
+                                ) %>
+
+                            </strong>
+
+                        </div>
+
+                        <div>
+
+                            <span>Remaining Refund Subtotal</span>
+
+                            <strong>
+
+                                <%= formatMoney(
+                                    loyalty.remainingEligibleSubtotal
+                                ) %>
+
+                            </strong>
+
+                        </div>
+
+                    </div>
+
+                </section>
+
+            <% } %>
+
+
+            <!-- RETURN ELIGIBILITY -->
+
+            <% if (!loyalty.canProcessReturn) { %>
+
+                <div class="return-warning" role="alert">
+
+                    <%= loyalty.warning ||
+                        "This sale is not eligible for returns." %>
+
+                </div>
+
+                <a href="/returns"
+                   class="btn-secondary">
+
+                    Back to Returns
+
+                </a>
+
+            <% } else { %>
+
+
+                <!-- RETURN FORM -->
+
+                <form action="/returns/process"
+                      method="POST"
+                      id="returnForm"
+
+                      data-is-member="<%= isMember ? 'true' : 'false' %>"
+
+                      data-current-balance="<%= loyalty.currentBalance %>"
+
+                      data-original-earned="<%= loyalty.originalPointsEarned %>"
+
+                      data-original-redeemed="<%= loyalty.originalPointsRedeemed %>"
+
+                      data-original-eligible-cents="<%= Math.round(
+                          loyalty.originalEligibleSubtotal * 100
+                      ) %>"
+
+                      data-original-discount-cents="<%= Math.round(
+                          loyalty.originalDiscount * 100
+                      ) %>"
+
+                      data-previous-refund-cents="<%= Math.round(
+                          loyalty.previousRefundSubtotal * 100
+                      ) %>"
+
+                      data-previous-discount-cents="<%= Math.round(
+                          loyalty.previousDiscountReturned * 100
+                      ) %>"
+
+                      data-previous-reversed="<%= loyalty.previousPointsReversed %>"
+
+                      data-previous-restored="<%= loyalty.previousPointsRestored %>"
+
+                      data-points-per-dollar="<%= loyaltyRules.POINTS_PER_DOLLAR %>">
+
+
+                    <input type="hidden"
+                           name="originalSaleId"
+                           value="<%= sale.saleId %>">
+
+
+                    <div class="return-process-layout">
+
+
+                        <!-- PRODUCT SELECTION -->
+
+                        <section class="return-section">
+
+                            <h2>Select Products</h2>
+
+                            <p class="return-selection-note">
+
+                                Select the products being returned,
+                                enter their quantities and provide
+                                the reason for each return.
+
+                            </p>
+
+
+                            <% sale.items.forEach((item, index) => {
+
+                                const returned =
+                                    item.returnedQuantity ?? 0;
+
+                                const remaining =
+                                    item.quantity - returned;
+
+                                const saved = formData.find(
+
+                                    entry =>
+                                        String(entry.saleItemId) ===
+                                        String(item._id)
+
+                                );
+
+                                const taxAvailable =
+                                    item.taxAmount != null &&
+                                    item.taxRate != null;
+
+                                const discount =
+                                    item.discountAmount ?? 0;
+
+                                const discountAvailable =
+                                    Number.isFinite(discount) &&
+                                    discount >= 0 &&
+                                    discount <= item.lineTotal;
+
+                                const eligible =
+                                    remaining > 0 &&
+                                    taxAvailable &&
+                                    discountAvailable;
+
+                            %>
+
+
+                                <div class="return-item-card <%= !eligible
+                                    ? 'unavailable'
+                                    : '' %>"
+
+                                     data-return-item
+
+                                     data-unit-price-cents="<%= Math.round(
+                                         item.unitPrice * 100
+                                     ) %>"
+
+                                     data-tax-cents="<%= Math.round(
+                                         (item.taxAmount ?? 0) * 100
+                                     ) %>"
+
+                                     data-discount-cents="<%= Math.round(
+                                         discount * 100
+                                     ) %>"
+
+                                     data-purchased="<%= item.quantity %>"
+
+                                     data-returned="<%= returned %>">
+
+
+                                    <!-- PRODUCT HEADING -->
+
+                                    <div class="return-item-heading">
+
+                                        <label class="return-checkbox">
+
+                                            <input type="checkbox"
+
+                                                   name="items[<%= index %>][selected]"
+
+                                                   value="on"
+
+                                                   class="item-select"
+
+                                                   <%= !eligible
+                                                       ? "disabled"
+                                                       : "" %>
+
+                                                   <%= saved && eligible
+                                                       ? "checked"
+                                                       : "" %>>
+
+                                            <strong>
+
+                                                <%= item.productName %>
+
+                                            </strong>
+
+                                        </label>
+
+                                        <strong>
+
+                                            <%= formatMoney(
+                                                item.unitPrice
+                                            ) %>
+
+                                        </strong>
+
+                                    </div>
+
+
+                                    <input type="hidden"
+
+                                           name="items[<%= index %>][saleItemId]"
+
+                                           value="<%= item._id %>">
+
+
+                                    <!-- PRODUCT INFORMATION -->
+
+                                    <div class="return-item-meta">
+
+                                        <span>
+
+                                            SKU: <%= item.sku %>
+
+                                        </span>
+
+                                        <span>
+
+                                            Purchased: <%= item.quantity %>
+
+                                        </span>
+
+                                        <span>
+
+                                            Returned: <%= returned %>
+
+                                        </span>
+
+                                        <span>
+
+                                            Remaining: <%= remaining %>
+
+                                        </span>
+
+                                    </div>
+
+
+                                    <!-- HISTORICAL PRODUCT DISCOUNT -->
+
+                                    <% if (discount > 0) { %>
+
+                                        <div class="return-item-discount-info">
+
+                                            Original line discount:
+
+                                            <strong>
+
+                                                <%= formatMoney(
+                                                    discount
+                                                ) %>
+
+                                            </strong>
+
+                                        </div>
+
+                                    <% } %>
+
+
+                                    <!-- PRODUCT ELIGIBILITY -->
+
+                                    <% if (remaining <= 0) { %>
+
+                                        <div class="return-badge returned">
+
+                                            Fully Returned
+
+                                        </div>
+
+                                    <% } else if (!taxAvailable) { %>
+
+                                        <div class="return-warning">
+
+                                            Historical tax information
+                                            is unavailable.
+
+                                        </div>
+
+                                    <% } else if (!discountAvailable) { %>
+
+                                        <div class="return-warning">
+
+                                            Historical discount information
+                                            is invalid.
+
+                                        </div>
+
+                                    <% } else { %>
+
+
+                                        <!-- PRODUCT RETURN FIELDS -->
+
+                                        <div class="return-item-fields"
+
+                                             <%= saved ? "" : "hidden" %>>
+
+
+                                            <!-- RETURN QUANTITY -->
+
+                                            <div class="form-group">
+
+                                                <label for="quantity-<%= index %>">
+
+                                                    Return Quantity
+
+                                                </label>
+
+                                                <input type="number"
+
+                                                       id="quantity-<%= index %>"
+
+                                                       name="items[<%= index %>][quantity]"
+
+                                                       class="return-quantity"
+
+                                                       min="1"
+
+                                                       max="<%= remaining %>"
+
+                                                       step="1"
+
+                                                       value="<%= saved
+                                                           ? saved.quantity
+                                                           : 1 %>"
+
+                                                       <%= saved
+                                                           ? "required"
+                                                           : "disabled" %>>
+
+                                            </div>
+
+
+                                            <!-- PRODUCT CONDITION -->
+
+                                            <div class="form-group">
+
+                                                <label for="condition-<%= index %>">
+
+                                                    Product Condition
+
+                                                </label>
+
+                                                <select
+
+                                                    id="condition-<%= index %>"
+
+                                                    name="items[<%= index %>][condition]"
+
+                                                    class="return-condition"
+
+                                                    <%= saved
+                                                        ? "required"
+                                                        : "disabled" %>>
+
+                                                    <option value="sellable"
+
+                                                        <%= saved?.condition === "sellable"
+                                                            ? "selected"
+                                                            : "" %>>
+
+                                                        Sellable
+
+                                                    </option>
+
+                                                    <option value="damaged"
+
+                                                        <%= saved?.condition === "damaged"
+                                                            ? "selected"
+                                                            : "" %>>
+
+                                                        Damaged
+
+                                                    </option>
+
+                                                    <option value="expired"
+
+                                                        <%= saved?.condition === "expired"
+                                                            ? "selected"
+                                                            : "" %>>
+
+                                                        Expired
+
+                                                    </option>
+
+                                                </select>
+
+                                            </div>
+
+
+                                            <!-- RETURN REASON -->
+
+                                            <div class="form-group full-width">
+
+                                                <label for="reason-<%= index %>">
+
+                                                    Return Reason
+
+                                                </label>
+
+                                                <textarea
+
+                                                    id="reason-<%= index %>"
+
+                                                    name="items[<%= index %>][reason]"
+
+                                                    class="return-reason"
+
+                                                    maxlength="500"
+
+                                                    rows="3"
+
+                                                    placeholder="Enter the reason for returning this product"
+
+                                                    <%= saved
+                                                        ? "required"
+                                                        : "disabled" %>><%= saved?.reason || "" %></textarea>
+
+                                            </div>
+
+
+                                            <!-- CONDITION MESSAGE -->
+
+                                            <div class="condition-message full-width">
+
+                                                Sellable items may be
+                                                restored to inventory
+                                                after batch verification.
+
+                                            </div>
+
+
+                                            <!-- INDIVIDUAL REFUND PREVIEW -->
+
+                                            <div class="return-item-breakdown full-width">
+
+                                                <div class="return-item-breakdown-row">
+
+                                                    <span>Gross Product Amount</span>
+
+                                                    <strong class="item-gross-value">
+
+                                                        $0.00
+
+                                                    </strong>
+
+                                                </div>
+
+                                                <div class="return-item-breakdown-row">
+
+                                                    <span>Original Discount Portion</span>
+
+                                                    <strong class="item-discount-value">
+
+                                                        $0.00
+
+                                                    </strong>
+
+                                                </div>
+
+                                                <div class="return-item-breakdown-row">
+
+                                                    <span>Net Refund Subtotal</span>
+
+                                                    <strong class="item-subtotal-value">
+
+                                                        $0.00
+
+                                                    </strong>
+
+                                                </div>
+
+                                                <div class="return-item-breakdown-row">
+
+                                                    <span>Refund Tax</span>
+
+                                                    <strong class="item-tax-value">
+
+                                                        $0.00
+
+                                                    </strong>
+
+                                                </div>
+
+                                            </div>
+
+
+                                            <div class="return-item-refund full-width">
+
+                                                Estimated Item Refund:
+
+                                                <strong class="item-refund-value">
+
+                                                    $0.00
+
+                                                </strong>
+
+                                            </div>
+
+                                        </div>
+
+                                    <% } %>
+
+                                </div>
+
+                            <% }); %>
+
+                        </section>
+
+
+                        <!-- REFUND SUMMARY -->
+
+                        <section class="return-section refund-summary">
+
+                            <h2>Refund Summary</h2>
+
+                            <div class="refund-row">
+
+                                <span>Selected Items</span>
+
+                                <strong id="selectedItems">
+
+                                    0
+
+                                </strong>
+
+                            </div>
+
+                            <div class="refund-row">
+
+                                <span>Gross Refund Subtotal</span>
+
+                                <strong id="grossRefundSubtotal">
+
+                                    $0.00
+
+                                </strong>
+
+                            </div>
+
+                            <div class="refund-row">
+
+                                <span>Original Discount Portion</span>
+
+                                <strong id="refundDiscount"
+                                        class="return-discount-text">
+
+                                    $0.00
+
+                                </strong>
+
+                            </div>
+
+                            <div class="refund-row">
+
+                                <span>Net Refund Subtotal</span>
+
+                                <strong id="refundSubtotal">
+
+                                    $0.00
+
+                                </strong>
+
+                            </div>
+
+                            <div class="refund-row">
+
+                                <span>Tax</span>
+
+                                <strong id="refundTax">
+
+                                    $0.00
+
+                                </strong>
+
+                            </div>
+
+                            <div class="refund-total"
+                                 aria-live="polite">
+
+                                <span>Total Refund</span>
+
+                                <strong id="refundTotal">
+
+                                    $0.00
+
+                                </strong>
+
+                            </div>
+
+                            <div class="refund-row">
+
+                                <span>Refund Method</span>
+
+                                <strong class="capitalize">
+
+                                    <%= sale.paymentMethod %>
+
+                                </strong>
+
+                            </div>
+
+
+                            <!-- MEMBER LOYALTY PREVIEW -->
+
+                            <% if (isMember) { %>
+
+                                <div class="return-loyalty-summary"
+                                     id="returnLoyaltySummary">
+
+                                    <h3>Loyalty Adjustments</h3>
+
+                                    <p class="return-loyalty-description">
+
+                                        Earned points are reversed and
+                                        previously redeemed points are
+                                        restored according to the
+                                        returned products.
+
+                                    </p>
+
+                                    <div class="refund-row">
+
+                                        <span>Current Balance</span>
+
+                                        <strong id="loyaltyBalanceBefore">
+
+                                            <%= formatPoints(
+                                                loyalty.currentBalance
+                                            ) %> pts
+
+                                        </strong>
+
+                                    </div>
+
+                                    <div class="refund-row">
+
+                                        <span>Earned Points Reversed</span>
+
+                                        <strong id="loyaltyPointsReversed"
+                                                class="return-negative-points">
+
+                                            0 pts
+
+                                        </strong>
+
+                                    </div>
+
+                                    <div class="refund-row">
+
+                                        <span>Redeemed Points Restored</span>
+
+                                        <strong id="loyaltyPointsRestored"
+                                                class="return-positive-points">
+
+                                            0 pts
+
+                                        </strong>
+
+                                    </div>
+
+                                    <div class="refund-row">
+
+                                        <span>Net Points Adjustment</span>
+
+                                        <strong id="loyaltyNetAdjustment">
+
+                                            0 pts
+
+                                        </strong>
+
+                                    </div>
+
+                                    <div class="return-loyalty-balance"
+                                         aria-live="polite">
+
+                                        <span>
+
+                                            Estimated Balance After Return
+
+                                        </span>
+
+                                        <strong id="loyaltyBalanceAfter"
+                                                class="<%= loyalty.currentBalance < 0
+                                                    ? 'return-negative-points'
+                                                    : 'return-positive-points' %>">
+
+                                            <%= formatPoints(
+                                                loyalty.currentBalance
+                                            ) %> pts
+
+                                        </strong>
+
+                                    </div>
+
+                                    <div class="return-warning"
+                                         id="loyaltyNegativeBalanceWarning"
+
+                                         <%= loyalty.currentBalance < 0
+                                             ? ""
+                                             : "hidden" %>>
+
+                                        This return may leave the
+                                        customer with a negative
+                                        points balance. Future
+                                        purchases can recover
+                                        the balance.
+
+                                    </div>
+
+                                    <p class="return-loyalty-note">
+
+                                        Loyalty adjustments are separate
+                                        from the monetary refund.
+
+                                    </p>
+
+                                </div>
+
+                            <% } else { %>
+
+                                <div class="return-guest-note">
+
+                                    Guest purchase — no loyalty
+                                    adjustments are required.
+
+                                </div>
+
+                            <% } %>
+
+
+                            <!-- REFUND METHOD NOTICE -->
+
+                            <% if (sale.paymentMethod === "card") { %>
+
+                                <div class="return-warning">
+
+                                    Card refunds are recorded
+                                    by this application.
+                                    No actual bank transfer occurs.
+
+                                </div>
+
+                            <% } %>
+
+
+                            <!-- VALIDATION MESSAGE -->
+
+                            <div id="returnValidationMessage"
+                                 class="return-error"
+                                 role="alert"
+                                 hidden>
+
+                            </div>
+
+
+                            <!-- REFUND NOTE -->
+
+                            <div class="refund-note">
+
+                                Refund amounts and loyalty balances
+                                shown here are estimates. The final
+                                amounts are independently calculated
+                                and verified by the server.
+
+                            </div>
+
+
+                            <!-- SUBMIT BUTTON -->
+
+                            <button type="submit"
+
+                                    id="processReturnButton"
+
+                                    class="btn-primary return-submit"
+
+                                    disabled>
+
+                                Process Return
+
+                            </button>
+
+                            <a href="/returns"
+
+                               class="btn-secondary return-cancel">
+
+                                Cancel
+
+                            </a>
+
+                        </section>
+
+                    </div>
+
+                </form>
+
+            <% } %>
+
+        </div>
+
+    </main>
+
+</div>
+
+<script src="/js/returns.js"></script>
+
+</body>
+
+</html>

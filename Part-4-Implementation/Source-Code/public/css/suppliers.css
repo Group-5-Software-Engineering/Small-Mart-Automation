@@ -1,0 +1,492 @@
+/* ==========================================
+   SUPPLIER MANAGEMENT
+========================================== */
+
+.supplier-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.supplier-heading h1 {
+    color: #172b40;
+    font-size: 28px;
+    margin: 0 0 8px;
+}
+
+.supplier-heading p {
+    color: #64748b;
+    font-size: 14px;
+    margin: 0;
+}
+
+/* Buttons */
+
+.supplier-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 10px 16px;
+    border: 1px solid transparent;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background 0.2s;
+}
+
+.supplier-primary {
+    background: #15803d;
+    color: #ffffff;
+}
+
+.supplier-primary:hover {
+    background: #166534;
+}
+
+.supplier-secondary {
+    background: #ffffff;
+    color: #334155;
+    border-color: #cbd5e1;
+}
+
+.supplier-secondary:hover {
+    background: #f1f5f9;
+}
+
+.supplier-view {
+    background: #eff6ff;
+    color: #1d4ed8;
+}
+
+.supplier-edit {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.supplier-danger {
+    background: #fee2e2;
+    color: #b91c1c;
+}
+
+.supplier-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 7px;
+}
+
+.supplier-actions form {
+    margin: 0;
+}
+
+/* Statistics */
+
+.supplier-stats {
+    display: grid;
+    grid-template-columns:
+        repeat(auto-fit, minmax(160px, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.supplier-stat {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 20px;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.03);
+}
+
+.supplier-stat span {
+    color: #64748b;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.supplier-stat h2 {
+    color: #172b40;
+    font-size: 28px;
+    margin: 12px 0 8px;
+}
+
+.supplier-stat small {
+    color: #94a3b8;
+    font-size: 12px;
+}
+
+.supplier-green {
+    color: #15803d !important;
+}
+
+.supplier-orange {
+    color: #b45309 !important;
+}
+
+/* Panels */
+
+.supplier-panel {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 22px;
+    margin-bottom: 22px;
+    min-width: 0;
+}
+
+.supplier-panel-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.supplier-panel-heading h2 {
+    color: #172b40;
+    font-size: 19px;
+    margin: 0;
+}
+
+.supplier-panel-heading span {
+    color: #64748b;
+    font-size: 13px;
+}
+
+/* Search */
+
+.supplier-search {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 22px;
+}
+
+.supplier-search input {
+    flex: 1;
+    min-width: 180px;
+}
+
+.supplier-search input,
+.supplier-search select,
+.supplier-field input,
+.supplier-field select,
+.supplier-field textarea {
+    box-sizing: border-box;
+    padding: 11px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    background: #ffffff;
+    color: #334155;
+    font-family: inherit;
+    font-size: 14px;
+}
+
+.supplier-search input:focus,
+.supplier-search select:focus,
+.supplier-field input:focus,
+.supplier-field select:focus,
+.supplier-field textarea:focus {
+    outline: 2px solid #bbf7d0;
+    border-color: #16a34a;
+}
+
+/* Tables */
+
+.supplier-table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.supplier-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 850px;
+}
+
+.supplier-table th {
+    background: #f8fafc;
+    color: #475569;
+    text-align: left;
+    padding: 14px 12px;
+    font-size: 12px;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.supplier-table td {
+    padding: 16px 12px;
+    border-bottom: 1px solid #e2e8f0;
+    color: #334155;
+    font-size: 13px;
+    vertical-align: middle;
+}
+
+.supplier-table tbody tr:hover {
+    background: #f8fafc;
+}
+
+.supplier-id {
+    display: block;
+    color: #64748b;
+    font-size: 11px;
+    margin-top: 6px;
+    overflow-wrap: anywhere;
+    max-width: 220px;
+}
+
+.supplier-empty {
+    text-align: center;
+    padding: 35px !important;
+    color: #64748b !important;
+}
+
+/* Status Badges */
+
+.supplier-badge {
+    display: inline-block;
+    padding: 6px 11px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.supplier-badge.active {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.supplier-badge.inactive {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+/* Messages */
+
+.supplier-success,
+.supplier-error {
+    padding: 15px 18px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+    font-size: 14px;
+}
+
+.supplier-success {
+    background: #dcfce7;
+    color: #166534;
+    border: 1px solid #86efac;
+}
+
+.supplier-error {
+    background: #fee2e2;
+    color: #991b1b;
+    border: 1px solid #fca5a5;
+}
+
+/* Supplier Forms */
+
+.supplier-form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.supplier-field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.supplier-field label {
+    color: #334155;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.supplier-field input,
+.supplier-field select,
+.supplier-field textarea {
+    width: 100%;
+}
+
+.supplier-field textarea {
+    resize: vertical;
+}
+
+.supplier-field small,
+.supplier-muted {
+    color: #64748b;
+    font-size: 13px;
+}
+
+.supplier-full {
+    grid-column: 1 / -1;
+}
+
+.supplier-form-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-bottom: 25px;
+}
+
+/* Product Selection */
+
+.supplier-product-grid {
+    display: grid;
+    grid-template-columns:
+        repeat(auto-fit, minmax(220px, 1fr));
+    gap: 14px;
+    margin-top: 20px;
+}
+
+.supplier-product-option {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 16px;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.supplier-product-option:hover {
+    border-color: #16a34a;
+    background: #f0fdf4;
+}
+
+.supplier-product-option:has(input:checked) {
+    border-color: #16a34a;
+    background: #f0fdf4;
+}
+
+.supplier-product-option input {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+    accent-color: #15803d;
+}
+
+.supplier-product-option strong {
+    color: #334155;
+    font-size: 14px;
+}
+
+.supplier-product-option small {
+    display: block;
+    color: #64748b;
+    font-size: 12px;
+    margin-top: 6px;
+}
+
+/* Supplier Profile */
+
+.supplier-profile {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    padding-bottom: 24px;
+    margin-bottom: 24px;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.supplier-avatar {
+    width: 75px;
+    height: 75px;
+    border-radius: 15px;
+    background: #dcfce7;
+    color: #15803d;
+    font-size: 34px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.supplier-profile-info {
+    min-width: 0;
+}
+
+.supplier-profile-info h2 {
+    color: #172b40;
+    margin: 0 0 8px;
+}
+
+.supplier-profile-info p {
+    color: #64748b;
+    font-size: 12px;
+    overflow-wrap: anywhere;
+    margin: 0 0 12px;
+}
+
+.supplier-detail-grid {
+    display: grid;
+    grid-template-columns:
+        repeat(auto-fit, minmax(200px, 1fr));
+    gap: 24px;
+}
+
+.supplier-detail-grid span {
+    display: block;
+    color: #64748b;
+    font-size: 13px;
+    margin-bottom: 8px;
+}
+
+.supplier-detail-grid strong {
+    display: block;
+    color: #334155;
+    font-size: 14px;
+    overflow-wrap: anywhere;
+}
+
+.supplier-notes {
+    background: #f8fafc;
+    border-radius: 8px;
+    padding: 16px;
+    margin-top: 24px;
+    color: #334155;
+}
+
+.supplier-notes p {
+    margin-bottom: 0;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+/* Responsive Layout */
+
+@media (max-width: 768px) {
+
+    .supplier-form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .supplier-heading h1 {
+        font-size: 23px;
+    }
+
+    .supplier-panel {
+        padding: 15px;
+    }
+
+    .supplier-stats {
+        grid-template-columns:
+            repeat(auto-fit, minmax(140px, 1fr));
+    }
+
+    .supplier-search input {
+        flex-basis: 100%;
+    }
+
+    .supplier-profile {
+        align-items: flex-start;
+    }
+
+}

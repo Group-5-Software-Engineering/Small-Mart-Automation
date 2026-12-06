@@ -1,0 +1,118 @@
+<%
+    // Default page titles
+
+    const pageTitles = {
+        dashboard: "Dashboard",
+        products: "Product Management",
+        inventory: "Inventory Management",
+        receive: "Receive Stock",
+        movements: "Stock Movements",
+        alerts: "Low Stock Alerts",
+        expiry: "Expiry Management",
+        suppliers: "Supplier Management",
+        purchases: "Purchase Orders",
+        pos: "POS Checkout",
+        sales: "Sales History",
+        returns: "Returns & Refunds",
+        customers: "Customer Loyalty",
+        employees: "Employee Management",
+        reports: "Reports & Analytics",
+        audit: "Audit Logs",
+        offline: "Offline Synchronization"
+    };
+
+
+    // Employee role display names
+
+    const roleNames = {
+        manager: "Manager",
+        cashier: "Cashier",
+        inventoryClerk: "Inventory Clerk"
+    };
+
+
+    // Use the controller's page title when available.
+    // Otherwise, use the default title.
+
+    const displayPageTitle =
+        typeof pageTitle !== "undefined" && pageTitle
+            ? pageTitle
+            : pageTitles[activePage] || "Dashboard";
+
+
+    // Employee role
+
+    const employeeRole =
+        roleNames[user.role.name] || user.role.name;
+
+
+    // Employee avatar initial
+
+    const employeeInitial =
+        (user.name || "U").charAt(0).toUpperCase();
+%>
+
+
+<header class="topbar">
+
+    <!-- Current Page Title -->
+
+    <div class="topbar-left">
+
+        <h1><%= displayPageTitle %></h1>
+
+    </div>
+
+
+    <!-- Employee Information -->
+
+    <div class="topbar-right">
+
+        <div class="user-info">
+
+            <!-- Employee Avatar -->
+
+            <div class="user-avatar">
+
+                <%= employeeInitial %>
+
+            </div>
+
+
+            <!-- Employee Name and Role -->
+
+            <div class="user-details">
+
+                <strong>
+
+                    <%= user.name %>
+
+                </strong>
+
+                <span>
+
+                    <%= employeeRole %>
+
+                </span>
+
+            </div>
+
+        </div>
+
+
+        <!-- Logout Button -->
+
+        <form action="/logout" method="POST">
+
+            <button type="submit"
+                    class="logout-btn">
+
+                Logout
+
+            </button>
+
+        </form>
+
+    </div>
+
+</header>

@@ -1,0 +1,2403 @@
+
+/* =========================================
+   RETURNS DASHBOARD
+========================================= */
+
+.return-stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 20px;
+    margin: 24px 0;
+}
+
+.return-stat {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 22px;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.04);
+}
+
+.return-stat span {
+    color: #64748b;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.return-stat h2 {
+    color: #1e293b;
+    font-size: 30px;
+    margin: 12px 0;
+}
+
+.return-stat small {
+    color: #64748b;
+    font-size: 12px;
+}
+
+
+/* =========================================
+   GENERAL SECTIONS
+========================================= */
+
+.return-section {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 24px;
+    min-width: 0;
+}
+
+.return-section h2 {
+    font-size: 20px;
+    color: #1e293b;
+    margin: 0 0 16px;
+}
+
+.return-section p {
+    color: #64748b;
+    line-height: 1.6;
+    margin-bottom: 18px;
+}
+
+.return-section-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    margin-bottom: 15px;
+}
+
+.return-section-heading h2 {
+    margin: 0;
+}
+
+.return-section-heading a {
+    color: #2563eb;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+
+/* =========================================
+   SEARCH FORM
+========================================= */
+
+.return-search-form {
+    display: flex;
+    align-items: flex-end;
+    gap: 15px;
+}
+
+.return-search-form .form-group {
+    flex: 1;
+    margin-bottom: 0;
+}
+
+.return-search-form button {
+    white-space: nowrap;
+    min-height: 44px;
+}
+
+
+/* =========================================
+   TABLES
+========================================= */
+
+.return-table-wrapper {
+    overflow-x: auto;
+}
+
+.return-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+}
+
+.return-table th {
+    background: #f1f5f9;
+    color: #475569;
+    font-weight: 600;
+    text-align: left;
+    padding: 14px;
+    white-space: nowrap;
+}
+
+.return-table td {
+    padding: 14px;
+    border-bottom: 1px solid #e2e8f0;
+    color: #334155;
+    vertical-align: middle;
+}
+
+.return-table tr:hover td {
+    background: #f8fafc;
+}
+
+.return-reference {
+    overflow-wrap: anywhere;
+    font-size: 12px;
+    max-width: 230px;
+}
+
+.return-table .refund-amount {
+    color: #15803d;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.return-link {
+    display: inline-block;
+    color: #2563eb;
+    text-decoration: none;
+    font-weight: 600;
+    margin: 4px;
+}
+
+.return-link:hover {
+    text-decoration: underline;
+}
+
+.return-empty {
+    text-align: center;
+    color: #64748b;
+    padding: 35px;
+}
+
+
+/* =========================================
+   ALERT MESSAGES
+========================================= */
+
+.return-error,
+.return-warning,
+.return-success {
+    padding: 15px 18px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.return-error {
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    color: #b91c1c;
+}
+
+.return-warning {
+    background: #fff7ed;
+    border: 1px solid #fed7aa;
+    color: #9a3412;
+}
+
+.return-success {
+    background: #f0fdf4;
+    border: 1px solid #bbf7d0;
+    color: #166534;
+}
+
+
+/* =========================================
+   ORIGINAL SALE INFORMATION
+========================================= */
+
+.return-info-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px;
+}
+
+.return-info-grid > div {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.return-info-grid span {
+    color: #64748b;
+    font-size: 13px;
+}
+
+.return-info-grid strong {
+    color: #1e293b;
+    font-size: 14px;
+    overflow-wrap: anywhere;
+}
+
+.capitalize {
+    text-transform: capitalize;
+}
+
+
+/* =========================================
+   STATUS BADGES
+========================================= */
+
+.return-badge {
+    display: inline-block;
+    width: fit-content;
+    border-radius: 20px;
+    padding: 6px 12px;
+    font-size: 12px !important;
+    font-weight: 600;
+}
+
+.return-badge.completed {
+    background: #dbeafe;
+    color: #1d4ed8;
+}
+
+.return-badge.partiallyReturned {
+    background: #ffedd5;
+    color: #c2410c;
+}
+
+.return-badge.returned {
+    background: #dcfce7;
+    color: #166534;
+}
+
+
+/* =========================================
+   PROCESS RETURN LAYOUT
+========================================= */
+
+.return-process-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(260px, 1fr);
+    align-items: start;
+    gap: 24px;
+}
+
+.return-item-card {
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 18px;
+    margin-bottom: 16px;
+}
+
+.return-item-card.unavailable {
+    background: #f8fafc;
+}
+
+.return-item-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    color: #1e293b;
+}
+
+.return-checkbox {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    cursor: pointer;
+}
+
+.return-checkbox input {
+    width: 19px;
+    height: 19px;
+    accent-color: #2563eb;
+}
+
+.return-item-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 15px 0;
+    color: #64748b;
+    font-size: 12px;
+}
+
+.return-item-fields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 15px;
+    border-top: 1px solid #e2e8f0;
+    padding-top: 18px;
+}
+
+.return-item-fields[hidden] {
+    display: none;
+}
+
+.return-item-fields .full-width {
+    grid-column: 1 / -1;
+}
+
+.return-section input:not([type="checkbox"]),
+.return-section select,
+.return-section textarea {
+    width: 100%;
+    box-sizing: border-box;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    padding: 12px;
+    font-family: inherit;
+    font-size: 14px;
+    background: #ffffff;
+    color: #1e293b;
+}
+
+.return-section textarea {
+    resize: vertical;
+}
+
+.return-section input:focus,
+.return-section select:focus,
+.return-section textarea:focus {
+    border-color: #2563eb;
+    outline: 2px solid #dbeafe;
+}
+
+.condition-message {
+    background: #f0fdf4;
+    color: #166534;
+    padding: 12px;
+    border-radius: 6px;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.condition-message.condition-warning {
+    background: #fff7ed;
+    color: #9a3412;
+}
+
+.return-item-refund {
+    display: flex;
+    justify-content: space-between;
+    background: #f8fafc;
+    padding: 14px;
+    border-radius: 6px;
+    font-size: 14px;
+}
+
+.item-refund-value {
+    color: #15803d;
+}
+
+
+/* =========================================
+   REFUND SUMMARY
+========================================= */
+
+.refund-summary {
+    position: sticky;
+    top: 20px;
+}
+
+.refund-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 0;
+    color: #475569;
+    border-bottom: 1px solid #e2e8f0;
+    font-size: 14px;
+}
+
+.refund-total {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    background: #f0fdf4;
+    color: #166534;
+    padding: 18px;
+    border-radius: 8px;
+    margin: 18px 0;
+    font-weight: 700;
+}
+
+.refund-total strong {
+    font-size: 26px;
+}
+
+.refund-note {
+    font-size: 12px;
+    line-height: 1.6;
+    color: #64748b;
+    margin: 18px 0;
+}
+
+.return-submit,
+.return-cancel {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    text-align: center;
+    margin-top: 12px;
+}
+
+.return-submit:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+
+/* =========================================
+   RESPONSIVE DESIGN
+========================================= */
+
+@media (max-width: 1200px) {
+
+    .return-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .return-process-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .refund-summary {
+        position: static;
+    }
+
+}
+
+@media (max-width: 700px) {
+
+    .return-stats,
+    .return-info-grid,
+    .return-item-fields {
+        grid-template-columns: 1fr;
+    }
+
+    .return-search-form {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .return-section {
+        padding: 16px;
+    }
+
+    .return-section-heading {
+        flex-wrap: wrap;
+    }
+
+}
+
+/* =========================================
+   RETURN ACTION BUTTONS
+========================================= */
+
+.return-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.return-details-summary {
+    max-width: 550px;
+    margin-left: auto;
+}
+
+.return-item-card h3 {
+    color: #1e293b;
+    margin: 0 0 15px;
+    font-size: 17px;
+}
+
+
+/* =========================================
+   REFUND RECEIPT
+========================================= */
+
+.refund-receipt {
+    width: 100%;
+    max-width: 460px;
+    box-sizing: border-box;
+    margin: 30px auto;
+    padding: 30px;
+    background: #ffffff;
+    color: #111111;
+    border: 1px solid #d1d5db;
+    border-radius: 6px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.07);
+    font-family: Arial, sans-serif;
+}
+
+.refund-receipt-header {
+    text-align: center;
+}
+
+.refund-receipt-header h1 {
+    font-size: 27px;
+    margin: 0 0 6px;
+    letter-spacing: 1px;
+}
+
+.refund-receipt-header p {
+    font-size: 13px;
+    margin: 0 0 18px;
+}
+
+.refund-receipt-header h2 {
+    font-size: 18px;
+    margin: 0;
+}
+
+.receipt-divider {
+    border-top: 1px dashed #777777;
+    margin: 18px 0;
+}
+
+.receipt-information p {
+    font-size: 12px;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+    margin: 8px 0;
+}
+
+.refund-receipt-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+
+.refund-receipt-table th {
+    text-align: left;
+    padding: 8px 0;
+    border-bottom: 1px solid #cccccc;
+}
+
+.refund-receipt-table td {
+    padding: 14px 0;
+    vertical-align: top;
+}
+
+.refund-receipt-table th:last-child,
+.refund-receipt-table td:last-child {
+    text-align: right;
+    white-space: nowrap;
+}
+
+.refund-receipt-table small {
+    display: block;
+    font-size: 11px;
+    color: #555555;
+    margin-top: 5px;
+}
+
+.receipt-total-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 15px;
+    font-size: 13px;
+    margin: 12px 0;
+}
+
+.receipt-grand-total {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    font-size: 18px;
+    margin: 18px 0;
+}
+
+.receipt-demo-note {
+    font-size: 11px;
+    line-height: 1.5;
+}
+
+.refund-receipt-footer {
+    text-align: center;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.refund-receipt-footer p {
+    font-size: 11px;
+    margin: 8px 0 0;
+}
+
+
+/* =========================================
+   PRINT STYLING
+========================================= */
+
+@media print {
+
+    @page {
+        margin: 10mm;
+    }
+
+    html,
+    body {
+        background: #ffffff !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        height: auto !important;
+        overflow: visible !important;
+    }
+
+    .sidebar,
+    .topbar,
+    .no-print {
+        display: none !important;
+    }
+
+    .app-layout,
+    .main-area,
+    .page-content {
+        display: block !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        width: 100% !important;
+        height: auto !important;
+        overflow: visible !important;
+        background: #ffffff !important;
+    }
+
+    .refund-receipt {
+        margin: 0 auto !important;
+        padding: 15px !important;
+        border: none !important;
+        box-shadow: none !important;
+        border-radius: 0 !important;
+        color: #000000 !important;
+        background: #ffffff !important;
+    }
+
+    .refund-receipt-table tr {
+        break-inside: avoid;
+    }
+
+    .receipt-grand-total {
+        break-inside: avoid;
+    }
+
+}
+
+/* =========================================
+   CUSTOMER LOYALTY RETURN INTERFACE
+========================================= */
+
+.return-customer-section {
+    background: #ffffff;
+}
+
+.return-customer-profile,
+.return-guest-profile {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 18px;
+    padding: 20px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+}
+
+.return-customer-avatar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 58px;
+    height: 58px;
+    flex-shrink: 0;
+    background: #dcfce7;
+    color: #166534;
+    border-radius: 50%;
+    font-size: 24px;
+    font-weight: 700;
+}
+
+.return-customer-avatar.guest {
+    background: #e2e8f0;
+    color: #475569;
+}
+
+.return-customer-details {
+    flex: 1;
+    min-width: 0;
+}
+
+.return-customer-details h3 {
+    margin: 0 0 7px;
+    font-size: 19px;
+    color: #1e293b;
+}
+
+.return-customer-details p {
+    margin: 0 0 8px;
+    font-size: 13px;
+    color: #64748b;
+    line-height: 1.5;
+}
+
+.return-membership-id {
+    overflow-wrap: anywhere;
+    font-size: 12px !important;
+}
+
+.return-member-badge,
+.return-guest-badge {
+    display: inline-block;
+    width: fit-content;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.return-member-badge {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.return-guest-badge {
+    background: #e2e8f0;
+    color: #475569;
+}
+
+.return-customer-balance {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    text-align: right;
+    padding: 15px 20px;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 9px;
+}
+
+.return-customer-balance span {
+    color: #64748b;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.return-customer-balance strong {
+    font-size: 26px;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+
+/* =========================================
+   LOYALTY POINT COLOURS
+========================================= */
+
+.return-positive-points {
+    color: #15803d !important;
+}
+
+.return-negative-points {
+    color: #b91c1c !important;
+}
+
+.return-discount-text {
+    color: #b45309 !important;
+}
+
+
+/* =========================================
+   ORIGINAL LOYALTY STATISTICS
+========================================= */
+
+.return-loyalty-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+    margin-top: 20px;
+}
+
+.return-loyalty-stat {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 18px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 9px;
+    min-width: 0;
+}
+
+.return-loyalty-stat span {
+    color: #64748b;
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.5;
+}
+
+.return-loyalty-stat strong {
+    color: #1e293b;
+    font-size: 22px;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+.return-previous-loyalty {
+    margin-top: 24px;
+    padding-top: 20px;
+    border-top: 1px solid #e2e8f0;
+}
+
+.return-previous-loyalty h3 {
+    color: #1e293b;
+    font-size: 16px;
+    margin: 0 0 15px;
+}
+
+.return-previous-loyalty .return-loyalty-grid {
+    margin-top: 0;
+}
+
+.return-customer-links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    margin-top: 20px;
+}
+
+.return-customer-section .return-warning {
+    margin-top: 16px;
+    margin-bottom: 0;
+}
+
+
+/* =========================================
+   PRODUCT SELECTION IMPROVEMENTS
+========================================= */
+
+.return-selection-note {
+    font-size: 13px;
+    color: #64748b;
+    margin: 0 0 20px;
+    line-height: 1.6;
+}
+
+.return-item-card {
+    transition:
+        border-color 0.2s ease,
+        background-color 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+.return-item-card.return-item-selected {
+    border-color: #16a34a;
+    background: #fcfffd;
+    box-shadow: 0 0 0 1px rgba(22, 163, 74, 0.08);
+}
+
+.return-checkbox input {
+    accent-color: #059669;
+    flex-shrink: 0;
+}
+
+.return-checkbox input:disabled {
+    cursor: not-allowed;
+}
+
+.return-item-card.unavailable .return-checkbox {
+    cursor: not-allowed;
+}
+
+.return-item-card.unavailable .return-item-heading {
+    color: #64748b;
+}
+
+.return-item-card .return-warning {
+    margin-top: 12px;
+    margin-bottom: 0;
+}
+
+.return-item-discount-info {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 10px 12px;
+    margin: 12px 0;
+    background: #fffbeb;
+    color: #92400e;
+    border: 1px solid #fde68a;
+    border-radius: 6px;
+    font-size: 12px;
+}
+
+.return-item-discount-info strong {
+    font-weight: 700;
+}
+
+
+/* =========================================
+   INDIVIDUAL PRODUCT REFUND BREAKDOWN
+========================================= */
+
+.return-item-breakdown {
+    padding: 12px 16px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+}
+
+.return-item-breakdown-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid #e2e8f0;
+    color: #475569;
+    font-size: 13px;
+}
+
+.return-item-breakdown-row:last-child {
+    border-bottom: none;
+}
+
+.return-item-breakdown-row strong {
+    color: #1e293b;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+
+.item-discount-value {
+    color: #b45309 !important;
+}
+
+.return-item-refund {
+    background: #f0fdf4;
+    border: 1px solid #bbf7d0;
+    color: #166534;
+    align-items: center;
+    gap: 12px;
+    font-weight: 600;
+}
+
+.item-refund-value {
+    color: #15803d;
+    font-size: 17px;
+    white-space: nowrap;
+}
+
+
+/* =========================================
+   UPDATED REFUND SUMMARY
+========================================= */
+
+.refund-summary {
+    position: static;
+    min-width: 0;
+}
+
+.refund-row span {
+    flex: 1;
+    line-height: 1.5;
+}
+
+.refund-row strong {
+    flex-shrink: 0;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+
+.refund-total {
+    border: 1px solid #bbf7d0;
+}
+
+.refund-total strong {
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+    text-align: right;
+}
+
+#refundDiscount {
+    color: #b45309;
+}
+
+.return-guest-note {
+    padding: 14px;
+    margin: 18px 0;
+    background: #f1f5f9;
+    color: #475569;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+
+/* =========================================
+   LOYALTY ADJUSTMENT SUMMARY
+========================================= */
+
+.return-loyalty-summary {
+    margin-top: 24px;
+    padding: 18px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+}
+
+.return-loyalty-summary h3 {
+    color: #1e293b;
+    font-size: 17px;
+    margin: 0 0 10px;
+}
+
+.return-loyalty-summary .return-loyalty-description {
+    color: #64748b;
+    font-size: 12px;
+    line-height: 1.6;
+    margin: 0 0 12px;
+}
+
+.return-loyalty-summary .refund-row {
+    font-size: 13px;
+    padding: 12px 0;
+}
+
+.return-loyalty-balance {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 18px;
+    margin-top: 18px;
+    background: #ffffff;
+    border: 1px solid #bbf7d0;
+    border-radius: 8px;
+}
+
+.return-loyalty-balance span {
+    color: #475569;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.5;
+}
+
+.return-loyalty-balance strong {
+    font-size: 28px;
+    font-weight: 700;
+    color: #15803d;
+    overflow-wrap: anywhere;
+    font-variant-numeric: tabular-nums;
+}
+
+.return-loyalty-balance strong.return-negative-points {
+    color: #b91c1c !important;
+}
+
+.return-loyalty-summary .return-warning {
+    margin: 15px 0 0;
+    font-size: 12px;
+}
+
+.return-loyalty-summary .return-loyalty-note {
+    color: #64748b;
+    font-size: 12px;
+    line-height: 1.6;
+    margin: 15px 0 0;
+}
+
+
+/* =========================================
+   RETURN VALIDATION AND BUTTONS
+========================================= */
+
+#returnValidationMessage {
+    margin: 18px 0 0;
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
+
+.return-submit {
+    min-height: 44px;
+    font-weight: 600;
+    transition:
+        background-color 0.2s ease,
+        opacity 0.2s ease;
+}
+
+.return-submit:not(:disabled):hover {
+    background: #047857;
+}
+
+.return-submit:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.return-cancel {
+    min-height: 44px;
+}
+
+#returnForm[aria-busy="true"] .return-submit {
+    cursor: wait;
+}
+
+
+/* =========================================
+   HIDDEN ELEMENTS
+========================================= */
+
+#returnForm [hidden] {
+    display: none !important;
+}
+
+.return-item-fields[hidden],
+#loyaltyNegativeBalanceWarning[hidden],
+#returnValidationMessage[hidden] {
+    display: none !important;
+}
+
+
+/* =========================================
+   KEYBOARD ACCESSIBILITY
+========================================= */
+
+.return-checkbox input:focus-visible,
+.return-submit:focus-visible,
+.return-cancel:focus-visible,
+.return-customer-links a:focus-visible {
+    outline: 3px solid #86efac;
+    outline-offset: 3px;
+}
+
+
+/* =========================================
+   RESPONSIVE CUSTOMER LOYALTY DESIGN
+========================================= */
+
+@media (max-width: 1200px) {
+
+    .return-loyalty-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .refund-summary {
+        position: static;
+    }
+
+}
+
+@media (max-width: 700px) {
+
+    .return-customer-profile,
+    .return-guest-profile {
+        align-items: flex-start;
+        gap: 12px;
+        padding: 15px;
+    }
+
+    .return-customer-avatar {
+        width: 46px;
+        height: 46px;
+        font-size: 19px;
+    }
+
+    .return-customer-details h3 {
+        font-size: 17px;
+    }
+
+    .return-customer-balance {
+        width: 100%;
+        box-sizing: border-box;
+        text-align: left;
+    }
+
+    .return-customer-balance strong {
+        font-size: 23px;
+    }
+
+    .return-loyalty-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+    }
+
+    .return-loyalty-stat {
+        padding: 14px;
+    }
+
+    .return-loyalty-stat span {
+        font-size: 12px;
+    }
+
+    .return-loyalty-stat strong {
+        font-size: 19px;
+    }
+
+    .return-customer-links {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .return-customer-links a {
+        text-align: center;
+    }
+
+    .return-item-card {
+        padding: 14px;
+    }
+
+    .return-item-heading {
+        gap: 10px;
+    }
+
+    .return-item-breakdown {
+        padding: 10px 12px;
+    }
+
+    .return-loyalty-summary {
+        padding: 14px;
+    }
+
+    .return-loyalty-balance strong {
+        font-size: 24px;
+    }
+
+    .refund-total strong {
+        font-size: 23px;
+    }
+
+}
+
+@media (max-width: 400px) {
+
+    .return-loyalty-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .return-item-heading {
+        align-items: flex-start;
+    }
+
+    .return-item-breakdown-row {
+        font-size: 12px;
+    }
+
+    .refund-row {
+        font-size: 12px;
+    }
+
+    .refund-total {
+        padding: 14px;
+    }
+
+    .refund-total strong {
+        font-size: 21px;
+    }
+
+}
+
+
+/* =========================================
+   REDUCED MOTION ACCESSIBILITY
+========================================= */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .return-item-card,
+    .return-submit {
+        transition: none;
+    }
+
+}
+
+/* =========================================
+   REFUND RECEIPT CUSTOMER INFORMATION
+========================================= */
+
+.refund-receipt-customer,
+.refund-receipt-loyalty {
+    margin: 12px 0;
+    font-size: 13px;
+}
+
+.refund-receipt-customer h3,
+.refund-receipt-loyalty h3 {
+    margin: 0 0 14px;
+    font-size: 14px;
+    font-weight: 700;
+    text-align: center;
+    color: #1e293b;
+    letter-spacing: 0.5px;
+}
+
+.refund-receipt-customer p {
+    margin: 7px 0;
+    line-height: 1.6;
+}
+
+.refund-receipt-membership,
+.refund-receipt .receipt-information p {
+    overflow-wrap: anywhere;
+    word-break: break-word;
+}
+
+.refund-receipt-discount {
+    color: #b45309 !important;
+    font-weight: 600;
+}
+
+.refund-receipt-table td small {
+    display: block;
+    margin-top: 4px;
+    line-height: 1.5;
+}
+
+
+/* =========================================
+   REFUND RECEIPT LOYALTY ADJUSTMENTS
+========================================= */
+
+.refund-receipt-loyalty .receipt-total-row {
+    gap: 12px;
+    margin: 9px 0;
+    font-size: 13px;
+}
+
+.refund-receipt-loyalty .receipt-total-row strong {
+    text-align: right;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+
+.refund-receipt-points-balance {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    padding: 15px;
+    margin-top: 15px;
+    background: #f0fdf4;
+    border: 1px solid #bbf7d0;
+    border-radius: 8px;
+    text-align: center;
+}
+
+.refund-receipt-points-balance span {
+    font-size: 12px;
+    font-weight: 600;
+    color: #475569;
+}
+
+.refund-receipt-points-balance strong {
+    font-size: 24px;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+.refund-receipt-note {
+    margin: 12px 0 0;
+    color: #64748b;
+    font-size: 11px;
+    line-height: 1.6;
+}
+
+.refund-receipt-warning {
+    margin: 12px 0 0;
+    padding: 10px;
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    border-radius: 6px;
+    color: #991b1b;
+    font-size: 11px;
+    line-height: 1.6;
+}
+
+.refund-receipt .receipt-total-row {
+    gap: 12px;
+}
+
+.refund-receipt .receipt-total-row strong {
+    flex-shrink: 0;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+
+
+/* =========================================
+   REFUND RECEIPT PRINT STYLING
+========================================= */
+
+@media print {
+
+    .refund-receipt-customer,
+    .refund-receipt-loyalty,
+    .refund-receipt-customer h3,
+    .refund-receipt-loyalty h3,
+    .refund-receipt-note,
+    .refund-receipt-warning,
+    .refund-receipt-discount,
+    .refund-receipt .return-positive-points,
+    .refund-receipt .return-negative-points,
+    .refund-receipt-points-balance span,
+    .refund-receipt-points-balance strong {
+        color: #000000 !important;
+    }
+
+    .refund-receipt-points-balance,
+    .refund-receipt-warning {
+        background: #ffffff !important;
+        border: 1px solid #000000 !important;
+        box-shadow: none !important;
+    }
+
+    .refund-receipt-points-balance {
+        break-inside: avoid;
+        page-break-inside: avoid;
+    }
+
+    .refund-receipt-table tr,
+    .refund-receipt .receipt-total-row,
+    .refund-receipt-grand-total {
+        break-inside: avoid;
+        page-break-inside: avoid;
+    }
+
+    .refund-receipt-customer h3,
+    .refund-receipt-loyalty h3 {
+        break-after: avoid;
+        page-break-after: avoid;
+    }
+
+}
+
+/* =========================================
+   RETURN DETAILS PAGE
+========================================= */
+
+.return-reference {
+    overflow-wrap: anywhere;
+    word-break: break-word;
+}
+
+.return-detail-note {
+    color: #64748b;
+    font-size: 13px;
+    line-height: 1.7;
+    margin: 16px 0 0;
+}
+
+
+/* =========================================
+   RETURN OVERVIEW STATISTICS
+========================================= */
+
+.return-detail-stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.return-detail-stat {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 20px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    min-width: 0;
+}
+
+.return-detail-stat span {
+    font-size: 13px;
+    font-weight: 500;
+    color: #64748b;
+}
+
+.return-detail-stat strong {
+    font-size: 29px;
+    font-weight: 700;
+    color: #1e293b;
+    overflow-wrap: anywhere;
+    font-variant-numeric: tabular-nums;
+}
+
+.return-detail-stat small {
+    color: #64748b;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+
+/* =========================================
+   RETURNED PRODUCTS TABLE
+========================================= */
+
+.return-detail-products-table {
+    min-width: 1200px;
+}
+
+.return-table-wrapper {
+    max-width: 100%;
+    overflow-x: auto;
+}
+
+.return-money-cell {
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+
+.return-detail-products-table td {
+    vertical-align: middle;
+}
+
+
+/* =========================================
+   PRODUCT CONDITION LABELS
+========================================= */
+
+.return-condition-badge {
+    display: inline-block;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: capitalize;
+    white-space: nowrap;
+}
+
+.return-condition-badge.sellable {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.return-condition-badge.damaged {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+.return-condition-badge.expired {
+    background: #ffedd5;
+    color: #9a3412;
+}
+
+
+/* =========================================
+   RETURN REASON AND BATCH INFORMATION
+========================================= */
+
+.return-detail-batch-card {
+    margin-bottom: 20px;
+    padding: 22px;
+}
+
+.return-detail-batch-card:last-child {
+    margin-bottom: 0;
+}
+
+.return-detail-batch-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-bottom: 18px;
+}
+
+.return-detail-batch-heading h3 {
+    color: #1e293b;
+    font-size: 18px;
+    margin: 0 0 6px;
+}
+
+.return-detail-batch-heading div > span {
+    color: #64748b;
+    font-size: 12px;
+}
+
+.return-reason-box {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 15px;
+    margin-bottom: 18px;
+}
+
+.return-reason-box strong {
+    color: #334155;
+    font-size: 13px;
+}
+
+.return-reason-box p {
+    color: #475569;
+    font-size: 14px;
+    line-height: 1.6;
+    margin: 8px 0 0;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.return-batch-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+    margin-bottom: 20px;
+}
+
+.return-batch-stats > div {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 14px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+}
+
+.return-batch-stats span {
+    color: #64748b;
+    font-size: 12px;
+}
+
+.return-batch-stats strong {
+    color: #1e293b;
+    font-size: 22px;
+    font-weight: 700;
+}
+
+
+/* =========================================
+   INVENTORY RESTORATION MESSAGES
+========================================= */
+
+.return-restoration-success,
+.return-restoration-warning {
+    padding: 13px 16px;
+    margin-top: 16px;
+    border-radius: 7px;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.return-restoration-success {
+    background: #f0fdf4;
+    border: 1px solid #bbf7d0;
+    color: #166534;
+}
+
+.return-restoration-warning {
+    background: #fffbeb;
+    border: 1px solid #fde68a;
+    color: #92400e;
+}
+
+
+/* =========================================
+   REFUND AND LOYALTY SUMMARY LAYOUT
+========================================= */
+
+.return-detail-summary-layout {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 22px;
+    align-items: start;
+    margin-bottom: 24px;
+}
+
+.return-detail-summary-layout .return-section {
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+    box-sizing: border-box;
+    margin: 0;
+}
+
+.return-detail-summary-layout .refund-row {
+    padding: 15px 0;
+    gap: 14px;
+}
+
+.return-detail-summary-layout .refund-total {
+    margin: 18px 0;
+}
+
+.return-detail-summary-layout .refund-total strong {
+    font-size: 28px;
+}
+
+.return-loyalty-processed {
+    padding: 12px 15px;
+    background: #f0fdf4;
+    border: 1px solid #bbf7d0;
+    border-radius: 7px;
+    color: #166534;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 12px;
+}
+
+.return-details-loyalty .return-loyalty-balance {
+    margin-top: 20px;
+}
+
+.return-details-loyalty .return-loyalty-balance strong {
+    font-size: 30px;
+}
+
+
+/* =========================================
+   GUEST CUSTOMER LOYALTY INFORMATION
+========================================= */
+
+.return-guest-loyalty-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    padding: 30px 20px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    text-align: center;
+}
+
+.return-guest-loyalty-box h3 {
+    margin: 0;
+    font-size: 18px;
+    color: #334155;
+}
+
+.return-guest-loyalty-box p {
+    max-width: 350px;
+    margin: 0;
+    color: #64748b;
+    font-size: 13px;
+    line-height: 1.8;
+}
+
+
+/* =========================================
+   BOTTOM PAGE ACTIONS
+========================================= */
+
+.return-detail-bottom-actions {
+    display: flex;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 10px 0 24px;
+}
+
+
+/* =========================================
+   RESPONSIVE RETURN DETAILS
+========================================= */
+
+@media (max-width: 1200px) {
+
+    .return-detail-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+}
+
+@media (max-width: 1000px) {
+
+    .return-detail-summary-layout {
+        grid-template-columns: 1fr;
+    }
+
+}
+
+@media (max-width: 700px) {
+
+    .return-detail-stats {
+        gap: 12px;
+    }
+
+    .return-detail-stat {
+        padding: 15px;
+    }
+
+    .return-detail-stat strong {
+        font-size: 24px;
+    }
+
+    .return-detail-batch-card {
+        padding: 15px;
+    }
+
+    .return-batch-stats {
+        grid-template-columns: 1fr;
+        gap: 10px;
+    }
+
+    .return-detail-summary-layout {
+        gap: 16px;
+    }
+
+    .return-detail-summary-layout .refund-total strong {
+        font-size: 24px;
+    }
+
+    .return-detail-bottom-actions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .return-detail-bottom-actions a {
+        text-align: center;
+    }
+
+}
+
+@media (max-width: 400px) {
+
+    .return-detail-stats {
+        grid-template-columns: 1fr;
+    }
+
+}
+
+/* =========================================
+   RETURN HISTORY - GENERAL INFORMATION
+========================================= */
+
+.return-history-note {
+    color: #64748b;
+    font-size: 13px;
+    line-height: 1.7;
+    margin: 14px 0 18px;
+}
+
+.return-history-loyalty-section {
+    margin-top: 22px;
+}
+
+
+/* =========================================
+   CUSTOMER AND LOYALTY STATISTICS
+========================================= */
+
+.return-history-loyalty-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+    margin-top: 20px;
+}
+
+.return-history-loyalty-card {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 22px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    min-width: 0;
+}
+
+.return-history-loyalty-card span {
+    font-size: 13px;
+    font-weight: 600;
+    color: #475569;
+    line-height: 1.5;
+}
+
+.return-history-loyalty-card strong {
+    font-size: 29px;
+    font-weight: 700;
+    color: #1e293b;
+    overflow-wrap: anywhere;
+    font-variant-numeric: tabular-nums;
+}
+
+.return-history-loyalty-card small {
+    color: #64748b;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+
+/* =========================================
+   DISCOUNT AND LOYALTY POINT COLORS
+========================================= */
+
+.return-history-discount {
+    color: #b45309 !important;
+    font-weight: 600;
+}
+
+.return-positive-points {
+    color: #15803d !important;
+}
+
+.return-negative-points {
+    color: #b91c1c !important;
+}
+
+.return-history-no-points {
+    color: #94a3b8;
+}
+
+.return-history-unconfirmed {
+    display: inline-block;
+    padding: 5px 9px;
+    border-radius: 5px;
+    background: #fef3c7;
+    color: #92400e;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.return-history-warning {
+    margin-top: 18px;
+    padding: 14px 16px;
+    background: #fffbeb;
+    border: 1px solid #fde68a;
+    border-radius: 8px;
+    color: #92400e;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+
+/* =========================================
+   RETURN HISTORY TABLE
+========================================= */
+
+.return-history-table {
+    min-width: 1900px;
+}
+
+.return-history-table th {
+    white-space: nowrap;
+}
+
+.return-history-table td {
+    vertical-align: middle;
+    font-size: 13px;
+}
+
+.return-history-table .return-reference {
+    min-width: 170px;
+    max-width: 210px;
+    font-size: 12px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+}
+
+.return-history-table .return-money-cell {
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+
+.return-history-points-cell {
+    text-align: center;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+
+.return-history-date {
+    min-width: 140px;
+    line-height: 1.6;
+    color: #475569;
+}
+
+
+/* =========================================
+   CUSTOMER INFORMATION
+========================================= */
+
+.return-history-customer-cell {
+    min-width: 190px;
+    max-width: 240px;
+}
+
+.return-history-customer-cell > strong {
+    display: block;
+    margin-bottom: 7px;
+    font-size: 13px;
+    color: #1e293b;
+}
+
+.return-history-membership {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 11px;
+    line-height: 1.6;
+    color: #64748b;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+}
+
+.return-history-member-badge,
+.return-history-guest-badge {
+    display: inline-block;
+    padding: 5px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.return-history-member-badge {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.return-history-guest-badge {
+    background: #f1f5f9;
+    color: #475569;
+}
+
+
+/* =========================================
+   RETURNED PRODUCT INFORMATION
+========================================= */
+
+.return-history-products {
+    min-width: 180px;
+}
+
+.return-history-products > div {
+    margin-bottom: 10px;
+}
+
+.return-history-products > div:last-child {
+    margin-bottom: 0;
+}
+
+.return-history-products strong {
+    display: block;
+    font-size: 13px;
+    color: #334155;
+    line-height: 1.5;
+}
+
+.return-history-products small {
+    display: block;
+    margin-top: 4px;
+    font-size: 11px;
+    color: #64748b;
+}
+
+
+/* =========================================
+   SEARCH RESULTS
+========================================= */
+
+.return-history-search-result {
+    margin-top: 16px;
+    padding: 13px 16px;
+    background: #f0fdf4;
+    border: 1px solid #bbf7d0;
+    border-radius: 7px;
+    color: #166534;
+    font-size: 13px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+.return-search-form .form-group {
+    flex: 1;
+    min-width: 0;
+}
+
+
+/* =========================================
+   RETURN HISTORY ACTIONS
+========================================= */
+
+.return-history-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: nowrap;
+    gap: 12px;
+    white-space: nowrap;
+}
+
+.return-history-actions .return-link {
+    margin: 0;
+}
+
+.return-empty h3 {
+    margin-bottom: 10px;
+    color: #334155;
+}
+
+.return-empty p {
+    margin-bottom: 20px;
+    color: #64748b;
+}
+
+
+/* =========================================
+   RESPONSIVE RETURN HISTORY
+========================================= */
+
+@media (max-width: 1200px) {
+
+    .return-history-loyalty-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+}
+
+@media (max-width: 700px) {
+
+    .return-history-loyalty-stats {
+        gap: 12px;
+    }
+
+    .return-history-loyalty-card {
+        padding: 16px;
+    }
+
+    .return-history-loyalty-card strong {
+        font-size: 24px;
+    }
+
+    .return-history-loyalty-card span {
+        font-size: 12px;
+    }
+
+    .return-history-loyalty-card small {
+        font-size: 11px;
+    }
+
+}
+
+@media (max-width: 450px) {
+
+    .return-history-loyalty-stats {
+        grid-template-columns: 1fr;
+    }
+
+}
+
+/* ==========================================
+   RETURN DASHBOARD - ADDITIONAL STATISTICS
+========================================== */
+
+.return-dashboard-extra-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+    margin: 18px 0 24px;
+}
+
+.return-dashboard-extra-card {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 20px;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    min-width: 0;
+}
+
+.return-dashboard-extra-card span {
+    font-size: 13px;
+    font-weight: 600;
+    color: #475569;
+}
+
+.return-dashboard-extra-card strong {
+    font-size: 27px;
+    font-weight: 700;
+    color: #1e293b;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+}
+
+.return-dashboard-extra-card small {
+    color: #64748b;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+
+/* ==========================================
+   ORIGINAL SALE SEARCH HELP
+========================================== */
+
+.return-dashboard-search-help {
+    margin-top: 20px;
+    padding: 16px 18px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+}
+
+.return-dashboard-search-help strong {
+    font-size: 13px;
+    color: #334155;
+}
+
+.return-dashboard-search-help p {
+    font-size: 13px;
+    color: #64748b;
+    margin: 7px 0 10px;
+    line-height: 1.6;
+}
+
+
+/* ==========================================
+   LOYALTY OVERVIEW LINKS
+========================================== */
+
+.return-history-loyalty-card .return-link {
+    display: inline-block;
+    margin-top: auto;
+    padding-top: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #047857;
+    text-decoration: none;
+}
+
+.return-history-loyalty-card .return-link:hover {
+    text-decoration: underline;
+}
+
+
+/* ==========================================
+   RETURN PROCESSING GUIDELINES
+========================================== */
+
+.return-dashboard-guidelines {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+    margin-top: 20px;
+}
+
+.return-dashboard-guide {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 18px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 9px;
+}
+
+.return-guide-number {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 34px;
+    height: 34px;
+    background: #dcfce7;
+    color: #166534;
+    border-radius: 50%;
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.return-dashboard-guide h3 {
+    font-size: 14px;
+    font-weight: 600;
+    color: #1e293b;
+    margin: 0 0 8px;
+}
+
+.return-dashboard-guide p {
+    font-size: 13px;
+    color: #64748b;
+    line-height: 1.7;
+    margin: 0;
+}
+
+.return-dashboard-policy-note {
+    margin-top: 20px;
+    padding: 15px 18px;
+    background: #f0fdf4;
+    border: 1px solid #bbf7d0;
+    border-radius: 8px;
+    color: #166534;
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+
+/* ==========================================
+   RECENT RETURNS TABLE
+========================================== */
+
+.return-dashboard-table {
+    min-width: 1450px;
+}
+
+.return-dashboard-table th {
+    white-space: nowrap;
+}
+
+.return-dashboard-table td {
+    vertical-align: middle;
+    font-size: 13px;
+}
+
+.return-dashboard-table .return-reference {
+    min-width: 170px;
+    max-width: 210px;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.return-dashboard-table .return-money-cell {
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+
+.return-dashboard-table .return-history-date {
+    min-width: 140px;
+}
+
+
+/* ==========================================
+   RESPONSIVE DASHBOARD
+========================================== */
+
+@media (max-width: 1000px) {
+
+    .return-dashboard-extra-stats {
+        gap: 12px;
+    }
+
+    .return-dashboard-extra-card {
+        padding: 16px;
+    }
+
+    .return-dashboard-extra-card strong {
+        font-size: 23px;
+    }
+
+}
+
+@media (max-width: 700px) {
+
+    .return-dashboard-extra-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .return-dashboard-guidelines {
+        grid-template-columns: 1fr;
+    }
+
+}
+
+@media (max-width: 450px) {
+
+    .return-dashboard-extra-stats {
+        grid-template-columns: 1fr;
+    }
+
+    .return-dashboard-guide {
+        padding: 14px;
+    }
+
+}

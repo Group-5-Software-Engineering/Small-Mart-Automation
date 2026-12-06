@@ -1,0 +1,1246 @@
+<%
+    const sales = overview.sales;
+    const returns = overview.returns;
+    const inventory = overview.inventory;
+    const purchases = overview.purchases;
+    const suppliers = overview.suppliers;
+    const customers = overview.customers;
+    const loyalty = overview.loyalty;
+
+
+    // Preserve reporting filters in navigation links.
+
+    const dashboardQuery = new URLSearchParams({
+        period: period
+    });
+
+    if (period === "custom") {
+        dashboardQuery.set("startDate", startDate);
+        dashboardQuery.set("endDate", endDate);
+    }
+
+    const queryString = dashboardQuery.toString();
+
+
+    // Main dashboard KPI cards.
+
+    const kpis = [
+
+        {
+            label: "Gross Sales",
+            value: formatCurrency(sales.grossSales),
+            description: "Before discounts and tax",
+            icon: "GS",
+            theme: "green"
+        },
+
+        {
+            label: "Net Sales",
+            value: formatCurrency(sales.netSales),
+            description: "After discounts and pre-tax refunds",
+            icon: "NS",
+            theme: "green"
+        },
+
+        {
+            label: "Total Refunds",
+            value: formatCurrency(returns.totalRefunds),
+            description: "Including refunded tax",
+            icon: "RF",
+            theme: "red"
+        },
+
+        {
+            label: "Sales Transactions",
+            value: sales.totalTransactions,
+            description: "Recorded sales in selected period",
+            icon: "ST",
+            theme: "blue"
+        },
+
+        {
+            label: "Inventory Retail Value",
+            value: formatCurrency(inventory.inventoryRetailValue),
+            description: "Current active inventory at selling prices",
+            icon: "IV",
+            theme: "purple"
+        },
+
+        {
+            label: "Stock Units",
+            value: inventory.totalStock,
+            description: "Current active inventory",
+            icon: "SU",
+            theme: "blue"
+        },
+
+        {
+            label: "Completed Purchase Cost",
+            value: formatCurrency(purchases.completedPurchaseCost),
+            description: "Fully received orders in selected cohort",
+            icon: "PC",
+            theme: "orange"
+        },
+
+        {
+            label: "Registered Customers",
+            value: customers.totalCustomers,
+            description: "Current customer directory",
+            icon: "CU",
+            theme: "green"
+        }
+
+    ];
+
+
+    // Chart data generated from the report service.
+
+    const chartData = {
+
+        financial: {
+
+            labels: [
+                "Gross Sales",
+                "Net Sales",
+                "Refunds",
+                "Purchase Cost"
+            ],
+
+            values: [
+                sales.grossSales,
+                sales.netSales,
+                returns.totalRefunds,
+                purchases.completedPurchaseCost
+            ]
+
+        },
+
+        salesTrend: {
+
+            labels: salesReport.salesTrend.data.map(
+                row => row.label
+            ),
+
+            sales: salesReport.salesTrend.data.map(
+                row => row.totalSalesAmount
+            ),
+
+            refunds: salesReport.salesTrend.data.map(
+                row => row.totalRefunds
+            ),
+
+            net: salesReport.salesTrend.data.map(
+                row => row.netTransactionAmount
+            )
+
+        },
+
+        inventory: {
+
+            labels: inventoryReport.categories.map(
+                row => row.category
+            ),
+
+            values: inventoryReport.categories.map(
+                row => row.totalStock
+            )
+
+        },
+
+        paymentMethods: {
+
+            labels: salesReport.paymentMethods.map(
+                row => row.label
+            ),
+
+            values: salesReport.paymentMethods.map(
+                row => row.salesAmount
+            )
+
+        },
+
+        loyalty: {
+
+            labels: [
+                "Earned",
+                "Redeemed",
+                "Reversed",
+                "Restored"
+            ],
+
+            values: [
+                loyalty.earnedPoints,
+                loyalty.redeemedPoints,
+                loyalty.reversedPoints,
+                loyalty.restoredPoints
+            ]
+
+        }
+
+    };
+
+%>
+
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Reports &amp; Analytics | Small Mart</title>
+
+    <link rel="stylesheet"
+          href="/css/dashboard.css">
+
+    <link rel="stylesheet"
+          href="/css/products.css">
+
+    <link rel="stylesheet"
+          href="/css/reports.css">
+
+</head>
+
+<body>
+
+<div class="app-layout">
+
+    <%- include("../partials/sidebar") %>
+
+    <main class="main-area">
+
+        <%- include("../partials/header") %>
+
+        <div class="page-content reports-page">
+
+
+            <!-- Page Heading -->
+
+            <div class="report-page-heading">
+
+                <div>
+
+                    <h2>Business Overview</h2>
+
+                    <p>
+                        Monitor sales, inventory, procurement,
+                        customers and overall store performance.
+                    </p>
+
+                </div>
+
+                <div class="report-live-label">
+
+                    <span class="report-live-dot"></span>
+
+                    Database Report
+
+                </div>
+
+            </div>
+
+
+            <!-- Shared Navigation and Filters -->
+
+            <%- include("filters") %>
+
+
+            <!-- KPI Cards -->
+
+            <section class="report-kpi-grid">
+
+                <% kpis.forEach(kpi => { %>
+
+                    <article class="report-kpi-card">
+
+                        <div class="report-kpi-top">
+
+                            <span class="report-kpi-label">
+
+                                <%= kpi.label %>
+
+                            </span>
+
+                            <span class="report-kpi-icon <%= kpi.theme %>">
+
+                                <%= kpi.icon %>
+
+                            </span>
+
+                        </div>
+
+                        <strong class="report-kpi-value">
+
+                            <%= kpi.value %>
+
+                        </strong>
+
+                        <p class="report-kpi-description">
+
+                            <%= kpi.description %>
+
+                        </p>
+
+                    </article>
+
+                <% }); %>
+
+            </section>
+
+
+            <!-- Financial Summary -->
+
+            <section class="report-panel">
+
+                <div class="report-panel-heading">
+
+                    <div>
+
+                        <h3>Financial Summary</h3>
+
+                        <p>
+                            Sales, discounts, refunds and tax reconciliation.
+                        </p>
+
+                    </div>
+
+                    <a href="/reports/sales?<%= queryString %>"
+                       class="report-text-link">
+
+                        View Sales Report
+
+                    </a>
+
+                </div>
+
+                <div class="report-financial-grid">
+
+                    <div class="report-financial-list">
+
+                        <div class="report-financial-row">
+
+                            <span>Gross Sales</span>
+
+                            <strong>
+                                <%= formatCurrency(sales.grossSales) %>
+                            </strong>
+
+                        </div>
+
+                        <div class="report-financial-row">
+
+                            <span>Loyalty Discounts</span>
+
+                            <strong class="report-negative">
+
+                                -<%= formatCurrency(sales.totalDiscounts) %>
+
+                            </strong>
+
+                        </div>
+
+                        <div class="report-financial-row">
+
+                            <span>Sales After Discounts</span>
+
+                            <strong>
+
+                                <%= formatCurrency(sales.salesAfterDiscounts) %>
+
+                            </strong>
+
+                        </div>
+
+                        <div class="report-financial-row">
+
+                            <span>Refunds Before Tax</span>
+
+                            <strong class="report-negative">
+
+                                -<%= formatCurrency(sales.refundSubtotal) %>
+
+                            </strong>
+
+                        </div>
+
+                        <div class="report-financial-row report-financial-total">
+
+                            <span>Net Sales Before Tax</span>
+
+                            <strong>
+
+                                <%= formatCurrency(sales.netSales) %>
+
+                            </strong>
+
+                        </div>
+
+                        <div class="report-financial-row">
+
+                            <span>Net Tax</span>
+
+                            <strong>
+
+                                <%= formatCurrency(sales.netTax) %>
+
+                            </strong>
+
+                        </div>
+
+                        <div class="report-financial-row report-financial-final">
+
+                            <span>Net Transaction Amount</span>
+
+                            <strong>
+
+                                <%= formatCurrency(sales.netTransactionAmount) %>
+
+                            </strong>
+
+                        </div>
+
+                    </div>
+
+                    <div class="report-chart-container">
+
+                        <canvas id="financialChart"
+                                role="img"
+                                aria-label="Financial overview chart">
+                        </canvas>
+
+                    </div>
+
+                </div>
+
+                <p class="report-note">
+
+                    Net sales exclude tax. Purchase costs and sales
+                    figures are not a calculation of business profit.
+
+                </p>
+
+            </section>
+
+
+            <!-- Sales Trend -->
+
+            <section class="report-panel">
+
+                <div class="report-panel-heading">
+
+                    <div>
+
+                        <h3>Sales Performance Trend</h3>
+
+                        <p>
+                            Sales, refunds and net transaction amounts
+                            over the selected reporting period.
+                        </p>
+
+                    </div>
+
+                </div>
+
+                <div class="report-chart-container report-chart-wide">
+
+                    <canvas id="salesTrendChart"
+                            role="img"
+                            aria-label="Sales performance trend">
+                    </canvas>
+
+                </div>
+
+            </section>
+
+
+            <!-- Inventory and Payment Charts -->
+
+            <div class="report-two-column">
+
+                <section class="report-panel">
+
+                    <div class="report-panel-heading">
+
+                        <div>
+
+                            <h3>Inventory by Category</h3>
+
+                            <p>Current active stock distribution.</p>
+
+                        </div>
+
+                    </div>
+
+                    <div class="report-chart-container">
+
+                        <canvas id="inventoryChart"
+                                role="img"
+                                aria-label="Inventory by category">
+                        </canvas>
+
+                    </div>
+
+                    <div class="report-chart-summary">
+
+                        <span>Total Stock Units</span>
+
+                        <strong><%= inventory.totalStock %></strong>
+
+                    </div>
+
+                </section>
+
+
+                <section class="report-panel">
+
+                    <div class="report-panel-heading">
+
+                        <div>
+
+                            <h3>Payment Methods</h3>
+
+                            <p>Original sales amounts including tax.</p>
+
+                        </div>
+
+                    </div>
+
+                    <div class="report-chart-container">
+
+                        <canvas id="paymentMethodsChart"
+                                role="img"
+                                aria-label="Payment method distribution">
+                        </canvas>
+
+                    </div>
+
+                    <div class="report-chart-summary">
+
+                        <span>Total Sales Payments</span>
+
+                        <strong>
+
+                            <%= formatCurrency(sales.totalSalesAmount) %>
+
+                        </strong>
+
+                    </div>
+
+                </section>
+
+            </div>
+
+
+            <!-- Operational Statistics -->
+
+            <div class="report-three-column">
+
+                <!-- Inventory Health -->
+
+                <section class="report-panel">
+
+                    <div class="report-panel-heading">
+
+                        <div>
+
+                            <h3>Inventory Health</h3>
+
+                            <p>Current inventory snapshot.</p>
+
+                        </div>
+
+                    </div>
+
+                    <div class="report-stat-list">
+
+                        <div>
+
+                            <span>Active Products</span>
+
+                            <strong><%= inventory.activeProducts %></strong>
+
+                        </div>
+
+                        <div>
+
+                            <span>Healthy Stock</span>
+
+                            <strong class="report-positive">
+
+                                <%= inventory.healthyStockProducts %>
+
+                            </strong>
+
+                        </div>
+
+                        <div>
+
+                            <span>Low Stock (Including Out of Stock)</span>
+
+                            <strong class="report-warning">
+
+                                <%= inventory.lowStockProducts %>
+
+                            </strong>
+
+                        </div>
+
+                        <div>
+
+                            <span>Out of Stock</span>
+
+                            <strong class="report-negative">
+
+                                <%= inventory.outOfStockProducts %>
+
+                            </strong>
+
+                        </div>
+
+                        <div>
+
+                            <span>Expiring Soon Units</span>
+
+                            <strong class="report-warning">
+
+                                <%= inventoryReport.expiry.summary.expiringSoonUnits %>
+
+                            </strong>
+
+                        </div>
+
+                        <div>
+
+                            <span>Expired Units</span>
+
+                            <strong class="report-negative">
+
+                                <%= inventoryReport.expiry.summary.expiredUnits %>
+
+                            </strong>
+
+                        </div>
+
+                    </div>
+
+                    <a href="/reports/inventory?<%= queryString %>"
+                       class="report-button report-button-secondary report-full-width">
+
+                        View Inventory Report
+
+                    </a>
+
+                </section>
+
+
+                <!-- Return Statistics -->
+
+                <section class="report-panel">
+
+                    <div class="report-panel-heading">
+
+                        <div>
+
+                            <h3>Returns Overview</h3>
+
+                            <p>Returns during selected period.</p>
+
+                        </div>
+
+                    </div>
+
+                    <div class="report-stat-list">
+
+                        <div>
+
+                            <span>Return Transactions</span>
+
+                            <strong><%= returns.totalReturnTransactions %></strong>
+
+                        </div>
+
+                        <div>
+
+                            <span>Returned Units</span>
+
+                            <strong><%= returns.totalReturnedUnits %></strong>
+
+                        </div>
+
+                        <div>
+
+                            <span>Restocked Units</span>
+
+                            <strong class="report-positive">
+
+                                <%= returns.totalRestockedUnits %>
+
+                            </strong>
+
+                        </div>
+
+                        <div>
+
+                            <span>Non-Restocked Units</span>
+
+                            <strong class="report-negative">
+
+                                <%= returns.totalNonRestockedUnits %>
+
+                            </strong>
+
+                        </div>
+
+                        <div>
+
+                            <span>Restocking Rate</span>
+
+                            <strong><%= returns.restockingRate %>%</strong>
+
+                        </div>
+
+                        <div>
+
+                            <span>Average Refund</span>
+
+                            <strong>
+
+                                <%= formatCurrency(returns.averageRefund) %>
+
+                            </strong>
+
+                        </div>
+
+                    </div>
+
+                    <a href="/reports/returns?<%= queryString %>"
+                       class="report-button report-button-secondary report-full-width">
+
+                        View Returns Report
+
+                    </a>
+
+                </section>
+
+
+                <!-- Supplier and Purchase Statistics -->
+
+                <section class="report-panel">
+
+                    <div class="report-panel-heading">
+
+                        <div>
+
+                            <h3>Purchase Overview</h3>
+
+                            <p>Supplier and order performance.</p>
+
+                        </div>
+
+                    </div>
+
+                    <div class="report-stat-list">
+
+                        <div>
+
+                            <span>Active Suppliers (Current)</span>
+
+                            <strong><%= suppliers.activeSuppliers %></strong>
+
+                        </div>
+
+                        <div>
+
+                            <span>Total Purchase Orders</span>
+
+                            <strong><%= purchases.totalOrders %></strong>
+
+                        </div>
+
+                        <div>
+
+                            <span>Open Orders</span>
+
+                            <strong><%= purchases.openOrders %></strong>
+
+                        </div>
+
+                        <div>
+
+                            <span>Received Orders</span>
+
+                            <strong class="report-positive">
+
+                                <%= purchases.receivedOrders %>
+
+                            </strong>
+
+                        </div>
+
+                        <div>
+
+                            <span>Overdue Orders</span>
+
+                            <strong class="report-negative">
+
+                                <%= purchases.overdueOrders %>
+
+                            </strong>
+
+                        </div>
+
+                        <div>
+
+                            <span>Fulfillment Rate</span>
+
+                            <strong><%= purchases.fulfillmentRate %>%</strong>
+
+                        </div>
+
+                    </div>
+
+                    <a href="/reports/purchases?<%= queryString %>"
+                       class="report-button report-button-secondary report-full-width">
+
+                        View Purchase Report
+
+                    </a>
+
+                </section>
+
+            </div>
+
+
+            <!-- Best Selling Products -->
+
+            <section class="report-panel">
+
+                <div class="report-panel-heading">
+
+                    <div>
+
+                        <h3>Best-Selling Products</h3>
+
+                        <p>Ranked by original units sold.</p>
+
+                    </div>
+
+                    <a href="/reports/sales?<%= queryString %>"
+                       class="report-text-link">
+
+                        Full Sales Report
+
+                    </a>
+
+                </div>
+
+                <div class="report-table-wrapper">
+
+                    <table class="report-table">
+
+                        <thead>
+
+                            <tr>
+
+                                <th>Rank</th>
+
+                                <th>SKU</th>
+
+                                <th>Product</th>
+
+                                <th>Units Sold</th>
+
+                                <th>Returned</th>
+
+                                <th>Net Units</th>
+
+                                <th>Net Revenue</th>
+
+                            </tr>
+
+                        </thead>
+
+                        <tbody>
+
+                            <% if (salesReport.bestSellingProducts.length === 0) { %>
+
+                                <tr>
+
+                                    <td colspan="7"
+                                        class="report-empty-cell">
+
+                                        No product sales found for this period.
+
+                                    </td>
+
+                                </tr>
+
+                            <% } else { %>
+
+                                <% salesReport.bestSellingProducts.forEach((product, index) => { %>
+
+                                    <tr>
+
+                                        <td><%= index + 1 %></td>
+
+                                        <td><%= product.sku %></td>
+
+                                        <td><%= product.productName %></td>
+
+                                        <td><%= product.quantitySold %></td>
+
+                                        <td><%= product.quantityReturned %></td>
+
+                                        <td><%= product.netQuantity %></td>
+
+                                        <td>
+
+                                            <%= formatCurrency(product.netRevenue) %>
+
+                                        </td>
+
+                                    </tr>
+
+                                <% }); %>
+
+                            <% } %>
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </section>
+
+
+            <!-- Customer and Loyalty Overview -->
+
+            <div class="report-two-column">
+
+                <section class="report-panel">
+
+                    <div class="report-panel-heading">
+
+                        <div>
+
+                            <h3>Customer Overview</h3>
+
+                            <p>Membership and customer spending.</p>
+
+                        </div>
+
+                    </div>
+
+                    <div class="report-stat-list">
+
+                        <div>
+
+                            <span>Registered Customers (Current)</span>
+
+                            <strong><%= customers.totalCustomers %></strong>
+
+                        </div>
+
+                        <div>
+
+                            <span>Active Customers (Current)</span>
+
+                            <strong><%= customers.activeCustomers %></strong>
+
+                        </div>
+
+                        <div>
+
+                            <span>New Customers (Selected Period)</span>
+
+                            <strong><%= customers.newCustomers %></strong>
+
+                        </div>
+
+                        <div>
+
+                            <span>Customers With Purchases (Lifetime)</span>
+
+                            <strong><%= customers.customersWithPurchases %></strong>
+
+                        </div>
+
+                        <div>
+
+                            <span>Lifetime Net Spending Before Tax</span>
+
+                            <strong>
+
+                                <%= formatCurrency(customers.totalCustomerSpending) %>
+
+                            </strong>
+
+                        </div>
+
+                        <div>
+
+                            <span>Current Loyalty Points</span>
+
+                            <strong><%= customers.totalLoyaltyPoints %></strong>
+
+                        </div>
+
+                        <div>
+
+                            <span>Current Available Rewards</span>
+
+                            <strong>
+
+                                <%= formatCurrency(customers.totalAvailableRewards) %>
+
+                            </strong>
+
+                        </div>
+
+                    </div>
+
+                    <a href="/reports/customers?<%= queryString %>"
+                       class="report-button report-button-secondary report-full-width">
+
+                        View Customer Report
+
+                    </a>
+
+                </section>
+
+
+                <section class="report-panel">
+
+                    <div class="report-panel-heading">
+
+                        <div>
+
+                            <h3>Loyalty Points Activity</h3>
+
+                            <p>Points activity in the selected period.</p>
+
+                        </div>
+
+                    </div>
+
+                    <div class="report-chart-container">
+
+                        <canvas id="loyaltyChart"
+                                role="img"
+                                aria-label="Loyalty points activity">
+                        </canvas>
+
+                    </div>
+
+                    <div class="report-chart-summary">
+
+                        <span>Net Points Change</span>
+
+                        <strong><%= loyalty.netPointsChange %></strong>
+
+                    </div>
+
+                </section>
+
+            </div>
+
+
+            <!-- Detailed Reports Navigation -->
+
+            <section class="report-panel">
+
+                <div class="report-panel-heading">
+
+                    <div>
+
+                        <h3>Detailed Reports</h3>
+
+                        <p>
+                            Explore individual business areas
+                            for more detailed analysis.
+                        </p>
+
+                    </div>
+
+                </div>
+
+                <div class="report-detail-grid">
+
+                    <%
+                        const detailedReports = [
+
+                            {
+                                title: "Sales & Revenue",
+                                description: "Sales trends, payments and product performance.",
+                                url: "/reports/sales"
+                            },
+
+                            {
+                                title: "Returns & Refunds",
+                                description: "Refund amounts, return reasons and restocking.",
+                                url: "/reports/returns"
+                            },
+
+                            {
+                                title: "Inventory Analysis",
+                                description: "Stock levels, expiry dates and stock movements.",
+                                url: "/reports/inventory"
+                            },
+
+                            {
+                                title: "Suppliers & Purchases",
+                                description: "Purchase costs, fulfillment and supplier performance.",
+                                url: "/reports/purchases"
+                            },
+
+                            {
+                                title: "Customers & Loyalty",
+                                description: "Customer spending, membership and loyalty activity.",
+                                url: "/reports/customers"
+                            }
+
+                        ];
+                    %>
+
+                    <% detailedReports.forEach(item => { %>
+
+                        <a href="<%= item.url %>?<%= queryString %>"
+                           class="report-detail-card">
+
+                            <h4><%= item.title %></h4>
+
+                            <p><%= item.description %></p>
+
+                            <span>View Report &rarr;</span>
+
+                        </a>
+
+                    <% }); %>
+
+                </div>
+
+            </section>
+
+
+            <!-- Database Consistency -->
+
+            <section class="report-panel">
+
+                <div class="report-panel-heading">
+
+                    <div>
+
+                        <h3>System Data Consistency</h3>
+
+                        <p>
+                            Verification of current inventory
+                            and loyalty records.
+                        </p>
+
+                    </div>
+
+                </div>
+
+                <div class="report-two-column">
+
+                    <div class="report-consistency-card <%= overview.inventoryConsistent ? 'consistent' : 'inconsistent' %>">
+
+                        <strong>Inventory Consistency</strong>
+
+                        <span>
+
+                            <%= overview.inventoryConsistent
+                                ? "Verified"
+                                : "Discrepancy Detected" %>
+
+                        </span>
+
+                        <p>
+
+                            Product quantities compared
+                            with stock batch quantities.
+
+                        </p>
+
+                    </div>
+
+                    <div class="report-consistency-card <%= overview.loyaltyConsistent ? 'consistent' : 'inconsistent' %>">
+
+                        <strong>Loyalty Consistency</strong>
+
+                        <span>
+
+                            <%= overview.loyaltyConsistent
+                                ? "Verified"
+                                : "Discrepancy Detected" %>
+
+                        </span>
+
+                        <p>
+
+                            Customer point balances compared
+                            with loyalty transaction records.
+
+                        </p>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <!-- Report Information -->
+
+            <div class="report-footer">
+
+                <p>
+
+                    Generated:
+
+                    <%= new Intl.DateTimeFormat("en-CA", {
+                        dateStyle: "medium",
+                        timeStyle: "short",
+                        timeZone: timeZone
+                    }).format(generatedAt) %>
+
+                </p>
+
+                <p>
+
+                    Financial values are displayed in <%= currency %>.
+
+                    Inventory and customer balances represent current
+                    snapshots rather than historical balances.
+
+                </p>
+
+            </div>
+
+        </div>
+
+    </main>
+
+</div>
+
+
+<!-- Safely provide chart data to the browser -->
+
+<script type="application/json"
+        id="reportChartData"><%- JSON.stringify(chartData).replace(/</g, "\\u003c") %></script>
+
+
+<!-- Local Chart.js Library -->
+
+<script src="/js/vendor/chart.umd.js"></script>
+
+<script src="/js/reports.js"></script>
+
+</body>
+
+</html>

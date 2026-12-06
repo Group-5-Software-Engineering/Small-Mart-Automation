@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Create Purchase Order | Small Mart Automation</title>
+
+    <link rel="stylesheet" href="/css/dashboard.css">
+    <link rel="stylesheet" href="/css/products.css">
+    <link rel="stylesheet" href="/css/purchases.css">
+</head>
+
+<body>
+
+<%
+    const data = formData || {};
+
+    const existingItems = Array.isArray(data.items)
+        ? data.items
+        : [];
+
+    const today = new Date()
+        .toISOString()
+        .slice(0, 10);
+%>
+
+<div class="app-layout">
+
+    <%- include("../partials/sidebar") %>
+
+    <main class="main-area">
+
+        <%- include("../partials/header") %>
+
+        <div class="page-content">
+
+            <!-- PAGE HEADING -->
+
+            <div class="purchase-heading">
+
+                <div>
+                    <h1>Create Purchase Order</h1>
+
+                    <p>
+                        Create a supplier purchase order
+                        to replenish store inventory.
+                    </p>
+                </div>
+
+                <a href="/purchases"
+                   class="purchase-btn purchase-btn-secondary">
+                    Back to Purchase Orders
+                </a>
+
+            </div>
+
+            <!-- SERVER ERROR MESSAGE -->
+
+            <% if (error) { %>
+
+                <div class="purchase-alert purchase-alert-error">
+                    <%= error %>
+                </div>
+
+            <% } %>
+
+            <!-- CLIENT ERROR MESSAGE -->
+
+            <div id="purchaseFormError"
+                 class="purchase-alert purchase-alert-error"
+                 hidden>
+            </div>
+
+            <% if (suppliers.length === 0) { %>
+
+                <div class="purchase-alert purchase-alert-warning">
+
+                    No active suppliers are available.
+                    Please register or activate a supplier first.
+
+                    <a href="/suppliers">Manage Suppliers</a>
+
+                </div>
+
+            <% } %>
+
+            <!-- PURCHASE ORDER FORM -->
+
+            <form action="/purchases"
+                  method="POST"
+                  id="purchaseOrderForm">
+
+                <!-- SUPPLIER INFORMATION -->
+
+                <section class="purchase-panel">
+
+                    <div class="purchase-panel-heading">
+                        <h2>Supplier Information</h2>
+
+                        <p>
+                            Select the supplier and expected
+                            delivery date.
+                        </p>
+                    </div>
+
+                    <div class="purchase-form-grid">
+
+                        <div class="purchase-form-group">
+
+                            <label for="supplierId">
+                                Select Supplier
+                                <span class="purchase-required">*</span>
+                            </label>
+
+                            <select id="supplierId"
+                                    name="supplierId"
+                                    required>
+
+                                <option value="">
+                                    Select a supplier
+                                </option>
+
+                                <% suppliers.forEach(supplier => { %>
+
+                                    <option
+                                        value="<%= supplier._id %>"
+                                        data-contact="<%= supplier.contactPerson || '' %>"
+                                        data-phone="<%= supplier.phone || '' %>"
+                                        data-email="<%= supplier.email || '' %>"
+                                        data-terms="<%= supplier.paymentTerms %>"
+                                        data-lead-time="<%= supplier.leadTimeDays %>"
+                                        data-products="<%= supplier.products.map(product => String(product._id)).join(',') %>"
+                                        <%= String(data.supplierId || '') === String(supplier._id) ? 'selected' : '' %>>
+
+                                        <%= supplier.name %>
+
+                                    </option>
+
+                                <% }); %>
+
+                            </select>
+
+                        </div>
+
+                        <div class="purchase-form-group">
+
+                            <label for="expectedDeliveryDate">
+                                Expected Delivery Date
+                            </label>
+
+                            <input
+                                type="date"
+                                id="expectedDeliveryDate"
+                                name="expectedDeliveryDate"
+                                min="<%= today %>"
+                                value="<%= data.expectedDeliveryDate || '' %>">
+
+                            <small class="purchase-help-text">
+                                Expected arrival date of the shipment.
+                            </small>
+
+                        </div>
+
+                    </div>
+
+                    <!-- SELECTED SUPPLIER DETAILS -->
+
+                    <div id="supplierInformation"
+                         class="purchase-supplier-info"
+                         hidden>
+
+                        <div>
+                            <span>Contact Person</span>
+                            <strong id="supplierContact">-</strong>
+                        </div>
+
+                        <div>
+                            <span>Phone Number</span>
+                            <strong id="supplierPhone">-</strong>
+                        </div>
+
+                        <div>
+                            <span>Email Address</span>
+                            <strong id="supplierEmail">-</strong>
+                        </div>
+
+                        <div>
+                            <span>Payment Terms</span>
+                            <strong id="supplierTerms">-</strong>
+                        </div>
+
+                        <div>
+                            <span>Lead Time</span>
+                            <strong id="supplierLeadTime">-</strong>
+                        </div>
+
+                    </div>
+
+                </section>
+
+                <!-- ORDER PRODUCTS -->
+
+                <section class="purchase-panel">
+
+                    <div class="purchase-section-heading">
+
+                        <div class="purchase-panel-heading">
+
+                            <h2>Order Products</h2>
+
+                            <p>
+                                Add products supplied by
+                                the selected supplier.
+                            </p>
+
+                        </div>
+
+                        <button
+                            type="button"
+                            id="addProductButton"
+                            class="purchase-btn purchase-btn-primary"
+                            disabled>
+
+                            + Add Product
+
+                        </button>
+
+                    </div>
+
+                    <div class="purchase-information">
+
+                        Enter the supplier's wholesale unit cost,
+                        not the store's retail selling price.
+
+                    </div>
+
+                    <div class="purchase-table-wrapper purchase-items-wrapper">
+
+                        <table class="purchase-table purchase-items-table">
+
+                            <thead>
+
+                                <tr>
+                                    <th>Product</th>
+                                    <th>Current Stock</th>
+                                    <th>Order Quantity</th>
+                                    <th>Unit Cost ($)</th>
+                                    <th>Line Total</th>
+                                    <th>Action</th>
+                                </tr>
+
+                            </thead>
+
+                            <tbody id="purchaseItemsBody">
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                    <div id="purchaseItemsEmpty"
+                         class="purchase-empty">
+
+                        <h3>No products added</h3>
+
+                        <p>
+                            Select a supplier and click
+                            Add Product to begin.
+                        </p>
+
+                    </div>
+
+                </section>
+
+                <!-- TAX AND SHIPPING -->
+
+                <section class="purchase-panel">
+
+                    <div class="purchase-panel-heading">
+
+                        <h2>Additional Costs</h2>
+
+                        <p>
+                            Enter supplier tax and shipping charges.
+                        </p>
+
+                    </div>
+
+                    <div class="purchase-form-grid">
+
+                        <div class="purchase-form-group">
+
+                            <label for="tax">
+                                Tax Amount ($)
+                            </label>
+
+                            <input
+                                type="number"
+                                id="tax"
+                                name="tax"
+                                min="0"
+                                step="0.01"
+                                value="<%= data.tax ?? 0 %>"
+                                required>
+
+                            <small class="purchase-help-text">
+                                Enter the total tax amount
+                                charged by the supplier.
+                            </small>
+
+                        </div>
+
+                        <div class="purchase-form-group">
+
+                            <label for="shippingCost">
+                                Shipping Cost ($)
+                            </label>
+
+                            <input
+                                type="number"
+                                id="shippingCost"
+                                name="shippingCost"
+                                min="0"
+                                step="0.01"
+                                value="<%= data.shippingCost ?? 0 %>"
+                                required>
+
+                        </div>
+
+                    </div>
+
+                </section>
+
+                <!-- ORDER NOTES -->
+
+                <section class="purchase-panel">
+
+                    <div class="purchase-panel-heading">
+                        <h2>Order Notes</h2>
+                    </div>
+
+                    <div class="purchase-form-group">
+
+                        <label for="notes">
+                            Additional Information
+                        </label>
+
+                        <textarea
+                            id="notes"
+                            name="notes"
+                            maxlength="1000"
+                            rows="4"
+                            placeholder="Delivery instructions or additional information"><%= data.notes || '' %></textarea>
+
+                    </div>
+
+                </section>
+
+                <!-- ORDER SUMMARY -->
+
+                <section class="purchase-panel">
+
+                    <div class="purchase-panel-heading">
+
+                        <h2>Purchase Order Summary</h2>
+
+                        <p>
+                            Review the total purchase cost
+                            before saving.
+                        </p>
+
+                    </div>
+
+                    <div class="purchase-summary">
+
+                        <div class="purchase-summary-row">
+                            <span>Total Products</span>
+                            <strong id="summaryProducts">0</strong>
+                        </div>
+
+                        <div class="purchase-summary-row">
+                            <span>Total Ordered Units</span>
+                            <strong id="summaryUnits">0</strong>
+                        </div>
+
+                        <div class="purchase-summary-row">
+                            <span>Subtotal</span>
+                            <strong id="summarySubtotal">$0.00</strong>
+                        </div>
+
+                        <div class="purchase-summary-row">
+                            <span>Tax</span>
+                            <strong id="summaryTax">$0.00</strong>
+                        </div>
+
+                        <div class="purchase-summary-row">
+                            <span>Shipping Cost</span>
+                            <strong id="summaryShipping">$0.00</strong>
+                        </div>
+
+                        <div class="purchase-summary-total">
+                            <span>Total Purchase Cost</span>
+                            <strong id="summaryTotal">$0.00</strong>
+                        </div>
+
+                    </div>
+
+                    <div class="purchase-information">
+
+                        <strong>Order Status:</strong>
+
+                        This purchase order will be saved as a
+                        draft. It must be approved and placed
+                        before receiving inventory.
+
+                    </div>
+
+                    <div class="purchase-form-actions">
+
+                        <a href="/purchases"
+                           class="purchase-btn purchase-btn-secondary">
+                            Cancel
+                        </a>
+
+                        <button
+                            type="submit"
+                            id="savePurchaseOrder"
+                            class="purchase-btn purchase-btn-primary"
+                            disabled>
+
+                            Save Purchase Order
+
+                        </button>
+
+                    </div>
+
+                </section>
+
+            </form>
+
+            <!-- AVAILABLE PRODUCT DATA -->
+
+            <template id="purchaseProductData">
+
+                <% products.forEach(product => { %>
+
+                    <option
+                        value="<%= product._id %>"
+                        data-name="<%= product.name %>"
+                        data-sku="<%= product.sku %>"
+                        data-stock="<%= product.quantity %>"
+                        data-retail-price="<%= product.price %>">
+
+                        <%= product.sku %> -
+                        <%= product.name %>
+
+                    </option>
+
+                <% }); %>
+
+            </template>
+
+            <!-- RESTORE FORM DATA AFTER VALIDATION ERROR -->
+
+            <template id="existingPurchaseItems">
+
+                <% existingItems.forEach(item => { %>
+
+                    <div
+                        data-product-id="<%= item.productId || '' %>"
+                        data-quantity="<%= item.orderedQuantity ?? item.quantity ?? '' %>"
+                        data-unit-cost="<%= item.unitCost ?? '' %>">
+                    </div>
+
+                <% }); %>
+
+            </template>
+
+        </div>
+
+    </main>
+
+</div>
+
+<script src="/js/purchases.js" defer></script>
+
+</body>
+</html>

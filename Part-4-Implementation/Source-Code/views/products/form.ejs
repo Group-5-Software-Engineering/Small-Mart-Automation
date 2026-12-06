@@ -1,0 +1,222 @@
+<% if (error) { %>
+
+    <div class="form-error">
+        <%= error %>
+    </div>
+
+<% } %>
+
+<div class="form-grid">
+
+    <div class="form-group">
+        <label for="sku">Product SKU *</label>
+
+        <input type="text"
+               id="sku"
+               name="sku"
+               value="<%= product.sku || '' %>"
+               placeholder="P001"
+               required>
+    </div>
+
+    <div class="form-group">
+        <label for="barcode">Barcode</label>
+
+        <input type="text"
+               id="barcode"
+               name="barcode"
+               value="<%= product.barcode || '' %>"
+               placeholder="Enter barcode">
+    </div>
+
+    <div class="form-group">
+        <label for="name">Product Name *</label>
+
+        <input type="text"
+               id="name"
+               name="name"
+               value="<%= product.name || '' %>"
+               placeholder="Enter product name"
+               required>
+    </div>
+
+    <div class="form-group">
+        <label for="category">Category *</label>
+
+        <input type="text"
+               id="category"
+               name="category"
+               list="categories"
+               value="<%= product.category || '' %>"
+               placeholder="Select or enter category"
+               required>
+
+        <datalist id="categories">
+            <option value="Dairy">
+            <option value="Bakery">
+            <option value="Groceries">
+            <option value="Beverages">
+            <option value="Snacks">
+            <option value="Frozen Food">
+            <option value="Personal Care">
+            <option value="Household">
+            <option value="Other">
+        </datalist>
+    </div>
+
+    <div class="form-group">
+        <label for="price">Selling Price ($) *</label>
+
+        <input type="number"
+               id="price"
+               name="price"
+               min="0"
+               step="0.01"
+               value="<%= product.price ?? '' %>"
+               placeholder="0.00"
+               required>
+    </div>
+
+    <div class="form-group">
+        <label for="reorderThreshold">
+            Reorder Threshold *
+        </label>
+
+        <input type="number"
+               id="reorderThreshold"
+               name="reorderThreshold"
+               min="0"
+               step="1"
+               value="<%= product.reorderThreshold ?? 5 %>"
+               required>
+    </div>
+
+    <div class="form-group full-width">
+
+        <label for="description">Description</label>
+
+        <textarea id="description"
+                  name="description"
+                  rows="4"
+                  placeholder="Enter product description"><%= product.description || '' %></textarea>
+
+    </div>
+
+    <!-- Product Image Upload -->
+
+    <div class="form-group full-width">
+
+        <label for="image">Product Image</label>
+
+        <div class="product-upload-box">
+
+            <img
+                id="imagePreview"
+                src="<%= product.image || '/images/products/default-product.png' %>"
+                alt="Product image preview"
+                class="product-upload-preview"
+                onerror="this.onerror=null;this.src='/images/products/default-product.png';"
+            >
+
+            <div class="product-upload-details">
+
+                <input
+                    type="file"
+                    id="image"
+                    name="image"
+                    accept="image/png,image/jpeg,image/webp"
+                >
+
+                <small>
+                    Accepted formats: PNG, JPG, JPEG and WebP.
+                    Maximum size: 5 MB.
+                </small>
+
+                <% if (product._id) { %>
+
+                    <small>
+                        Leave empty to keep the existing image.
+                    </small>
+
+                <% } else { %>
+
+                    <small>
+                        A default image will be used if no
+                        image is selected.
+                    </small>
+
+                <% } %>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<div class="form-note">
+    Stock quantity is managed through the inventory
+    and shipment receiving module.
+</div>
+
+<div class="form-actions">
+
+    <button type="submit" class="btn-primary">
+        Save Product
+    </button>
+
+    <a href="/products" class="btn-secondary">
+        Cancel
+    </a>
+
+</div>
+
+<script>
+    const imageInput = document.getElementById("image");
+    const imagePreview = document.getElementById("imagePreview");
+
+    const originalImage = imagePreview.src;
+
+    let previewURL = null;
+
+    imageInput.addEventListener("change", function () {
+
+        if (previewURL) {
+            URL.revokeObjectURL(previewURL);
+            previewURL = null;
+        }
+
+        const file = this.files[0];
+
+        if (!file) {
+            imagePreview.src = originalImage;
+            return;
+        }
+
+        const allowedTypes = [
+            "image/png",
+            "image/jpeg",
+            "image/webp"
+        ];
+
+        if (!allowedTypes.includes(file.type)) {
+            alert("Please select a PNG, JPG or WebP image.");
+
+            this.value = "";
+            imagePreview.src = originalImage;
+            return;
+        }
+
+        if (file.size > 5 * 1024 * 1024) {
+            alert("Image size must not exceed 5 MB.");
+
+            this.value = "";
+            imagePreview.src = originalImage;
+            return;
+        }
+
+        previewURL = URL.createObjectURL(file);
+        imagePreview.src = previewURL;
+    });
+</script>

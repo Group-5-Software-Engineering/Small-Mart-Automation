@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Supplier Details | Small Mart</title>
+
+    <link rel="stylesheet" href="/css/dashboard.css">
+    <link rel="stylesheet" href="/css/products.css">
+    <link rel="stylesheet" href="/css/suppliers.css">
+</head>
+
+<body>
+
+<%
+    const statusLabels = {
+        draft: "Draft",
+        approved: "Approved",
+        ordered: "Ordered",
+        partiallyReceived: "Partially Received",
+        received: "Received",
+        cancelled: "Cancelled"
+    };
+
+    function formatDate(value) {
+        return value
+            ? new Date(value).toLocaleDateString("en-CA", {
+                timeZone: "America/Toronto"
+            })
+            : "—";
+    }
+
+    function money(value) {
+        return Number(value || 0).toLocaleString("en-CA", {
+            style: "currency",
+            currency: "CAD"
+        });
+    }
+%>
+
+<div class="app-layout">
+
+    <%- include("../partials/sidebar") %>
+
+    <main class="main-area">
+
+        <%- include("../partials/header") %>
+
+        <div class="page-content">
+
+            <div class="supplier-heading">
+
+                <div>
+                    <h1>Supplier Details</h1>
+                    <p>
+                        Supplier profile and purchasing history.
+                    </p>
+                </div>
+
+                <div class="supplier-actions">
+
+                    <a href="/suppliers"
+                       class="supplier-btn supplier-secondary">
+                        Back to Suppliers
+                    </a>
+
+                    <% if (canManage) { %>
+
+                        <a href="/suppliers/<%= supplier._id %>/edit"
+                           class="supplier-btn supplier-primary">
+                            Edit Supplier
+                        </a>
+
+                    <% } %>
+
+                </div>
+
+            </div>
+
+            <!-- Supplier Profile -->
+
+            <section class="supplier-panel">
+
+                <div class="supplier-profile">
+
+                    <div class="supplier-avatar">
+                        <%= supplier.name.charAt(0).toUpperCase() %>
+                    </div>
+
+                    <div class="supplier-profile-info">
+
+                        <h2><%= supplier.name %></h2>
+
+                        <p><%= supplier.supplierId %></p>
+
+                        <span class="supplier-badge
+                            <%= supplier.status === 'active'
+                                ? 'active'
+                                : 'inactive' %>">
+
+                            <%= supplier.status === "active"
+                                ? "Active"
+                                : "Inactive" %>
+
+                        </span>
+
+                    </div>
+
+                </div>
+
+                <div class="supplier-detail-grid">
+
+                    <div>
+                        <span>Contact Person</span>
+                        <strong>
+                            <%= supplier.contactPerson || "—" %>
+                        </strong>
+                    </div>
+
+                    <div>
+                        <span>Phone Number</span>
+                        <strong><%= supplier.phone %></strong>
+                    </div>
+
+                    <div>
+                        <span>Email Address</span>
+                        <strong>
+                            <%= supplier.email || "—" %>
+                        </strong>
+                    </div>
+
+                    <div>
+                        <span>Business Address</span>
+                        <strong>
+                            <%= supplier.address || "—" %>
+                        </strong>
+                    </div>
+
+                    <div>
+                        <span>Payment Terms</span>
+                        <strong>
+                            <%= supplier.paymentTerms %>
+                        </strong>
+                    </div>
+
+                    <div>
+                        <span>Delivery Lead Time</span>
+                        <strong>
+                            <%= supplier.leadTimeDays %> day(s)
+                        </strong>
+                    </div>
+
+                    <div>
+                        <span>Registered By</span>
+                        <strong>
+                            <%= supplier.registeredBy?.name || "—" %>
+                        </strong>
+                    </div>
+
+                    <div>
+                        <span>Registration Date</span>
+                        <strong>
+                            <%= formatDate(supplier.createdAt) %>
+                        </strong>
+                    </div>
+
+                </div>
+
+                <% if (supplier.notes) { %>
+
+                    <div class="supplier-notes">
+                        <strong>Additional Notes</strong>
+                        <p><%= supplier.notes %></p>
+                    </div>
+
+                <% } %>
+
+            </section>
+
+            <!-- Purchase Statistics -->
+
+            <div class="supplier-stats">
+
+                <div class="supplier-stat">
+                    <span>Total Orders</span>
+                    <h2><%= purchaseStats.totalOrders %></h2>
+                </div>
+
+                <div class="supplier-stat">
+                    <span>Open Orders</span>
+                    <h2><%= purchaseStats.openOrders %></h2>
+                </div>
+
+                <div class="supplier-stat">
+                    <span>Completed Orders</span>
+                    <h2 class="supplier-green">
+                        <%= purchaseStats.completedOrders %>
+                    </h2>
+                </div>
+
+                <div class="supplier-stat">
+                    <span>Cancelled Orders</span>
+                    <h2><%= purchaseStats.cancelledOrders %></h2>
+                </div>
+
+                <div class="supplier-stat">
+                    <span>Completed Order Value</span>
+                    <h2>
+                        <%= money(purchaseStats.totalPurchaseCost) %>
+                    </h2>
+                </div>
+
+            </div>
+
+            <!-- Supplied Products -->
+
+            <section class="supplier-panel">
+
+                <div class="supplier-panel-heading">
+                    <h2>Supplied Products</h2>
+                    <span>
+                        <%= supplier.products.length %> products
+                    </span>
+                </div>
+
+                <div class="supplier-table-wrapper">
+
+                    <table class="supplier-table">
+
+                        <thead>
+                            <tr>
+                                <th>SKU</th>
+                                <th>Product Name</th>
+                                <th>Category</th>
+                                <th>Retail Price</th>
+                                <th>Current Stock</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            <% if (!supplier.products.length) { %>
+
+                                <tr>
+                                    <td colspan="6"
+                                        class="supplier-empty">
+                                        No associated products.
+                                    </td>
+                                </tr>
+
+                            <% } %>
+
+                            <% supplier.products.forEach(product => { %>
+
+                                <tr>
+                                    <td><%= product.sku %></td>
+
+                                    <td>
+                                        <strong>
+                                            <%= product.name %>
+                                        </strong>
+                                    </td>
+
+                                    <td><%= product.category %></td>
+
+                                    <td><%= money(product.price) %></td>
+
+                                    <td><%= product.quantity %></td>
+
+                                    <td>
+                                        <span class="supplier-badge
+                                            <%= product.status === 'active'
+                                                ? 'active'
+                                                : 'inactive' %>">
+
+                                            <%= product.status === "active"
+                                                ? "Active"
+                                                : "Inactive" %>
+
+                                        </span>
+                                    </td>
+                                </tr>
+
+                            <% }); %>
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </section>
+
+            <!-- Purchase History -->
+
+            <section class="supplier-panel">
+
+                <div class="supplier-panel-heading">
+                    <h2>Purchase Order History</h2>
+                </div>
+
+                <div class="supplier-table-wrapper">
+
+                    <table class="supplier-table">
+
+                        <thead>
+                            <tr>
+                                <th>Order ID</th>
+                                <th>Order Date</th>
+                                <th>Products</th>
+                                <th>Total Cost</th>
+                                <th>Created By</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            <% if (!purchaseOrders.length) { %>
+
+                                <tr>
+                                    <td colspan="6"
+                                        class="supplier-empty">
+                                        No purchase orders recorded
+                                        for this supplier.
+                                    </td>
+                                </tr>
+
+                            <% } %>
+
+                            <% purchaseOrders.forEach(order => { %>
+
+                                <tr>
+
+                                    <td>
+                                        <%= order.purchaseOrderId %>
+                                    </td>
+
+                                    <td>
+                                        <%= formatDate(
+                                            order.orderedAt ||
+                                            order.createdAt
+                                        ) %>
+                                    </td>
+
+                                    <td><%= order.items.length %></td>
+
+                                    <td>
+                                        <%= money(order.totalCost) %>
+                                    </td>
+
+                                    <td>
+                                        <%= order.createdBy?.name || "—" %>
+                                    </td>
+
+                                    <td>
+                                        <%= statusLabels[order.status]
+                                            || order.status %>
+                                    </td>
+
+                                </tr>
+
+                            <% }); %>
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </section>
+
+        </div>
+
+    </main>
+
+</div>
+
+</body>
+</html>
